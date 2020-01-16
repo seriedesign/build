@@ -9,7 +9,8 @@ const cssnano = require('cssnano');
 
 const { modules } = require('../dependencies');
 
-const current_project = path.basename(__dirname);
+
+const current_project = path.basename(path.join(__dirname, '../'));
 const output_folder = `../../../Dropbox/vnda_stg_${ current_project }`;
 
 
@@ -23,7 +24,7 @@ function sendCSStoDropbox(file){
     cssnano()
   ];
 
-  return src(['../assets/stylesheets/**/**/**/*.css', '!../assets/stylesheets/**/**/**/*_above.css', '!../assets/stylesheets/main.css'])
+  return src(['../assets/stylesheets/**/**/**/*.css', '!*_above.css', '!main.css'])
     .pipe(postcss(plugins))
       .on('error', function(err) {
         console.error('Error in sendCSStoDropbox task', err.toString());
