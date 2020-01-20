@@ -1,5 +1,6 @@
 const path = require('path');
-const { parallel, watch, src, dest, lastRun } = require('gulp');
+// const { parallel, watch, src, dest, lastRun } = require('gulp');
+const gulp = require('gulp');
 const inlinesource = require('gulp-inline-source');
 const terser = require('gulp-terser');
 const concat = require('gulp-concat');
@@ -9,12 +10,8 @@ const cssnano = require('cssnano');
 
 const { modules } = require('../dependencies');
 
-
 const current_project = path.basename(path.join(__dirname, '../'));
 const output_folder = `../../../Dropbox/vnda_stg_${ current_project }`;
-
-
-const jsDeps = modules;
 
 function sendCSStoDropbox(file){
   console.log('Css updated...', file)
@@ -24,70 +21,90 @@ function sendCSStoDropbox(file){
     cssnano()
   ];
 
-  return src(['../assets/stylesheets/**/**/**/*.css', '!*_above.css', '!main.css'])
+  return gulp.src(['../assets/stylesheets/**/**/**/*.css', '!*_above.css', '!main.css'])
     .pipe(postcss(plugins))
       .on('error', function(err) {
         console.error('Error in sendCSStoDropbox task', err.toString());
       })
-    .pipe(dest(`${ output_folder }/public/stylesheets`))
+    .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
 }
 
 function inlineCss(file) {
   console.log('Liquid file updated / inline...', file)
-  return src('../liquids/**/**/**/*', { since: lastRun(inlineCss) })
+  return gulp.src('../liquids/**/**/**/*', { since: gulp.lastRun(inlineCss) })
     .pipe(inlinesource())
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
       })
-    .pipe(dest(output_folder))
+    .pipe(gulp.dest(output_folder))
 }
 
 function liquids(file) {
   console.log('Liquid file updated...', file)
-  return src('../liquids/**/**/**/*', { since: lastRun(liquids) })
+  return gulp.src('../liquids/**/**/**/*', { since: gulp.lastRun(liquids) })
     .pipe(inlinesource())
       .on('error', function(err) {
         console.error('Error in liquids task', err.toString());
       })
-    .pipe(dest(output_folder))
+    .pipe(gulp.dest(output_folder))
 }
 
 function js(file) {
   console.log('Javascript file updated...', file)
-  return src('../assets/javascripts/**/*.js', { since: lastRun(js) })
+  return gulp.src('../assets/javascripts/**/*.js', { since: gulp.lastRun(js) })
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString());
       })
-    .pipe(dest(`${ output_folder }/public/javascripts`))
+    .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
 }
 
 function dependencies(file) {
-  console.log('Dependencies updated...', file)
-  return src(jsDeps, { since: lastRun(dependencies) })
-    .pipe(concat('main.min.js'))
-    .pipe(dest(`${ output_folder }/public/javascripts`))
+  console.log('Dependencies updated...', file);
+
+  modules.forEach(function (moduleItem, i) {
+    let moduleName = Object.keys(moduleItem);
+    console.log('module', moduleName);
+    
+    // Para os arquivos da dependencia
+    moduleItem[moduleName]['files'].forEach(function (filePath) {
+      console.log('module file', filePath);
+      let pathDestiny = '';
+  
+      if (filePath.includes('.js')) {
+        pathDestiny = '/public/javascripts';
+  
+      } else if (filePath.includes('.css')) {
+        pathDestiny = '/public/stylesheets';
+        
+      // Para as imagens
+      } else if (filePath.includes('.gif') || filePath.includes('.svg') || filePath.includes('.png') || filePath.includes('.jpg')) {
+        pathDestiny = '/public/images';
+      
+      // Para as fontes
+      } else if (filePath.includes('.ttf') || filePath.includes('.woff') || filePath.includes('.woff2') || filePath.includes('.otf') || filePath.includes('.eot')) {
+        pathDestiny = '/public/fonts';
+
+      } else {
+        pathDestiny = '/public/';
+      }
+  
+      return gulp.src(filePath, { since: gulp.lastRun(dependencies) })
+      .pipe(gulp.dest(`${ output_folder }${pathDestiny}`))
+    });
+
+    // Função para cada dependencia
+    if (typeof moduleItem[moduleName]['init'] == 'function') {
+      console.log('run module function')
+      moduleItem[moduleName[0]]['init'](gulp);
+    }
+  });
 }
 
-function lazyload(file) {
-  console.log('Lazyload updated...', file)
-  return src('../node_modules/vanilla-lazyload/dist/lazyload.min.js', { since: lastRun(lazyload) })
-    .pipe(dest(`${ output_folder }/public/javascripts`))
-}
 
-function intersectionObserver(file) {
-  console.log('intersectionObserver updated...', file)
-  return src('../node_modules/intersection-observer/intersection-observer.js', { since: lastRun(intersectionObserver) })
-    .pipe(terser())
-      .on('error', function(err) {
-        console.error('Error in terser task', err.toString());
-      })
-    .pipe(dest(`${ output_folder }/public/javascripts`))
-}
-
-const css_watch = watch('../assets/stylesheets/**/**/**/*.css')
-const js_files = watch('../assets/javascripts/**/*.js')
-const liquids_files = watch('../liquids/**/**/**/*')
+const css_watch = gulp.watch('../assets/stylesheets/**/**/**/*.css')
+const js_files = gulp.watch('../assets/javascripts/**/*.js')
+const liquids_files = gulp.watch('../liquids/**/**/**/*')
 
 
 function watchFiles() {
@@ -101,4 +118,4 @@ function watchFiles() {
   })
 }
 
-exports.default = parallel(dependencies, lazyload, intersectionObserver, watchFiles)
+exports.default = gulp.parallel(dependencies, watchFiles)
