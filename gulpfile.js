@@ -17,7 +17,7 @@ const current_project = argv.store;
 const { modules } = require(`../${ current_project }/dependencies`);
 
 const output_folder = `../../Dropbox/vnda_stg_${ current_project }`;
-const root_stores = path.basename(path.resolve(__dirname, '../'));
+const root_stories = path.basename(path.resolve(__dirname, '../'));
 
 const plugins = [
   autoprefixer(),
@@ -40,9 +40,11 @@ function compileSass(file){
 function compareCssFromRepWithDrop(file) {
 
   var file_name = file.replace(`../${current_project}/`, '');
+  file_name = path.normalize(file_name);
   var file_path = path.resolve(__dirname, file);
   var file_content = fs.readFileSync(file_path, 'utf8');
-  var file_dest = file_path.replace(`${ root_stores }/${ current_project }/assets/`, `${ output_folder }/public/`)
+  var file_dest = file_path.replace(`${ root_stories }/${ current_project }/assets/`, `${ output_folder }/public/`);
+  file_dest = path.normalize(file_dest);
   var file_dest_content = '';
   try {
     if (fs.existsSync(file_dest)) {
