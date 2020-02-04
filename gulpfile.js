@@ -39,12 +39,13 @@ function compileSass(file){
 
 function compareCssFromRepWithDrop(file) {
 
-  var file_name = file.replace(`../${current_project}/`, '');
-  file_name = path.normalize(file_name);
+  var replace_file_name = path.normalize(`../${current_project}/`)
+  var file_name = file.replace(replace_file_name, '../');
+  var replace_file_dest1 = path.normalize(`${ root_stories }/${ current_project }/assets`);
+  var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project }/public`);
   var file_path = path.resolve(__dirname, file);
-  var file_content = fs.readFileSync(file_path, 'utf8');
-  var file_dest = file_path.replace(`${ root_stories }/${ current_project }/assets/`, `${ output_folder }/public/`);
-  file_dest = path.normalize(file_dest);
+  var file_content = fs.readFileSync(file, 'utf8');
+  var file_dest = file_path.replace(replace_file_dest1, replace_file_dest2);
   var file_dest_content = '';
   try {
     if (fs.existsSync(file_dest)) {
@@ -53,8 +54,8 @@ function compareCssFromRepWithDrop(file) {
   } catch(err) {
     console.error(err)
   }
-  
-  //console.log('from:', file_path, 'to:', file_dest, 'root:', `${ root_stores }/${ current_project }/assets/`, 'replace:', `${ output_folder }/public/`)
+
+  //console.log('from:', file_path, 'to:', file_dest, 'root:', replace_file_dest1, replace_file_dest2)
   //console.log('\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n')
   
   var equal_files = file_content.replace(' ', '').trim() == file_dest_content.replace(' ', '').trim();
@@ -66,7 +67,7 @@ function compareCssFromRepWithDrop(file) {
       var buffer = Buffer.from(liquid.contents, 'hex');
       mycontent = buffer.toString();
       //console.log(liquid.path, typeof mycontent, mycontent, file_name, mycontent.includes(file_name))
-      //console.log(liquid.path, typeof mycontent, file_name, mycontent.includes(file_name))
+      //console.log(liquid.path, 'file_name:', file_name, 'includes file_name:', mycontent.includes(file_name))
       if (mycontent.includes(file_name)) {
         //console.log(liquid, '\n\n\n', file_name, '\n\n\n', liquid_path, liquid_content.includes(file_name), '-------')
         //console.warn(true, mycontent)
