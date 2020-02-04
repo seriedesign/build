@@ -1,8 +1,8 @@
 {
-  "name": "gulpfile",
+  "name": "nome_do_projeto",
   "version": "2.0.0",
-  "author": "Vnda - Tecnologia em ecommerce",
-  "license": "ISC",
+  "author": "Vnda - Tecnologia em Ecommerce",
+  "license": "MIT",
   "devDependencies": {
     "autoprefixer": "^9.7.3",
     "browser-sync": "^2.26.7",
