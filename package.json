@@ -1,24 +1,25 @@
 {
   "name": "gulpfile",
   "version": "2.0.0",
-  "scripts": {
-    "dev": "concurrently \"sass --watch ../assets/sass:../assets/stylesheets\" \"gulp default\""
-  },
   "author": "Vnda - Tecnologia em ecommerce",
   "license": "ISC",
   "devDependencies": {
     "autoprefixer": "^9.7.3",
+    "browser-sync": "^2.26.7",
     "concurrently": "^5.0.2",
     "cssnano": "^4.1.10",
     "gulp": "^4.0.2",
-    "gulp-concat": "^2.6.1",
+    "gulp-diff": "^1.0.0",
+    "gulp-if": "^3.0.0",
     "gulp-inline-source": "^4.0.0",
     "gulp-postcss": "^8.0.0",
+    "gulp-sass": "^4.0.2",
     "gulp-terser": "^1.2.0",
     "postcss": "^7.0.26",
     "postcss-cli": "^7.1.0",
     "postcss-scss": "^2.0.0",
-    "sass": "^1.24.4"
+    "sass": "^1.24.4",
+    "yargs": "^15.1.0"
   },
   "browserslist": [
     "cover 95% in BR"
