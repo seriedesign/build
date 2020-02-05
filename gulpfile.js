@@ -7,16 +7,19 @@ const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
+const imagemin = require('gulp-imagemin');
 const diff = require('gulp-diff');
 const gulpif = require('gulp-if');
 const argv = require('yargs').argv;
 const browserSync = require('browser-sync').create();
 
+const drop = argv.drop;
+const current_project_drop = drop ? drop : argv.store;
 const current_project = argv.store;
 
 const { modules } = require(`../${ current_project }/dependencies`);
 
-const output_folder = `../../Dropbox/vnda_stg_${ current_project }`;
+const output_folder = `../../Dropbox/vnda_stg_${ current_project_drop }`;
 const root_stories = path.basename(path.resolve(__dirname, '../'));
 
 const plugins = [
@@ -39,9 +42,9 @@ function compileSass(file){
 
 function compareCssFromRepWithDrop(file) {
 
-  var file_name = path.basename(file);
+  var file_name = file.replace(`../${ current_project }/`, '../');
   var replace_file_dest1 = path.normalize(`${ root_stories }/${ current_project }/assets`);
-  var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project }/public`);
+  var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project_drop }/public`);
   var file_path = path.resolve(__dirname, file);
   var file_content = fs.readFileSync(file, 'utf8');
   var file_dest = file_path.replace(replace_file_dest1, replace_file_dest2);
@@ -55,9 +58,9 @@ function compareCssFromRepWithDrop(file) {
   }
 
   //console.log('from:', file_path, 'to:', file_dest, 'root:', replace_file_dest1, replace_file_dest2)
-  //console.log('\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n')
+  //console.log('\n\n\n\n', file_content === file_dest_content)
   
-  var equal_files = file_content.replace(' ', '').trim() == file_dest_content.replace(' ', '').trim();
+  var equal_files = file_content == file_dest_content;
   //console.log(!equal_files, file)
 
   var has_css_inline = function (liquid) {
@@ -115,6 +118,19 @@ function js(file) {
     //.pipe(browserSync.stream())
 }
 
+function image(file) {
+  console.log('Image', file, 'saved on Dropbox...')
+  return gulp.src(`../${ current_project }/assets/images/**/**/**/*`)
+  .pipe(imagemin())
+  .pipe(gulp.dest(`${ output_folder }/public/images`))
+}
+
+function font(file) {
+  console.log('Font', file, 'saved on Dropbox...')
+  return gulp.src(`../${ current_project }/assets/fonts/**/**/**/*`)
+  .pipe(gulp.dest(`${ output_folder }/public/fonts`))
+}
+
 function dependencies(file) {
   console.log('Dependencies updated...', file);
 
@@ -160,11 +176,12 @@ function dependencies(file) {
   });
 }
 
-
-const sass_watch = gulp.watch(`../${ current_project }/assets/sass/**/**/**/*.scss`)
-const css_watch = gulp.watch(`../${ current_project }/assets/stylesheets/**/**/**/*.css`)
-const js_files = gulp.watch(`../${ current_project }/assets/javascripts/**/*.js`)
-const liquids_files = gulp.watch(`../${ current_project }/liquids/**/**/**/*`)
+const images = gulp.watch(`../${ current_project }/assets/images/**/**/**/*`);
+const fonts = gulp.watch(`../${ current_project }/assets/fonts/**/**/**/*`);
+const sass_watch = gulp.watch(`../${ current_project }/assets/sass/**/**/**/*.scss`);
+const css_watch = gulp.watch(`../${ current_project }/assets/stylesheets/**/**/**/*.css`);
+const js_files = gulp.watch(`../${ current_project }/assets/javascripts/**/*.js`);
+const liquids_files = gulp.watch(`../${ current_project }/liquids/**/**/**/*`);
 
 
 function watchFiles() {
@@ -177,6 +194,13 @@ function watchFiles() {
   })
   css_watch.on('change', function(path){
     compareCssFromRepWithDrop(path)
+  })
+  images.on('change', function(path){
+    console.log(path)
+    image(path)
+  })
+  fonts.on('change', function(path){
+    font(path)
   })
 }
 
