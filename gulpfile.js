@@ -39,8 +39,7 @@ function compileSass(file){
 
 function compareCssFromRepWithDrop(file) {
 
-  var replace_file_name = path.normalize(`../${current_project}/`)
-  var file_name = file.replace(replace_file_name, '../');
+  var file_name = path.basename(file);
   var replace_file_dest1 = path.normalize(`${ root_stories }/${ current_project }/assets`);
   var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project }/public`);
   var file_path = path.resolve(__dirname, file);
@@ -192,4 +191,3 @@ function serve() {
 
 //exports.default = gulp.parallel(dependencies, watchFiles, serve);
 exports.default = gulp.parallel(dependencies, watchFiles);
-
