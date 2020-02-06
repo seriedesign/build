@@ -28,7 +28,7 @@ const plugins = [
 ];
 
 function compileSass(file){
-  console.log('compileSass', 'from:', file, 'to:', `../${ current_project }/assets/stylesheets` )
+  console.log(`Compile file from sass to stylesheets:`, '\x1b[31m', file, '\x1b[0m')
 
   return gulp.src([`../${ current_project }/assets/sass/**/**/**/*.scss`], { since: gulp.lastRun(compileSass) })
     .pipe(sass.sync().on('error', sass.logError))
@@ -77,7 +77,6 @@ function compareCssFromRepWithDrop(file) {
         //console.warn(true, mycontent)
         fs.writeFile(liquid_path, liquid.contents, (err) => {
           if (err) throw err;
-          console.log('The file has been saved!', liquid_path);
         })
         return true
       }
@@ -85,18 +84,18 @@ function compareCssFromRepWithDrop(file) {
   }
 
   if (!equal_files) {
-    console.log('from:', file, 'to:', file_dest)
+    console.log('Update file from stylesheets:', '\x1b[32m', file, '\x1b[0m', 'to Dropbox:', '\x1b[32m', file_dest, '\x1b[0m')
     //console.log(file_content, '\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n', file_dest_content)
 
     return gulp.src(`../${ current_project }/assets/stylesheets/**/**/**/*.css`)
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(gulp.src([`../${ current_project }/liquids/**/**/**/*`]))
-    .pipe(gulpif(has_css_inline, using()))
+    .pipe(gulpif(has_css_inline, using({ prefix: 'The file has been saved!', color: 'yellow', filesize: true })))
   }
 }
 
 function liquids(file) {
-  console.log('Liquid file updated...', file)
+  console.log('Update liquid file to Dropbox:', '\x1b[36m', file, '\x1b[0m')
   return gulp.src(`../${ current_project }/liquids/**/**/**/*`, { since: gulp.lastRun(liquids) })
     .pipe(inlinesource())
       .on('error', function(err) {
@@ -106,7 +105,7 @@ function liquids(file) {
 }
 
 function js(file) {
-  console.log('Javascript file updated...', file)
+  console.log('Transpile javascript file to Dropbox:', '\x1b[33m', file, '\x1b[0m')
   return gulp.src(`../${ current_project }/assets/javascripts/**/*.js`, { since: gulp.lastRun(js) })
     .pipe(terser())
       .on('error', function(err) {
@@ -130,40 +129,42 @@ function font(file) {
 }
 
 function dependencies(file) {
-  console.log('Dependencies updated...', file);
-
   modules.forEach(function (moduleItem, i) {
-    let moduleName = Object.keys(moduleItem);
-    console.log('module', moduleName);
+    let moduleName = Object.keys(moduleItem).toString();
+    console.log('Node module:', '\x1b[35m', moduleName, '\x1b[0m');
     
     // Para os arquivos da dependencia
     moduleItem[moduleName]['files'].forEach(function (filePath) {
-      console.log('module file', filePath);
+      console.log('Module file:', filePath);
       let pathDestiny = '';
-  
-      if (filePath.includes('.js')) {
-        pathDestiny = '/public/javascripts';
-  
-      } else if (filePath.includes('.css')) {
-        pathDestiny = '/public/stylesheets';
-        
-      // Para as imagens
-      } else if (filePath.includes('.gif') || filePath.includes('.svg') || filePath.includes('.png') || filePath.includes('.jpg')) {
-        pathDestiny = '/public/images';
-      
-      // Para as fontes
-      } else if (filePath.includes('.ttf') || filePath.includes('.woff') || filePath.includes('.woff2') || filePath.includes('.otf') || filePath.includes('.eot')) {
-        pathDestiny = '/public/fonts';
+      let extension = path.extname(filePath);
 
-      } else {
-        pathDestiny = '/public/';
+      switch(extension) {
+        case '.js':
+          pathDestiny = 'javascripts';
+          break;
+        case '.css':
+          pathDestiny = 'stylesheets';
+          break;
+        case '.gif':
+        case '.svg':
+        case '.png':
+        case '.jpg':
+          pathDestiny = 'images';
+          break;
+        case '.ttf':
+        case '.woff':
+        case '.woff2':
+        case '.otf':
+        case '.eot':
+          pathDestiny = 'fonts';
       }
 
-      let dest_path = path.resolve(__dirname, `${ output_folder }${pathDestiny}`);
+      let dest_path = path.resolve(__dirname, `${ output_folder }/public/${ pathDestiny }`);
       //console.log('destiny:', dest_path)
   
       return gulp.src(filePath, { since: gulp.lastRun(dependencies) })
-      .pipe(gulp.dest(dest_path))
+        .pipe(gulp.dest(dest_path))
     });
 
     // Função para cada dependencia
