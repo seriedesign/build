@@ -8,8 +8,8 @@ const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 const imagemin = require('gulp-imagemin');
-const diff = require('gulp-diff');
 const gulpif = require('gulp-if');
+const using = require('gulp-using');
 const argv = require('yargs').argv;
 const browserSync = require('browser-sync').create();
 
@@ -42,7 +42,7 @@ function compileSass(file){
 
 function compareCssFromRepWithDrop(file) {
 
-  var file_name = file.replace(`../${ current_project }/`, '../');
+  var file_name = file.split(path.sep).join('/').replace(`../${ current_project }/`, '../');
   var replace_file_dest1 = path.normalize(`${ root_stories }/${ current_project }/assets`);
   var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project_drop }/public`);
   var file_path = path.resolve(__dirname, file);
@@ -57,6 +57,7 @@ function compareCssFromRepWithDrop(file) {
     console.error(err)
   }
 
+
   //console.log('from:', file_path, 'to:', file_dest, 'root:', replace_file_dest1, replace_file_dest2)
   //console.log('\n\n\n\n', file_content === file_dest_content)
   
@@ -70,6 +71,7 @@ function compareCssFromRepWithDrop(file) {
       mycontent = buffer.toString();
       //console.log(liquid.path, typeof mycontent, mycontent, file_name, mycontent.includes(file_name))
       //console.log(liquid.path, 'file_name:', file_name, 'includes file_name:', mycontent.includes(file_name))
+      
       if (mycontent.includes(file_name)) {
         //console.log(liquid, '\n\n\n', file_name, '\n\n\n', liquid_path, liquid_content.includes(file_name), '-------')
         //console.warn(true, mycontent)
@@ -87,13 +89,9 @@ function compareCssFromRepWithDrop(file) {
     //console.log(file_content, '\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n', file_dest_content)
 
     return gulp.src(`../${ current_project }/assets/stylesheets/**/**/**/*.css`)
-    //.pipe(newer(`${ output_folder }/public/stylesheets`))
-    //.pipe(diff(`${ output_folder }/public/stylesheets`))
-    //.pipe(diff.reporter({ fail: false })).on('error', (err) => console.error(err))
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(gulp.src([`../${ current_project }/liquids/**/**/**/*`]))
-    .pipe(gulpif(has_css_inline, diff()))
-    //.pipe(gulp.dest(output_folder))
+    .pipe(gulpif(has_css_inline, using()))
   }
 }
 
