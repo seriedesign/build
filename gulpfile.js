@@ -22,17 +22,12 @@ const { modules } = require(`../${ current_project }/dependencies`);
 const output_folder = `../../Dropbox/vnda_stg_${ current_project_drop }`;
 const root_stories = path.basename(path.resolve(__dirname, '../'));
 
-const plugins = [
-  autoprefixer(),
-  cssnano()
-];
-
 function compileSass(file){
   console.log(`Compile file from sass to stylesheets:`, '\x1b[31m', file, '\x1b[0m')
 
   return gulp.src([`../${ current_project }/assets/sass/**/**/**/*.scss`], { since: gulp.lastRun(compileSass) })
     .pipe(sass.sync().on('error', sass.logError))
-    .pipe(postcss(plugins))
+    .pipe(postcss([ cssnano(), autoprefixer() ]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })

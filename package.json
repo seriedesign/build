@@ -20,6 +20,6 @@
     "yargs": "^15.1.0"
   },
   "browserslist": [
-    "cover 95% in BR"
+    "cover 95%"
   ]
 }
