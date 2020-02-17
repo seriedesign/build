@@ -7,7 +7,7 @@ const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
-const imagemin = require('gulp-imagemin');
+//const imagemin = require('gulp-imagemin');
 const gulpif = require('gulp-if');
 const using = require('gulp-using');
 const argv = require('yargs').argv;
@@ -189,10 +189,10 @@ function watchFiles() {
   css_watch.on('change', function(path){
     compareCssFromRepWithDrop(path)
   })
-  images.on('change', function(path){
+  /*images.on('change', function(path){
     console.log(path)
     image(path)
-  })
+  })*/
   fonts.on('change', function(path){
     font(path)
   })
