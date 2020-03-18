@@ -165,7 +165,7 @@ function dependencies(file) {
     // Função para cada dependencia
     if (typeof moduleItem[moduleName]['init'] == 'function') {
       console.log('run module function')
-      moduleItem[moduleName[0]]['init'](gulp);
+      moduleItem[moduleName]['init'](gulp);
     }
   });
 }
