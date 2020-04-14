@@ -227,9 +227,10 @@ function runS3() {
 
     
     var basename = path.basename(file);
-    console.log(file, 'vnda_stg_morteaodropbox/' + basename);
+    var stream = fs.createReadStream(file);
+    console.log('vnda_stg_morteaodropbox/' + basename, stream);
 
-    var params = {
+    /*var params = {
       Bucket: 'vnda-liquid', 
       Prefix: 'vnda_stg_morteaodropbox/' + basename,
       MaxKeys: 1
@@ -237,6 +238,16 @@ function runS3() {
     s3.listObjects(params, function(err, data) {
       if (err) console.log(err, err.stack); // an error occurred
       else     console.log(data);           // successful response
+    });*/
+
+    var params2 = {
+      Body: stream, 
+      Bucket: 'vnda-liquid', 
+      Key: 'vnda_stg_morteaodropbox/' + basename
+    };
+    s3.upload(params2, function(err, data) {
+      if (err) console.log(err, err.stack);
+      else     console.log(data, `File uploaded successfully at ${ data.Location }`);
     });
 
   });
