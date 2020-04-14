@@ -12,6 +12,9 @@ const gulpif = require('gulp-if');
 const using = require('gulp-using');
 const argv = require('yargs').argv;
 const browserSync = require('browser-sync').create();
+const AWS = require('aws-sdk');
+
+const s3 = new AWS.S3();
 
 const drop = argv.drop;
 const current_project_drop = drop ? drop : argv.store;
@@ -208,4 +211,36 @@ function serve() {
 }
 
 //exports.default = gulp.parallel(dependencies, watchFiles, serve);
-exports.default = gulp.parallel(dependencies, watchFiles);
+//exports.default = gulp.parallel(dependencies, watchFiles);
+
+
+function runS3() {
+  gulp.watch(`../${ current_project }/liquids/**/**/**/*`).on('change', function(file){
+
+    /*AWS.config.getCredentials(function(err) {
+      if (err) console.log(err.stack);
+      else {
+        console.log("Access key:", AWS.config.credentials.accessKeyId);
+        console.log("Secret access key:", AWS.config.credentials.secretAccessKey);
+      }
+    });*/
+
+    
+    var basename = path.basename(file);
+    console.log(file, 'vnda_stg_morteaodropbox/' + basename);
+
+    var params = {
+      Bucket: 'vnda-liquid', 
+      Prefix: 'vnda_stg_morteaodropbox/' + basename,
+      MaxKeys: 1
+    };
+    s3.listObjects(params, function(err, data) {
+      if (err) console.log(err, err.stack); // an error occurred
+      else     console.log(data);           // successful response
+    });
+
+  });
+}
+
+
+exports.default = gulp.parallel(runS3);
