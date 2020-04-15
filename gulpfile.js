@@ -231,39 +231,16 @@ function runS3() {
     var buffer = fs.readFileSync(file);
     console.log('file:', file, pathFile);
 
-    /*var params = {
-      Bucket: 'vnda-liquid', 
-      Prefix: 'vnda_stg_morteaodropbox/' + basename,
-      MaxKeys: 1
-    };
-    s3.listObjects(params, function(err, data) {
-      if (err) console.log(err, err.stack); // an error occurred
-      else     console.log(data);           // successful response
-    }); */
-
     var params = {
+      Body: buffer, 
       Bucket: 'vnda-liquid', 
       Key: pathFile
     };
 
-    s3.getObject(params, function(err, data) {
-      if (err) console.log(err, err.stack); // an error occurred
-      else     console.log(data);  
-      
-      isEqual = Buffer.compare(buffer, data.Body)
-      console.log(isEqual)
-      if (isEqual != 0) {
-        s3.upload({
-          Body: buffer, 
-          Bucket: 'vnda-liquid', 
-          Key: pathFile
-        }, function(err, data) {
-          if (err) console.log(err, err.stack);
-          else     console.log(data, `File uploaded successfully at ${ data.Location }`);
-        });
-      }
+    s3.upload(params, function(err, data) {
+      if (err) console.log(err, err.stack);
+      else     console.log(data, `File uploaded successfully at ${ data.Location }`);
     });
-
   });
 }
 
