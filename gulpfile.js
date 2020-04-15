@@ -203,11 +203,11 @@ function watchFiles() {
 
 function serve() {
   browserSync.init({
-    proxy: `http://${ current_project }.vnda.com.br`,
+    proxy: `https://${ current_project }.vnda.dev`,
     reloadDelay: 1000,
     reloadDebounce: 1000
   })
-  gulp.watch(`${ output_folder }/**/**/**/**/**/*.liquid`).on('change', browserSync.reload);
+  //gulp.watch(`${ output_folder }/**/**/**/**/**/*.liquid`).on('change', browserSync.reload);
 }
 
 //exports.default = gulp.parallel(dependencies, watchFiles, serve);
@@ -227,8 +227,9 @@ function runS3() {
 
     
     var basename = path.basename(file);
-    var stream = fs.createReadStream(file);
-    console.log('vnda_stg_morteaodropbox/' + basename, stream);
+    var pathFile = file.split(path.sep).join('/').replace(`../${ current_project }/liquids/`, `vnda_stg_${ current_project }/`);
+    var buffer = fs.readFileSync(file);
+    console.log('file:', file, pathFile);
 
     /*var params = {
       Bucket: 'vnda-liquid', 
@@ -238,16 +239,30 @@ function runS3() {
     s3.listObjects(params, function(err, data) {
       if (err) console.log(err, err.stack); // an error occurred
       else     console.log(data);           // successful response
-    });*/
+    }); */
 
-    var params2 = {
-      Body: stream, 
+    var params = {
       Bucket: 'vnda-liquid', 
-      Key: 'vnda_stg_morteaodropbox/' + basename
+      Key: pathFile
     };
-    s3.upload(params2, function(err, data) {
-      if (err) console.log(err, err.stack);
-      else     console.log(data, `File uploaded successfully at ${ data.Location }`);
+
+    s3.getObject(params, function(err, data) {
+      if (err) console.log(err, err.stack); // an error occurred
+      else     console.log(data);  
+      
+      isEqual = Buffer.compare(buffer, data.Body)
+      console.log(isEqual)
+      if (isEqual != 0) {
+        s3.upload({
+          Body: buffer, 
+          Bucket: 'vnda-liquid', 
+          Key: pathFile
+        }, function(err, data) {
+          if (err) console.log(err, err.stack);
+          else     console.log(data, `File uploaded successfully at ${ data.Location }`);
+          browserSync.reload();
+        });
+      }
     });
 
   });
