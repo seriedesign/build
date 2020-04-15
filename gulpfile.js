@@ -260,7 +260,6 @@ function runS3() {
         }, function(err, data) {
           if (err) console.log(err, err.stack);
           else     console.log(data, `File uploaded successfully at ${ data.Location }`);
-          browserSync.reload();
         });
       }
     });
