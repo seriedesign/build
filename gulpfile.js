@@ -33,7 +33,7 @@ function serve() {
 }
 
 const srcLiquids = gulp.watch(`../${ current_project }/src/liquids/**/*.liquid`);
-const srcAssets = gulp.watch(`../${ current_project }/src/assets/**/*.scss`);
+const srcAssets = gulp.watch(`../${ current_project }/src/assets/sass/**/*.scss`);
 
 function sendLiquidsToDist(file, stats) {
   console.log('Update liquid file to /dist:', '\x1b[36m', file, '\x1b[0m')
@@ -43,14 +43,14 @@ function sendLiquidsToDist(file, stats) {
         console.error('Error in inlineCss task', err.toString());
       })
     .pipe(gulp.dest(`${ output_folder }/vnda-liquid`))
-    .pipe(sendLiquid())
-    .pipe(browserSync.stream())
+    //.pipe(sendLiquid())
+    //.pipe(browserSync.stream())
 }
 
 function sendAssetsToDist(file){
   console.log(`Compile file from sass to stylesheets:`, '\x1b[31m', file, '\x1b[0m')
 
-  return gulp.src(file, { base: `../${ current_project }/src/assets/sass` })
+  return gulp.src(`../${ current_project }/src/assets/sass/**/*.scss`, { base: `../${ current_project }/src/assets/sass` })
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
@@ -58,7 +58,7 @@ function sendAssetsToDist(file){
       })
     .pipe(gulp.dest(`../${ current_project }/src/assets/stylesheets`))
     .pipe(gulp.dest(`../${ current_project }/dist/vnda-stg-assets-us/stylesheets`))
-    .pipe(sendAssets())
+    //.pipe(sendAssets())
 }
 
 function watchFiles() {
