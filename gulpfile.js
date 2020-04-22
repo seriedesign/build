@@ -43,7 +43,7 @@ function sendLiquidsToDist(file, stats) {
         console.error('Error in inlineCss task', err.toString());
       })
     .pipe(gulp.dest(`${ output_folder }/vnda-liquid`))
-    //.pipe(sendLiquid())
+    .pipe(sendLiquid())
     //.pipe(browserSync.stream())
 }
 
@@ -58,7 +58,7 @@ function sendAssetsToDist(file){
       })
     .pipe(gulp.dest(`../${ current_project }/src/assets/stylesheets`))
     .pipe(gulp.dest(`../${ current_project }/dist/vnda-stg-assets-us/stylesheets`))
-    //.pipe(sendAssets())
+    .pipe(sendAssets())
 }
 
 function watchFiles() {
