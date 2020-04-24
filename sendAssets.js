@@ -1,5 +1,6 @@
 const through = require('through2');
 const path = require('path');
+const crypto = require('crypto');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
@@ -19,7 +20,8 @@ module.exports = function () {
       var params = {
         Body: buffer, 
         Bucket: 'vnda-stg-assets-us', 
-        Key: pathFile
+        Key: pathFile,
+        ETag: crypto.createHash('md5').update(buffer).digest('hex')
       };
   
       console.log(params)
