@@ -91,10 +91,10 @@ function compareCssFromRepWithDrop(file) {
 
 function liquids(file) {
   console.log('Update liquid file to Dropbox:', '\x1b[36m', file, '\x1b[0m')
-  return gulp.src(`../${ current_project }/liquids/**/**/**/*`, { since: gulp.lastRun(liquids) })
+  return gulp.src(`../${ current_project }/liquids/**/**/**/*.liquid`, { since: gulp.lastRun(liquids) })
     .pipe(inlinesource())
       .on('error', function(err) {
-        console.error('Error in inlineCss task', err.toString());
+        console.error('Error in liquids task', err.toString());
       })
     .pipe(gulp.dest(output_folder))
 }
