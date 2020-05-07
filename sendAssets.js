@@ -21,7 +21,8 @@ module.exports = function () {
         Body: buffer, 
         Bucket: 'vnda-stg-assets-us', 
         Key: pathFile,
-        ETag: crypto.createHash('md5').update(buffer).digest('hex')
+        ETag: crypto.createHash('md5').update(buffer).digest('hex'),
+        ContentType: 'text/css'
       };
   
       console.log(params)
