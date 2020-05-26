@@ -7,7 +7,7 @@ const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
-const browserSync = require('browser-sync').create();
+sass.compiler = require('sass');
 
 const sendLiquid = require('./sendLiquid');
 const sendAssets = require('./sendAssets');
@@ -24,14 +24,6 @@ const output_folder = `../${ current_project }/dist`;
 const root_stories = path.basename(path.resolve(__dirname, '../'));
 
 
-function serve() {
-  browserSync.init({
-    proxy: `https://${ current_project }.vnda.dev`,
-    reloadDelay: 1000,
-    reloadDebounce: 1000
-  })
-}
-
 const srcLiquids = gulp.watch(`../${ current_project }/src/liquids/**/*.liquid`);
 const srcAssets = gulp.watch(`../${ current_project }/src/assets/sass/**/*.scss`);
 
@@ -44,7 +36,6 @@ function sendLiquidsToDist(file, stats) {
       })
     .pipe(gulp.dest(`${ output_folder }/vnda-liquid`))
     .pipe(sendLiquid())
-    //.pipe(browserSync.stream())
 }
 
 function sendAssetsToDist(file){

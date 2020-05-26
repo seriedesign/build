@@ -13,24 +13,24 @@ const s3 = new AWS.S3();
 
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
-      var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
-      var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/vnda-liquid/`, `vnda_stg_${ current_project }/`);
-      var buffer = file.contents;
-    
-      var params = {
-        Body: buffer, 
-        Bucket: 'vnda-liquid', 
-        Key: pathFile,
-        ETag: crypto.createHash('md5').update(buffer).digest('hex')
-      };
+    var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
+    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/vnda-liquid/`, `vnda_stg_${ current_project }/`);
+    var buffer = file.contents;
   
-      console.log(params)
+    var params = {
+      Body: buffer, 
+      Bucket: 'vnda-liquid', 
+      Key: pathFile,
+      ETag: crypto.createHash('md5').update(buffer).digest('hex')
+    };
 
-      s3.upload(params, function(err, data) {
-        if (err) console.log(err, err.stack);
-        else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-      });
+    console.log(params)
 
-      callback(null, file);
+    s3.upload(params, function(err, data) {
+      if (err) console.log(err, err.stack);
+      else     console.log(data, `File uploaded successfully at ${ data.Location }`)
+    });
+
+    callback(null, file);
   });
 }

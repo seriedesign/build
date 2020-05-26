@@ -2,11 +2,9 @@
   "name": "build",
   "version": "2.0.0",
   "author": "Vnda - Tecnologia em Ecommerce",
-  "license": "MIT",
   "devDependencies": {
     "autoprefixer": "^9.7.3",
-    "aws-sdk": "^2.656.0",
-    "browser-sync": "^2.26.7",
+    "aws-sdk": "^2.684.0",
     "crypto": "^1.0.1",
     "cssnano": "^4.1.10",
     "gulp": "^4.0.2",
@@ -16,8 +14,8 @@
     "gulp-sass": "^4.0.2",
     "gulp-terser": "^1.2.0",
     "gulp-using": "^0.1.1",
-    "node-sass": "^4.13.1",
     "postcss": "^7.0.26",
+    "sass": "^1.26.5",
     "yargs": "^15.1.0"
   },
   "browserslist": [
