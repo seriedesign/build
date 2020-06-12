@@ -72,9 +72,14 @@ function fonts(file) {
 
 function images(file, stats) {
 
-  var exceedsSize = maxFileSize(stats)
 
-  console.log(exceedsSize, stats.size)
+  if (file && stats) {
+    var exceedsSize = maxFileSize(stats)
+  } else {
+    var exceedsSize = false;
+  }
+
+  console.log(exceedsSize)
 
   console.log('Transpile image file to /dist:', '\x1b[33m', file, '\x1b[0m')
   return gulp.src(file, { base: `../${ current_project }/assets/images` })
@@ -97,7 +102,7 @@ function favicon(file) {
 }
 
 function watchFiles() {
-  //srcLiquids.on('change', liquids)
+  srcLiquids.on('change', liquids)
   //srcStylesheets.on('change', stylesheets)
   //srcJavascripts.on('change', javascripts)
   
