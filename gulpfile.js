@@ -103,8 +103,8 @@ function favicon(file) {
 
 function watchFiles() {
   srcLiquids.on('change', liquids)
-  //srcStylesheets.on('change', stylesheets)
-  //srcJavascripts.on('change', javascripts)
+  srcStylesheets.on('change', stylesheets)
+  srcJavascripts.on('change', javascripts)
   
   srcFonts.on('change', fonts)
   srcFonts.add(`../${ current_project }/assets/fonts`)
@@ -112,7 +112,7 @@ function watchFiles() {
   srcImages.on('change', images)
   srcImages.add(`../${ current_project }/assets/images`)
 
-  //srcJson.on('change', json)
+  srcJson.on('change', json)
 
   srcFavicon.on('change', favicon)
   srcFavicon.add(`../${ current_project }/assets/*.ico`)

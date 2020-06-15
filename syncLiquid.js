@@ -14,7 +14,7 @@ const s3 = new AWS.S3();
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
     var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
-    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `vnda_stg_${ current_project }/`);
+    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.dev/`);
     var buffer = file.contents;
   
     var params = {

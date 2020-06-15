@@ -15,7 +15,7 @@ module.exports = function () {
   return through.obj(function (file, encoding, callback) {
     var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
     var pathFileBucketAssets = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }/`);
-    var pathFileBucketLiquid = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `vnda_stg_${ current_project }/public/`);
+    var pathFileBucketLiquid = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }.vnda.dev/public/`);
     var buffer = file.contents;
 
     var fileType = path.extname(file.path);
@@ -49,7 +49,7 @@ module.exports = function () {
         break;
     }
 
-    console.log(fileType, ContentTypeFile)
+    //console.log(fileType, ContentTypeFile)
   
     var paramsBucketAssets = {
       Body: buffer, 
@@ -67,7 +67,7 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    //console.log(paramsBucketAssets, paramsBucketLiquid)
+    console.log(paramsBucketAssets, paramsBucketLiquid)
 
     s3.upload(paramsBucketAssets, function(err, data) {
       if (err) console.log(err, err.stack);
