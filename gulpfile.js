@@ -69,6 +69,7 @@ function stylesheets(file){
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
+    .pipe(gulp.dest(`../${ current_project }/assets/stylesheets`))
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(syncAssets())
     .pipe(browserSync.stream())
