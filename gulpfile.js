@@ -16,6 +16,8 @@ const deleteAssets = require('./deleteAssets');
 
 const maxFileSize = require('./maxFileSize');
 
+const serve = require('./serve.js');
+
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
@@ -38,6 +40,7 @@ const srcAssets = gulp.watch([
   `../${ current_project }/assets/*.json`,
   `../${ current_project }/assets/*.ico`
 ]);
+const srcDependencies = gulp.watch([`../${ current_project }/dependencies.js`, `../${ current_project }/package.json`]);
 
 function liquids(file, stats) {
   console.log('Update liquid file to /dist:', '\x1b[36m', file, '\x1b[0m')
@@ -68,6 +71,7 @@ function stylesheets(file){
       })
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(syncAssets())
+    .pipe(browserSync.stream())
 }
 
 function javascripts(file) {
@@ -79,6 +83,7 @@ function javascripts(file) {
       })
     .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
     .pipe(syncAssets())
+    .pipe(browserSync.stream())
 }
 
 function fonts(file, stats) {
@@ -150,7 +155,10 @@ function watchFiles() {
   
   srcLiquids.on('unlink', deleteLiquids)
   srcAssets.on('unlink', deleteAssets)
+
+  srcDependencies.on('change', syncDependencies)
 }
 
 
-exports.default = gulp.parallel(syncDependencies, watchFiles);
+
+exports.default = gulp.parallel(watchFiles, serve);

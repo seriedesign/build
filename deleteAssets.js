@@ -18,7 +18,7 @@ module.exports = function (file) {
         .replace(`${ normalizePath }/assets/`, `${ current_project }/`)
         .replace(`${ normalizePath }/dist/public/`, `${ current_project }/`);
 
-  console.log(pathLocalFile)
+  //console.log(pathLocalFile)
 
   if (!pathLocalFile.includes('/dist/')){
     try {
@@ -38,8 +38,8 @@ module.exports = function (file) {
     Key: pathFileBucketLiquid
   };
 
-  console.log(paramsBucketAssets)
-  console.log(paramsBucketLiquid)
+  //console.log(paramsBucketAssets)
+  //console.log(paramsBucketLiquid)
 
   s3.deleteObject(paramsBucketAssets, function(err, data) {
     if (err) console.log(err, err.stack)
