@@ -7,16 +7,16 @@ const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
 
-const syncLiquid = require('./syncLiquid');
-const syncAssets = require('./syncAssets');
-const syncDependencies = require('./syncDependencies');
+const syncLiquid = require('./modules/syncLiquid');
+const syncAssets = require('./modules/syncAssets');
+const syncDependencies = require('./modules/syncDependencies');
 
-const deleteLiquids = require('./deleteLiquid');
-const deleteAssets = require('./deleteAssets');
+const deleteLiquids = require('./modules/deleteLiquid');
+const deleteAssets = require('./modules/deleteAssets');
 
-const maxFileSize = require('./maxFileSize');
+const maxFileSize = require('./modules/maxFileSize');
 
-const serve = require('./serve.js');
+const serve = require('./modules/serve.js');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
@@ -72,7 +72,7 @@ function stylesheets(file){
     .pipe(gulp.dest(`../${ current_project }/assets/stylesheets`))
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(syncAssets())
-    .pipe(browserSync.stream())
+    //.pipe(browserSync.stream())
 }
 
 function javascripts(file) {
@@ -84,7 +84,7 @@ function javascripts(file) {
       })
     .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
     .pipe(syncAssets())
-    .pipe(browserSync.stream())
+    //.pipe(browserSync.stream())
 }
 
 function fonts(file, stats) {
@@ -162,4 +162,5 @@ function watchFiles() {
 
 
 
-exports.default = gulp.parallel(watchFiles, serve);
+//exports.default = gulp.parallel(watchFiles, serve);
+exports.default = gulp.parallel(watchFiles);
