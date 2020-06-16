@@ -41,7 +41,7 @@ module.exports = function (file) {
   console.log(paramsBucketAssets)
   console.log(paramsBucketLiquid)
 
-  /*s3.deleteObject(paramsBucketAssets, function(err, data) {
+  s3.deleteObject(paramsBucketAssets, function(err, data) {
     if (err) console.log(err, err.stack)
     else     console.log(data)
   }) 
@@ -49,5 +49,5 @@ module.exports = function (file) {
   s3.deleteObject(paramsBucketLiquid, function(err, data) {
     if (err) console.log(err, err.stack)
     else     console.log(data)
-  })*/
+  })
 }

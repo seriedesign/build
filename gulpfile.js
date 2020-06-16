@@ -6,6 +6,7 @@ const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
+const browserSync = require('browser-sync').create();
 
 const syncLiquid = require('./modules/syncLiquid');
 const syncAssets = require('./modules/syncAssets');
