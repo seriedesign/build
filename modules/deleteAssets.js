@@ -9,7 +9,7 @@ const s3 = new AWS.S3();
 
 
 module.exports = function (file) {
-  var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
+  var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
   var pathLocalFile = path.resolve(file).split(path.sep).join('/').replace(`${ normalizePath }/assets/`, `${ normalizePath }/dist/public/`);
   var pathFileBucketLiquid = path.resolve(file).split(path.sep).join('/')
         .replace(`${ normalizePath }/assets/`, `${ current_project }.vnda.dev/public/`)
@@ -38,10 +38,10 @@ module.exports = function (file) {
     Key: pathFileBucketLiquid
   };
 
-  //console.log(paramsBucketAssets)
-  //console.log(paramsBucketLiquid)
+  console.log(paramsBucketAssets)
+  console.log(paramsBucketLiquid)
 
-  s3.deleteObject(paramsBucketAssets, function(err, data) {
+  /*s3.deleteObject(paramsBucketAssets, function(err, data) {
     if (err) console.log(err, err.stack)
     else     console.log(data)
   }) 
@@ -49,5 +49,5 @@ module.exports = function (file) {
   s3.deleteObject(paramsBucketLiquid, function(err, data) {
     if (err) console.log(err, err.stack)
     else     console.log(data)
-  })
+  })*/
 }

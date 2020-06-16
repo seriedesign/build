@@ -1,11 +1,11 @@
 const argv = require('yargs').argv;
 const current_project = argv.store;
-const output_folder = `../${ current_project }/dist`;
+const output_folder = `../../${ current_project }/dist`;
 
 const path = require('path');
 const gulp = require('gulp');
 
-const { modules } = require(`../${ current_project }/dependencies`);
+const { modules } = require(`../../${ current_project }/dependencies`);
 
 const syncAssets = require('./syncAssets');
 

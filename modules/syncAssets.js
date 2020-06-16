@@ -11,7 +11,7 @@ const s3 = new AWS.S3();
 
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
-    var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
+    var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
     var pathFileBucketAssets = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }/`);
     var pathFileBucketLiquid = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }.vnda.dev/public/`);
     var buffer = file.contents;
@@ -67,7 +67,7 @@ module.exports = function () {
 
     console.log(paramsBucketAssets, paramsBucketLiquid)
 
-    s3.upload(paramsBucketAssets, function(err, data) {
+    /*s3.upload(paramsBucketAssets, function(err, data) {
       if (err) console.log(err, err.stack);
       else     console.log(data, `File uploaded successfully at ${ data.Location }`)
     });
@@ -75,7 +75,7 @@ module.exports = function () {
     s3.upload(paramsBucketLiquid, function(err, data) {
       if (err) console.log(err, err.stack);
       else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-    });
+    });*/
 
     callback(null, file);
   });

@@ -4,7 +4,7 @@ const gulp = require('gulp');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
-const output_folder = `../${ current_project }/dist`;
+const output_folder = `../../${ current_project }/dist`;
 
 module.exports = function serve() {
   browserSync.init({
