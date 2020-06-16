@@ -5,8 +5,6 @@ const crypto = require('crypto');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
-const output_folder = `../${ current_project }/dist`;
-
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
 

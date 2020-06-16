@@ -5,8 +5,6 @@ const crypto = require('crypto');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
-const output_folder = `../${ current_project }/dist`;
-
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
 
@@ -16,7 +14,7 @@ module.exports = function () {
     var normalizePath = path.resolve(__dirname, `../${ current_project }`).split(path.sep).join('/');
     var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.dev/`);
     var buffer = file.contents;
-  
+
     var params = {
       Body: buffer, 
       Bucket: 'vnda-liquid', 
