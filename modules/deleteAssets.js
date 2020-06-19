@@ -14,9 +14,6 @@ module.exports = function (file) {
   var pathFileBucketLiquid = path.resolve(file).split(path.sep).join('/')
         .replace(`${ normalizePath }/assets/`, `${ current_project }.vnda.dev/public/`)
         .replace(`${ normalizePath }/dist/public/`, `${ current_project }.vnda.dev/public/`);
-  var pathFileBucketAssets = path.resolve(file).split(path.sep).join('/')
-        .replace(`${ normalizePath }/assets/`, `${ current_project }/`)
-        .replace(`${ normalizePath }/dist/public/`, `${ current_project }/`);
 
   //console.log(pathLocalFile)
 
@@ -27,24 +24,13 @@ module.exports = function (file) {
       console.error(err)
     }
   }
-  
-  var paramsBucketAssets = {
-    Bucket: 'vnda-stg-assets-us', 
-    Key: pathFileBucketAssets
-  };
 
   var paramsBucketLiquid = {
     Bucket: 'vnda-liquid', 
     Key: pathFileBucketLiquid
   };
 
-  console.log(paramsBucketAssets)
   console.log(paramsBucketLiquid)
-
-  s3.deleteObject(paramsBucketAssets, function(err, data) {
-    if (err) console.log(err, err.stack)
-    else     console.log(data)
-  }) 
 
   s3.deleteObject(paramsBucketLiquid, function(err, data) {
     if (err) console.log(err, err.stack)

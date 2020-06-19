@@ -12,7 +12,6 @@ AWS.config.loadFromPath('./config.json');
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
     var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
-    var pathFileBucketAssets = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }/`);
     var pathFileBucketLiquid = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/public/`, `${ current_project }.vnda.dev/public/`);
     var buffer = file.contents;
 
@@ -48,14 +47,6 @@ module.exports = function () {
     }
 
     //console.log(fileType, ContentTypeFile)
-  
-    var paramsBucketAssets = {
-      Body: buffer, 
-      Bucket: 'vnda-stg-assets-us', 
-      Key: pathFileBucketAssets,
-      ETag: crypto.createHash('md5').update(buffer).digest('hex'),
-      ContentType: ContentTypeFile
-    };    
     
     var paramsBucketLiquid = {
       Body: buffer, 
@@ -65,12 +56,7 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    console.log(paramsBucketAssets, paramsBucketLiquid)
-
-    s3.upload(paramsBucketAssets, function(err, data) {
-      if (err) console.log(err, err.stack);
-      else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-    });
+    console.log(paramsBucketLiquid)
 
     s3.upload(paramsBucketLiquid, function(err, data) {
       if (err) console.log(err, err.stack);
