@@ -6,7 +6,7 @@ const current_project = argv.store;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
-
+AWS.config.loadFromPath('./config.json');
 
 module.exports = function (file) {
   var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');

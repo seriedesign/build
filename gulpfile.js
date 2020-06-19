@@ -1,3 +1,4 @@
+const path = require('path');
 const gulp = require('gulp');
 const inlinesource = require('gulp-inline-source');
 const terser = require('gulp-terser');
@@ -43,10 +44,17 @@ const srcAssets = gulp.watch([
 ]);
 const srcDependencies = gulp.watch([`../${ current_project }/dependencies.js`, `../${ current_project }/package.json`]);
 
+var liquidOptions = {
+  rootpath: path.resolve(`${ output_folder }/public/stylesheets/`),
+  ignore: [
+    'script'
+  ]
+}
+
 function liquids(file, stats) {
   console.log('Update liquid file to /dist:', '\x1b[36m', file, '\x1b[0m')
   return gulp.src(file, { base: `../${ current_project }/liquids` })
-    .pipe(inlinesource())
+    .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
       })
@@ -70,7 +78,6 @@ function stylesheets(file){
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
-    .pipe(gulp.dest(`../${ current_project }/assets/stylesheets`))
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(syncAssets())
     //.pipe(browserSync.stream())
