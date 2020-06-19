@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const gulp = require('gulp');
 const inlinesource = require('gulp-inline-source');
 const terser = require('gulp-terser');
@@ -23,7 +24,7 @@ const serve = require('./modules/serve.js');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
-const output_folder = `../${ current_project }/dist`;
+const output_folder = path.resolve(`../${ current_project }/dist`);
 
 const srcLiquids = gulp.watch(`../${ current_project }/liquids/**/*.liquid`);
 const srcHtml = gulp.watch(`../${ current_project }/liquids/**/*.html`);
@@ -45,7 +46,7 @@ const srcAssets = gulp.watch([
 const srcDependencies = gulp.watch([`../${ current_project }/dependencies.js`, `../${ current_project }/package.json`]);
 
 var liquidOptions = {
-  rootpath: path.resolve(`${ output_folder }/public/stylesheets/`),
+  rootpath: `${ output_folder }/public/stylesheets/`,
   ignore: [
     'script'
   ]
@@ -148,7 +149,16 @@ function favicon(file) {
 }
 
 function watchFiles() {
-  srcLiquids.on('change', liquids)
+  srcLiquids.on('change', function(file) {
+    /*var distExists = fs.existsSync(`${ output_folder }/public/stylesheets`)
+
+    if (distExists) {
+      liquids(file)
+    } else {
+
+    }*/
+    liquids(file)
+  })
   srcHtml.on('change', html)
 
   srcStylesheets.on('change', stylesheets)
