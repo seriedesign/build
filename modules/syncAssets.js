@@ -7,7 +7,7 @@ const current_project = argv.store;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
-AWS.config.loadFromPath('../config.json');
+AWS.config.loadFromPath('./config.json');
 
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
