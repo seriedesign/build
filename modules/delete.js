@@ -18,7 +18,7 @@ module.exports = function (file) {
     .replace(`${ normalizePath }/assets/`, `${ current_project }.vnda.dev/public/`)
     .replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.dev/`);
 
-    console.log(pathLocalFile)
+  console.log(pathLocalFile)
 
   if (!pathLocalFile.includes('/dist/')){
     try {
@@ -35,8 +35,8 @@ module.exports = function (file) {
 
   console.log(params)
 
-  // s3.deleteObject(params, function(err, data) {
-  //   if (err) console.log(err, err.stack)
-  //   else     console.log(data)
-  // })
+  s3.deleteObject(params, function(err, data) {
+    if (err) console.log(err, err.stack)
+    else     console.log(data)
+  })
 }

@@ -13,7 +13,7 @@ const browserSync = require('browser-sync').create();
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
-const del = require('./modules/delete.');
+const del = require('./modules/delete.js');
 
 const maxFileSize = require('./modules/maxFileSize');
 
