@@ -7,7 +7,7 @@ const gulp = require('gulp');
 
 const { modules } = require(`../../${ current_project }/dependencies`);
 
-const syncAssets = require('./syncAssets');
+const sync = require('./sync');
 
 module.exports = function dependencies(file) {
   modules.forEach(function (moduleItem, i) {
@@ -46,7 +46,7 @@ module.exports = function dependencies(file) {
   
       return gulp.src(filePath)
         .pipe(gulp.dest(dest_path))
-        .pipe(syncAssets())
+        .pipe(sync())
     });
 
     // Função para cada dependencia

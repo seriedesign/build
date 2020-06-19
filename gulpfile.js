@@ -10,12 +10,10 @@ const sass = require('gulp-sass');
 sass.compiler = require('sass');
 const browserSync = require('browser-sync').create();
 
-const syncLiquid = require('./modules/syncLiquid');
-const syncAssets = require('./modules/syncAssets');
+const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
-const deleteLiquids = require('./modules/deleteLiquid');
-const deleteAssets = require('./modules/deleteAssets');
+const del = require('./modules/delete.');
 
 const maxFileSize = require('./modules/maxFileSize');
 
@@ -60,14 +58,14 @@ function liquids(file, stats) {
         console.error('Error in inlineCss task', err.toString());
       })
     .pipe(gulp.dest(`${ output_folder }`))
-    .pipe(syncLiquid())
+    .pipe(sync())
 }
 
 function html(file, stats) {
   console.log('Update html file to /dist:', '\x1b[36m', file, '\x1b[0m')
   return gulp.src(file, { base: `../${ current_project }/liquids` })
     .pipe(gulp.dest(`${ output_folder }`))
-    .pipe(syncLiquid())
+    .pipe(sync())
 }
 
 function stylesheets(file){
@@ -80,7 +78,7 @@ function stylesheets(file){
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
-    .pipe(syncAssets())
+    .pipe(sync())
     //.pipe(browserSync.stream())
 }
 
@@ -92,7 +90,7 @@ function javascripts(file) {
         console.error('Error in js task', err.toString())
       })
     .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
-    .pipe(syncAssets())
+    .pipe(sync())
     //.pipe(browserSync.stream())
 }
 
@@ -111,7 +109,7 @@ function fonts(file, stats) {
     console.log('Transpile font file to /dist:', '\x1b[33m', file, '\x1b[0m')
     return gulp.src([`../${ current_project }/assets/fonts/**/*.woff2`, `../${ current_project }/assets/fonts/**/*.woff`, `../${ current_project }/assets/fonts/**/*.ttf`, `../${ current_project }/assets/fonts/**/*.otf`, `../${ current_project }/assets/fonts/**/*.eot`])
       .pipe(gulp.dest(`${ output_folder }/public/fonts`))
-      .pipe(syncAssets())
+      .pipe(sync())
   }
 }
 
@@ -130,7 +128,7 @@ function images(file, stats) {
     console.log('Transpile image file to /dist:', '\x1b[33m', file, '\x1b[0m')
     return gulp.src(file, { base: `../${ current_project }/assets/images` })
       .pipe(gulp.dest(`${ output_folder }/public/images`))
-      .pipe(syncAssets())
+      .pipe(sync())
   }
 }
 
@@ -138,14 +136,14 @@ function json(file) {
   console.log('Transpile json file to /dist:', '\x1b[33m', file, '\x1b[0m')
   return gulp.src(file, { base: `../${ current_project }/assets` })
     .pipe(gulp.dest(`${ output_folder }/public`))
-    .pipe(syncAssets())
+    .pipe(sync())
 }
 
 function favicon(file) {
   console.log('Transpile ico file to /dist:', '\x1b[33m', file, '\x1b[0m')
   return gulp.src(file, { base: `../${ current_project }/assets` })
     .pipe(gulp.dest(`${ output_folder }/public`))
-    .pipe(syncAssets())
+    .pipe(sync())
 }
 
 function watchFiles() {
@@ -172,8 +170,8 @@ function watchFiles() {
   srcImages.on('add', images)
   srcFavicon.on('add', favicon)
   
-  srcLiquids.on('unlink', deleteLiquids)
-  srcAssets.on('unlink', deleteAssets)
+  srcLiquids.on('unlink', del)
+  srcAssets.on('unlink', del)
 
   srcDependencies.on('change', syncDependencies)
 }
