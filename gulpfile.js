@@ -18,7 +18,6 @@ const del = require('./modules/delete.js');
 const maxFileSize = require('./modules/maxFileSize');
 
 const serve = require('./modules/serve.js');
-
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
@@ -146,17 +145,20 @@ function favicon(file) {
     .pipe(sync())
 }
 
+function inicialCompile() {
+  var distExists = fs.existsSync(output_folder)
+
+  if (distExists) {
+    //console.log('dist existe')
+  } else {
+    //console.log('dist não existe')
+    stylesheets(srcStylesheets)
+    syncDependencies(srcDependencies)
+  }
+}
+
 function watchFiles() {
-  srcLiquids.on('change', function(file) {
-    /*var distExists = fs.existsSync(`${ output_folder }/public/stylesheets`)
-
-    if (distExists) {
-      liquids(file)
-    } else {
-
-    }*/
-    liquids(file)
-  })
+  srcLiquids.on('change', liquids)
   srcHtml.on('change', html)
 
   srcStylesheets.on('change', stylesheets)
@@ -179,4 +181,4 @@ function watchFiles() {
 
 
 //exports.default = gulp.parallel(watchFiles, serve);
-exports.default = gulp.parallel(watchFiles);
+exports.default = gulp.series(inicialCompile, gulp.parallel(watchFiles));

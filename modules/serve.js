@@ -6,7 +6,7 @@ const current_project = argv.store;
 
 const output_folder = `../../${ current_project }/dist`;
 
-console.log(`http://${ current_project }.vnda.dev/`)
+//console.log(`http://${ current_project }.vnda.dev/`)
 
 module.exports = function serve() {
   browserSync.init({
