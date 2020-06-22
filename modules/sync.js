@@ -58,10 +58,10 @@ module.exports = function () {
 
     console.log(params)
 
-    s3.upload(params, function(err, data) {
+    /*s3.upload(params, function(err, data) {
       if (err) console.log(err, err.stack);
       else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-    });
+    });*/
 
     callback(null, file);
   });

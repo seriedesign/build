@@ -171,14 +171,26 @@ function watchFiles() {
   srcFonts.on('add', fonts)
   srcImages.on('add', images)
   srcFavicon.on('add', favicon)
+
+  // gulp.watch(`../${ current_project }/dist/public/stylesheets/**/*.css`).on('change', function(file){
+  //   console.log('evento de inline')
+  //   return gulp.src(`../${ current_project }/liquids/**/*.liquid`)
+  //     .pipe(inlinesource(liquidOptions))
+  //       .on('error', function(err) {
+  //         console.error('Error in inlineCss task', err.toString());
+  //       })
+  //     .pipe(gulp.dest(`${ output_folder }`))
+  //     .pipe(sync())
+  // })
   
-  srcLiquids.on('unlink', del)
-  srcAssets.on('unlink', del)
+  //srcLiquids.on('unlink', del)
+  //srcAssets.on('unlink', del)
 
   srcDependencies.on('change', syncDependencies)
 }
 
 
 
-//exports.default = gulp.parallel(watchFiles, serve);
-exports.default = gulp.series(inicialCompile, gulp.parallel(watchFiles));
+//exports.default = gulp.parallel(watchFiles, serve)
+//exports.default = gulp.series(inicialCompile, gulp.parallel(watchFiles))
+exports.default = gulp.parallel(watchFiles)
