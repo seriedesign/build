@@ -200,7 +200,7 @@ function watchFiles() {
   gulp.watch(paths.favicon.src).on('add', favicon)
   
   gulp.watch(`${ output_folder }/`).on('change', function(file){
-    console.log('evento em dist', file)
+    //console.log('evento em dist', file)
     return gulp.src(file)
       .pipe(sync())
   })
