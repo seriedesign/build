@@ -9,12 +9,12 @@ const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
 //const browserSync = require('browser-sync').create();
-const changed =  require('gulp-changed');
+const del = require('del');
 
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
-const del = require('./modules/delete.js');
+//const delFile = require('./modules/delete.js');
 
 const maxFileSize = require('./modules/maxFileSize');
 
@@ -64,7 +64,13 @@ const paths = {
 }
 
 
+function logFileUpdated(file) {
+  return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
+}
 
+function clean() {
+  return del(['assets'])
+}
 
 var liquidOptions = {
   rootpath: `${ output_folder }/public/stylesheets/`,
@@ -74,8 +80,7 @@ var liquidOptions = {
 }
 
 function liquids(file, stats) {
-  console.log('Update liquid file to /dist:', '\x1b[36m', file, '\x1b[0m')
-  return gulp.src(file, { base: `../${ current_project }/liquids` })
+  return gulp.src(paths.liquids.src)
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
@@ -85,15 +90,12 @@ function liquids(file, stats) {
 }
 
 function html(file, stats) {
-  console.log('Update html file to /dist:', '\x1b[36m', file, '\x1b[0m')
-  return gulp.src(file, { base: `../${ current_project }/liquids` })
+  return gulp.src(paths.html.src)
     .pipe(gulp.dest(`${ output_folder }`))
     //.pipe(sync())
 }
 
 function stylesheets(file){
-  console.log(`Compile file from sass to stylesheets:`, '\x1b[31m', file, '\x1b[0m')
-
   return gulp.src(paths.stylesheets.src, { since: gulp.lastRun(stylesheets) })
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
@@ -106,13 +108,12 @@ function stylesheets(file){
 }
 
 function javascripts(file) {
-  console.log('Transpile javascript file to /dist:', '\x1b[33m', file, '\x1b[0m')
-  return gulp.src(file, { base: `../${ current_project }/assets/javascripts` })
+  return gulp.src(paths.javascripts.src)
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString())
       })
-    .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
+    .pipe(gulp.dest(paths.javascripts.dist))
     //.pipe(sync())
     //.pipe(browserSync.stream())
 }
@@ -124,14 +125,12 @@ function fonts(file, stats) {
     var exceedsSize = false;
   }
 
-  console.log(exceedsSize)
-
   if (exceedsSize) {
     console.log('This file is larger than 2mb!', '\x1b[33m', file, '\x1b[0m')
   } else {
     console.log('Transpile font file to /dist:', '\x1b[33m', file, '\x1b[0m')
-    return gulp.src([`../${ current_project }/assets/fonts/**/*.woff2`, `../${ current_project }/assets/fonts/**/*.woff`, `../${ current_project }/assets/fonts/**/*.ttf`, `../${ current_project }/assets/fonts/**/*.otf`, `../${ current_project }/assets/fonts/**/*.eot`])
-      .pipe(gulp.dest(`${ output_folder }/public/fonts`))
+    return gulp.src(`../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot}`)
+      .pipe(gulp.dest(paths.fonts.dist))
       //.pipe(sync())
   }
 }
@@ -143,46 +142,44 @@ function images(file, stats) {
     var exceedsSize = false;
   }
 
-  console.log(exceedsSize)
-
   if (exceedsSize) {
     console.log('This file is larger than 2mb!', '\x1b[33m', file, '\x1b[0m')
   } else {
     console.log('Transpile image file to /dist:', '\x1b[33m', file, '\x1b[0m')
-    return gulp.src(file, { base: `../${ current_project }/assets/images` })
-      .pipe(gulp.dest(`${ output_folder }/public/images`))
+    return gulp.src(paths.images.src)
+      .pipe(gulp.dest(paths.images.dist))
       //.pipe(sync())
   }
 }
 
 function json(file) {
-  console.log('Transpile json file to /dist:', '\x1b[33m', file, '\x1b[0m')
-  return gulp.src(file, { base: `../${ current_project }/assets` })
-    .pipe(gulp.dest(`${ output_folder }/public`))
+  logFileUpdated(file)
+  return gulp.src(paths.json.src)
+    .pipe(gulp.dest(paths.json.dist))
     //.pipe(sync())
 }
 
 function favicon(file) {
-  console.log('Transpile ico file to /dist:', '\x1b[33m', file, '\x1b[0m')
-  return gulp.src(file, { base: `../${ current_project }/assets` })
-    .pipe(gulp.dest(`${ output_folder }/public`))
+  logFileUpdated(file)
+  return gulp.src(paths.favicon.src)
+    .pipe(gulp.dest(paths.favicon.dist))
     //.pipe(sync())
 }
 
-function inicialCompile() {
-  var distExists = fs.existsSync(output_folder)
+const seriesAll = gulp.series(
+  //syncDependencies,
+  stylesheets,
+  javascripts,
+  images,
+  fonts,
+  json,
+  favicon,
+  liquids,
+  html
+)
 
-  if (distExists) {
-    //console.log('dist existe')
-  } else {
-    //console.log('dist não existe')
-    stylesheets(srcStylesheets)
-    syncDependencies(srcDependencies)
-  }
-}
 
 function watchFiles() {
-
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
 
@@ -199,22 +196,6 @@ function watchFiles() {
   gulp.watch(paths.images.src).on('add', images)
   gulp.watch(paths.favicon.src).on('add', favicon)
   
-
-  // gulp.watch(`../${ current_project }/assets/sass/**/*`).on('change', function(file){
-  //   console.log('evento inline')
-  //   return gulp.src(`../${ current_project }/liquids/**/*`)
-  //     .pipe(inlinesource(liquidOptions))
-  //       .on('error', function(err) {
-  //         console.error('Error in inlineCss task', err.toString());
-  //       })
-  //     .pipe(gulp.dest(`${ output_folder }`))
-  // })
-  
-  //srcLiquids.on('unlink', del)
-  //srcAssets.on('unlink', del)
-
-  
-
   gulp.watch(`${ output_folder }/`).on('change', function(file){
     console.log('evento em dist', file)
     return gulp.src(file)
@@ -223,7 +204,4 @@ function watchFiles() {
 }
 
 
-
-//exports.default = gulp.parallel(watchFiles, serve)
-//exports.default = gulp.series(inicialCompile, gulp.parallel(watchFiles))
-exports.default = gulp.parallel(watchFiles)
+exports.default = gulp.series(seriesAll, watchFiles)
