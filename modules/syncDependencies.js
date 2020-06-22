@@ -46,7 +46,6 @@ module.exports = function dependencies(file) {
   
       return gulp.src(filePath)
         .pipe(gulp.dest(dest_path))
-        .pipe(sync())
     });
 
     // Função para cada dependencia
