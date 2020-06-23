@@ -8,8 +8,10 @@ const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
+//const dartSass = require('./modules/sass');
 //const browserSync = require('browser-sync').create();
-const del = require('del');
+//const del = require('del');
+const using = require('gulp-using');
 
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
@@ -73,15 +75,26 @@ function clean() {
 }
 
 var liquidOptions = {
-  rootpath: `${ output_folder }/public/stylesheets/`,
+  rootpath: paths.stylesheets.dist,
   ignore: [
     'script'
   ]
 }
 
 function liquids(file, stats) {
+  logFileUpdated(file)
   return gulp.src(paths.liquids.src)
-    .pipe(inlinesource(liquidOptions), { since: gulp.lastRun(liquids) })
+    .pipe(inlinesource(liquidOptions))
+      .on('error', function(err) {
+        console.error('Error in inlineCss task', err.toString());
+      })
+    .pipe(gulp.dest(paths.liquids.dist))
+}
+
+function liquidsInline(file, stats) {
+  logFileUpdated(file)
+  return gulp.src(`../${ current_project }/liquids/*.liquid`)
+    .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
       })
@@ -94,13 +107,14 @@ function html(file, stats) {
 }
 
 function stylesheets(file){
-  return gulp.src(paths.stylesheets.src, { since: gulp.lastRun(stylesheets) })
+  return gulp.src(paths.stylesheets.src)
+    //.pipe(dartSass())
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
-    .pipe(gulp.dest(paths.stylesheets.dist))
+    .pipe(gulp.dest(paths.stylesheets.dist));
     //.pipe(browserSync.stream())
 }
 
@@ -177,16 +191,8 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
 
-  gulp.watch(`${ output_folder }/public/stylesheets/**/*.css`).on('change', function() {
-    return gulp.src(paths.liquids.src)
-      .pipe(inlinesource(liquidOptions))
-        .on('error', function(err) {
-          console.error('Error in inlineCss task', err.toString());
-        })
-      .pipe(gulp.dest(paths.liquids.dist))
-  })
-  
-  gulp.watch(paths.stylesheets.src).on('change', stylesheets)
+  gulp.watch(paths.stylesheets.src).on('change', gulp.series(stylesheets, liquidsInline))
+
   gulp.watch(paths.javascripts.src).on('change', javascripts)
   gulp.watch(paths.fonts.src).on('change', fonts)
   gulp.watch(paths.images.src).on('change', images)
@@ -199,12 +205,13 @@ function watchFiles() {
   gulp.watch(paths.images.src).on('add', images)
   gulp.watch(paths.favicon.src).on('add', favicon)
   
-  gulp.watch(`${ output_folder }/`).on('change', function(file){
-    //console.log('evento em dist', file)
+  gulp.watch(`${ output_folder }/**/*`).on('change', function(file){
     return gulp.src(file)
+      //.pipe(using())
       .pipe(sync())
   })
 }
 
 
 exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
+//exports.default = gulp.parallel(watchFiles)

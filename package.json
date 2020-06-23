@@ -8,12 +8,12 @@
     "browser-sync": "^2.26.7",
     "crypto": "^1.0.1",
     "cssnano": "^4.1.10",
-    "del": "^5.1.0",
     "gulp": "^4.0.2",
     "gulp-inline-source": "^4.0.0",
     "gulp-postcss": "^8.0.0",
     "gulp-sass": "^4.1.0",
     "gulp-terser": "^1.2.0",
+    "gulp-using": "^0.1.1",
     "postcss": "^7.0.32",
     "sass": "^1.26.8",
     "yargs": "^15.3.1"
