@@ -9,7 +9,7 @@ const cssnano = require('cssnano');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
 //const dartSass = require('./modules/sass');
-//const browserSync = require('browser-sync').create();
+const browserSync = require('browser-sync').create();
 //const del = require('del');
 const using = require('gulp-using');
 
@@ -20,7 +20,7 @@ const syncDependencies = require('./modules/syncDependencies');
 
 const maxFileSize = require('./modules/maxFileSize');
 
-//const serve = require('./modules/serve.js');
+const serve = require('./modules/serve.js');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
@@ -213,5 +213,6 @@ function watchFiles() {
 }
 
 
-exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
+exports.default = gulp.parallel(serve)
+//exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles, serve)
 //exports.default = gulp.parallel(watchFiles)

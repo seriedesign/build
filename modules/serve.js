@@ -10,7 +10,11 @@ const output_folder = `../../${ current_project }/dist`;
 
 module.exports = function serve() {
   browserSync.init({
-    proxy: `http://${ current_project }.vnda.dev/`,
+    proxy: `https://${ current_project }.vnda.dev/`,
+    https: {            //https://browsersync.io/docs/options/#option-https        
+      key: '/home/milene/localhost.key', 
+      cert: '/home/milene/localhost.crt'
+    },
     reloadDelay: 1000,
     reloadDebounce: 1000
   })
