@@ -6,12 +6,13 @@ const terser = require('gulp-terser');
 const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
+const Fiber = require('fibers');
 const sass = require('gulp-sass');
+sass.compiler = require('sass');
 //const imagemin = require('gulp-imagemin');
 const gulpif = require('gulp-if');
 const using = require('gulp-using');
 const argv = require('yargs').argv;
-const browserSync = require('browser-sync').create();
 
 const drop = argv.drop;
 const current_project_drop = drop ? drop : argv.store;
@@ -26,38 +27,45 @@ function compileSass(file){
   console.log(`Compile file from sass to stylesheets:`, '\x1b[31m', file, '\x1b[0m')
 
   return gulp.src([`../${ current_project }/assets/sass/**/**/**/*.scss`], { since: gulp.lastRun(compileSass) })
-    .pipe(sass.sync().on('error', sass.logError))
+    .pipe(sass({fiber: Fiber}).on('error', sass.logError))
     .pipe(postcss([ cssnano(), autoprefixer() ]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(`../${ current_project }/assets/stylesheets`))
-    //.pipe(browserSync.stream())
 }
 
-function compareCssFromRepWithDrop(file) {
+function compareCssFromRepWithDrop(file, stats) {
 
   var file_name = file.split(path.sep).join('/').replace(`../${ current_project }/`, '../');
   var replace_file_dest1 = path.normalize(`${ root_stories }/${ current_project }/assets`);
   var replace_file_dest2 = path.normalize(`Dropbox/vnda_stg_${ current_project_drop }/public`);
   var file_path = path.resolve(__dirname, file);
-  var file_content = fs.readFileSync(file, 'utf8');
+  var file_content = fs.readFileSync(file);
   var file_dest = file_path.replace(replace_file_dest1, replace_file_dest2);
-  var file_dest_content = '';
+  var file_dest_content = Buffer.from('');
+  var file_dest_stats = Buffer.from('');
   try {
     if (fs.existsSync(file_dest)) {
-      file_dest_content = fs.readFileSync(file_dest, 'utf8');
+      file_dest_content = fs.readFileSync(file_dest);
+      file_dest_stats = fs.statSync(file_dest);
     }
   } catch(err) {
     console.error(err)
   }
 
+  //console.log(stats.mtime, file_dest_stats.mtime)
 
   //console.log('from:', file_path, 'to:', file_dest, 'root:', replace_file_dest1, replace_file_dest2)
   //console.log('\n\n\n\n', file_content === file_dest_content)
+  //console.log(file_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, ''), '\n' , file_dest_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, ''), '\n', !file_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, '') == file_dest_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, ''))
   
-  var equal_files = file_content == file_dest_content;
-  //console.log(!equal_files, file)
+  var equal_files = Buffer.compare(file_content, file_dest_content) != 0 ? true : false;
+
+  //console.log(Buffer.compare(file_content, file_dest_content))
+
+  //var equal_files = file_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, '') == file_dest_content.replace(' ', '').replace(/(\r\n|\n|\r)/gm,'').replace(/\s+/g, '');
+  //console.log(!equal_files, file, '\n\n', file_content, '\n\n', file_dest_content)
 
   var has_css_inline = function (liquid) {
     var liquid_path = path.resolve(__dirname, liquid.path);
@@ -68,31 +76,47 @@ function compareCssFromRepWithDrop(file) {
       //console.log(liquid.path, 'file_name:', file_name, 'includes file_name:', mycontent.includes(file_name))
       
       if (mycontent.includes(file_name)) {
-        //console.log(liquid, '\n\n\n', file_name, '\n\n\n', liquid_path, liquid_content.includes(file_name), '-------')
+        //console.log(liquid, '\n\n\n', file_name, '\n\n\n', liquid_path, mycontent.includes(file_name), '-------')
         //console.warn(true, mycontent)
-        fs.writeFile(liquid_path, liquid.contents, (err) => {
-          if (err) throw err;
-        })
+        liquids(liquid_path)
         return true
       }
     }
   }
 
-  if (!equal_files) {
+  var is_above = function () {
+    if (file_name.includes('_above.css') || file_name.includes('main.css')) { 
+      return true 
+    }
+  }
+
+  if (equal_files) {
     console.log('Update file from stylesheets:', '\x1b[32m', file, '\x1b[0m', 'to Dropbox:', '\x1b[32m', file_dest, '\x1b[0m')
+    
     //console.log(file_content, '\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n', file_dest_content)
 
     return gulp.src(`../${ current_project }/assets/stylesheets/**/**/**/*.css`)
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
-    .pipe(gulp.src([`../${ current_project }/liquids/**/**/**/*`]))
+    .pipe(gulpif(is_above, gulp.src(`../${ current_project }/liquids/**/**/**/*.liquid`)))
     .pipe(gulpif(has_css_inline, using({ prefix: 'The file has been saved!', color: 'yellow', filesize: true })))
   }
+}
+
+var liquidOptions = {
+  /*handlers: [
+    function (source, context) {
+      console.log('htmlpath:', context.htmlpath, '\n\n', 'html:', context.html)
+    }
+  ],*/
+  ignore: [
+    'script'
+  ]
 }
 
 function liquids(file) {
   console.log('Update liquid file to Dropbox:', '\x1b[36m', file, '\x1b[0m')
   return gulp.src(`../${ current_project }/liquids/**/**/**/*.liquid`, { since: gulp.lastRun(liquids) })
-    .pipe(inlinesource())
+    .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in liquids task', err.toString());
       })
@@ -107,13 +131,12 @@ function js(file) {
         console.error('Error in js task', err.toString());
       })
     .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
-    //.pipe(browserSync.stream())
 }
 
 function image(file) {
   console.log('Image', file, 'saved on Dropbox...')
   return gulp.src(`../${ current_project }/assets/images/**/**/**/*`)
-  .pipe(imagemin())
+  //.pipe(imagemin())
   .pipe(gulp.dest(`${ output_folder }/public/images`))
 }
 
@@ -172,40 +195,32 @@ function dependencies(file) {
 
 const images = gulp.watch(`../${ current_project }/assets/images/**/**/**/*`);
 const fonts = gulp.watch(`../${ current_project }/assets/fonts/**/**/**/*`);
-const sass_watch = gulp.watch(`../${ current_project }/assets/sass/**/**/**/*.scss`);
-const css_watch = gulp.watch(`../${ current_project }/assets/stylesheets/**/**/**/*.css`);
+const sass_watch = gulp.watch(`../${ current_project }/assets/sass/**/**/**/*`);
+const css_watch = gulp.watch(`../${ current_project }/assets/stylesheets/**/**/**/*.css`, { awaitWriteFinish: true });
 const js_files = gulp.watch(`../${ current_project }/assets/javascripts/**/*.js`);
-const liquids_files = gulp.watch(`../${ current_project }/liquids/**/**/**/*`);
+const liquids_files = gulp.watch(`../${ current_project }/liquids/**/**/**/*.liquid`);
 
 
 function watchFiles() {
   js_files.on('change', js)
-  liquids_files.on('change', function(path) {
-    liquids(path)
+  liquids_files.on('change', function(file) {
+    liquids(file)
   })
-  sass_watch.on('change', function(path){
-    compileSass(path);
+  sass_watch.on('change', function(file){
+    compileSass(file)
   })
-  css_watch.on('change', function(path){
-    compareCssFromRepWithDrop(path)
+  css_watch.on('change', function(file, stats){
+    compareCssFromRepWithDrop(file, stats)
   })
-  /*images.on('change', function(path){
-    console.log(path)
-    image(path)
-  })*/
-  fonts.on('change', function(path){
-    font(path)
+  images.on('change', image)
+  fonts.on('change', font)
+  images.on('add', image)
+  fonts.on('add', font)
+  gulp.watch(`../${ current_project }/assets/*`).on('change', function(file){
+    console.log('File', file, 'saved on Dropbox...')
+    return gulp.src([`../${ current_project }/assets/*.json`, `../${ current_project }/assets/*.xml`])
+    .pipe(gulp.dest(`${ output_folder }/public`))
   })
 }
 
-function serve() {
-  browserSync.init({
-    proxy: `http://${ current_project }.vnda.com.br`,
-    reloadDelay: 1000,
-    reloadDebounce: 1000
-  })
-  gulp.watch(`${ output_folder }/**/**/**/**/**/*.liquid`).on('change', browserSync.reload);
-}
-
-//exports.default = gulp.parallel(dependencies, watchFiles, serve);
 exports.default = gulp.parallel(dependencies, watchFiles);
