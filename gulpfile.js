@@ -218,7 +218,7 @@ function watchFiles() {
   fonts.on('add', font)
   gulp.watch(`../${ current_project }/assets/*`).on('change', function(file){
     console.log('File', file, 'saved on Dropbox...')
-    return gulp.src([`../${ current_project }/assets/*.json`, `../${ current_project }/assets/*.xml`])
+    return gulp.src([`../${ current_project }/assets/*.{json,xml}`, `../${ current_project }/assets/favicon.{ico,png}`])
     .pipe(gulp.dest(`${ output_folder }/public`))
   })
 }
