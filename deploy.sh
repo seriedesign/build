@@ -29,7 +29,7 @@ if [ $resp != 's' ]; then
   exit 0
 fi
 
-cp -u -R "$STG_FOLDER"/* "$PROD_FOLDER"
+cp -R "$STG_FOLDER"/* "$PROD_FOLDER"
 
 aws s3 sync "$STG_FOLDER" s3://vnda-liquid/vnda_prod_"$PROD"/
 aws s3 sync "$STG_FOLDER"/public s3://vnda-assets-us/"$PROD"/
