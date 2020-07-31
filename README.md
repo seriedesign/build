@@ -30,3 +30,21 @@ CURRENT=`pwd` STG=`basename "$CURRENT"` ../build/migrate.sh
 ```bash
 chmod 755 ../build/migrate.sh
 ```
+
+## Para utilizar o script de deploy
+
+1. Baixar o [aws-cli](https://aws.amazon.com/pt/cli/)
+2. Configurar com as credenciais
+
+```bash
+aws configure
+```
+
+- AWS Access Key ID [None]: **colocar o acesso do S3**
+- AWS Secret Access Key [None]: **colocar o acesso do S3**
+- Default region name [None]: **us-east-1**
+- Default output format [None]: **pode deixar vazio**
+
+
+1. Adicionar no package.json do projeto em que for fazer o deploy o nome da loja em produção, como [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L3)
+2. Adicionar no package.json do projeto em que for fazer o deploy os scripts de deploy dessas três linhas [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L17-19)
