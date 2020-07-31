@@ -46,5 +46,10 @@ aws configure
 - Default output format [None]: **pode deixar vazio**
 
 
-1. Adicionar no package.json do projeto em que for fazer o deploy o nome da loja em produção, como [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L3)
-2. Adicionar no package.json do projeto em que for fazer o deploy os scripts de deploy dessas três linhas [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L17-19)
+3. Adicionar no package.json do projeto em que for fazer o deploy o nome da loja em produção, como [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L3)
+4. Adicionar no package.json do projeto em que for fazer o deploy os scripts de deploy dessas três linhas [aqui](https://gitlab.com/vnda/setup/yvydestilaria/-/blob/master/package.json#L17-19)
+5. No projeto em que for fazer o deploy rodar
+
+```bash
+npm run deploy
+```
