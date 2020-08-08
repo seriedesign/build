@@ -213,6 +213,6 @@ function watchFiles() {
 }
 
 
-exports.default = gulp.parallel(serve)
-//exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles, serve)
+//exports.default = gulp.parallel(serve)
+exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
 //exports.default = gulp.parallel(watchFiles)
