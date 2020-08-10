@@ -1,31 +1,33 @@
 const path = require('path');
-const fs = require('fs');
 const gulp = require('gulp');
+
 const inlinesource = require('gulp-inline-source');
+
 const terser = require('gulp-terser');
+const webpack = require('webpack-stream');
+
+const sass = require('gulp-sass');
+sass.compiler = require('sass');
 const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
-const sass = require('gulp-sass');
-sass.compiler = require('sass');
-//const dartSass = require('./modules/sass');
-const browserSync = require('browser-sync').create();
-//const del = require('del');
-const using = require('gulp-using');
 
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
+// Evento para excluir arquivos no S3 quando são excluídos no repositório
 //const delFile = require('./modules/delete.js');
 
+// Módulo para verificar arquivos com mais de 2MB, impedindo o envio (fontes e imagens)
 const maxFileSize = require('./modules/maxFileSize');
 
+// Configuração do Browsersync
 const serve = require('./modules/serve.js');
+
 const argv = require('yargs').argv;
 const current_project = argv.store;
 
 const output_folder = path.resolve(`../${ current_project }/dist`);
-
 
 const paths = {
   dependencies: {
@@ -40,7 +42,7 @@ const paths = {
     dist: `${ output_folder }/public/javascripts`
   },
   images: {
-    src: `../${ current_project }/assets/images`,
+    src: `../${ current_project }/assets/images/**/*`,
     dist: `${ output_folder }/public/images`
   },
   fonts: {
@@ -68,10 +70,6 @@ const paths = {
 
 function logFileUpdated(file) {
   //return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
-}
-
-function clean() {
-  return del(['assets'])
 }
 
 var liquidOptions = {
@@ -102,12 +100,12 @@ function liquidsInline(file, stats) {
 }
 
 function html(file, stats) {
-  return gulp.src(paths.html.src)
+  return gulp.src(file)
     .pipe(gulp.dest(paths.html.dist))
 }
 
 function stylesheets(file){
-  return gulp.src(paths.stylesheets.src)
+  return gulp.src(file)
     //.pipe(dartSass())
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
@@ -119,11 +117,19 @@ function stylesheets(file){
 }
 
 function javascripts(file) {
-  return gulp.src(paths.javascripts.src, { since: gulp.lastRun(javascripts) })
+  let filename = path.basename(file);
+  //console.log('filename:', filename)
+  return gulp.src(file)
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString())
       })
+    .pipe(webpack({
+      //watch: true,
+      output: {
+        filename: filename
+      }
+    }))
     .pipe(gulp.dest(paths.javascripts.dist))
     //.pipe(browserSync.stream())
 }
@@ -207,12 +213,11 @@ function watchFiles() {
   
   gulp.watch(`${ output_folder }/**/*`).on('change', function(file){
     return gulp.src(file)
-      //.pipe(using())
       .pipe(sync())
   })
 }
 
 
 //exports.default = gulp.parallel(serve)
-exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
-//exports.default = gulp.parallel(watchFiles)
+//exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
+exports.default = gulp.parallel(watchFiles)

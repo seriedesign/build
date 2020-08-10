@@ -12,8 +12,8 @@ module.exports = function serve() {
   browserSync.init({
     proxy: `https://${ current_project }.vnda.dev/`,
     https: {            //https://browsersync.io/docs/options/#option-https        
-      key: '/home/milene/localhost.key', 
-      cert: '/home/milene/localhost.crt'
+      key: '/home/usr/localhost.key', 
+      cert: '/home/usr/localhost.crt'
     },
     reloadDelay: 1000,
     reloadDebounce: 1000
