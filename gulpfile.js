@@ -12,6 +12,7 @@ const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 
+const browserSync = require('browser-sync').create();
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
@@ -72,7 +73,7 @@ function logFileUpdated(file) {
   //return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
 }
 
-var liquidOptions = {
+const liquidOptions = {
   rootpath: paths.stylesheets.dist,
   ignore: [
     'script'
@@ -112,8 +113,8 @@ function stylesheets(file){
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
-    .pipe(gulp.dest(paths.stylesheets.dist));
-    //.pipe(browserSync.stream())
+    .pipe(gulp.dest(paths.stylesheets.dist))
+    .pipe(browserSync.stream())
 }
 
 function javascripts(file) {
@@ -131,14 +132,14 @@ function javascripts(file) {
       }
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
-    //.pipe(browserSync.stream())
+    .pipe(browserSync.stream())
 }
 
 function fonts(file, stats) {
   if (file && stats) {
-    var exceedsSize = maxFileSize(stats)
+    let exceedsSize = maxFileSize(stats)
   } else {
-    var exceedsSize = false;
+    let exceedsSize = false;
   }
 
   if (exceedsSize) {
@@ -152,9 +153,9 @@ function fonts(file, stats) {
 
 function images(file, stats) {
   if (file && stats) {
-    var exceedsSize = maxFileSize(stats)
+    let exceedsSize = maxFileSize(stats)
   } else {
-    var exceedsSize = false;
+    let exceedsSize = false;
   }
 
   if (exceedsSize) {
@@ -178,6 +179,8 @@ function favicon(file) {
     .pipe(gulp.dest(paths.favicon.dist))
 }
 
+
+// Função para compilar todos os arquivos, inativa por enquanto
 const seriesAll = gulp.series(
   stylesheets,
   javascripts,
@@ -199,7 +202,12 @@ function watchFiles() {
 
   gulp.watch(paths.stylesheets.src).on('change', gulp.series(stylesheets, liquidsInline))
 
-  gulp.watch(paths.javascripts.src).on('change', javascripts)
+  gulp.watch(paths.javascripts.src, {  
+    awaitWriteFinish: {
+      stabilityThreshold: 300,
+      pollInterval: 100
+    }
+  }).on('change', javascripts)
   gulp.watch(paths.fonts.src).on('change', fonts)
   gulp.watch(paths.images.src).on('change', images)
   gulp.watch(paths.json.src).on('change', json)
@@ -220,4 +228,4 @@ function watchFiles() {
 
 //exports.default = gulp.parallel(serve)
 //exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
-exports.default = gulp.parallel(watchFiles)
+exports.default = gulp.parallel(watchFiles, serve)
