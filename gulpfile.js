@@ -88,6 +88,7 @@ function liquids(file, stats) {
         console.error('Error in inlineCss task', err.toString());
       })
     .pipe(gulp.dest(paths.liquids.dist))
+    .pipe(sync())
 }
 
 function liquidsInline(file, stats) {
@@ -98,23 +99,25 @@ function liquidsInline(file, stats) {
         console.error('Error in inlineCss task', err.toString());
       })
     .pipe(gulp.dest(paths.liquids.dist))
+    .pipe(sync())
 }
 
 function html(file, stats) {
   return gulp.src(file)
     .pipe(gulp.dest(paths.html.dist))
+    .pipe(sync())
 }
 
 function stylesheets(file){
-  return gulp.src(file)
-    //.pipe(dartSass())
+  return gulp.src(paths.stylesheets.src)
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
-    .pipe(browserSync.stream())
+    //.pipe(browserSync.stream())
+    .pipe(sync())
 }
 
 function javascripts(file) {
@@ -127,12 +130,14 @@ function javascripts(file) {
       })
     .pipe(webpack({
       //watch: true,
+      mode: 'production',
       output: {
         filename: filename
       }
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
-    .pipe(browserSync.stream())
+    //.pipe(browserSync.stream())
+    .pipe(sync())
 }
 
 function fonts(file, stats) {
@@ -148,6 +153,7 @@ function fonts(file, stats) {
     logFileUpdated(file)
     return gulp.src(`../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot}`)
       .pipe(gulp.dest(paths.fonts.dist))
+      .pipe(sync())
   }
 }
 
@@ -164,6 +170,7 @@ function images(file, stats) {
     logFileUpdated(file)
     return gulp.src(paths.images.src)
       .pipe(gulp.dest(paths.images.dist))
+      .pipe(sync())
   }
 }
 
@@ -171,12 +178,14 @@ function json(file) {
   logFileUpdated(file)
   return gulp.src(paths.json.src)
     .pipe(gulp.dest(paths.json.dist))
+    .pipe(sync())
 }
 
 function favicon(file) {
   logFileUpdated(file)
   return gulp.src(paths.favicon.src)
     .pipe(gulp.dest(paths.favicon.dist))
+    .pipe(sync())
 }
 
 
@@ -208,6 +217,7 @@ function watchFiles() {
       pollInterval: 100
     }
   }).on('change', javascripts)
+
   gulp.watch(paths.fonts.src).on('change', fonts)
   gulp.watch(paths.images.src).on('change', images)
   gulp.watch(paths.json.src).on('change', json)
@@ -219,10 +229,11 @@ function watchFiles() {
   gulp.watch(paths.images.src).on('add', images)
   gulp.watch(paths.favicon.src).on('add', favicon)
   
-  gulp.watch(`${ output_folder }/**/*`).on('change', function(file){
-    return gulp.src(file)
-      .pipe(sync())
-  })
+  // gulp.watch(`${ output_folder }/**/*`).on('change', function(file){
+  //   console.log(file, 'atualizou... evento')
+  //   return gulp.src(file)
+  //     .pipe(sync())
+  // })
 }
 
 

@@ -56,7 +56,7 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    //console.log(params)
+    //console.log(pathFile)
 
     s3.upload(params, function(err, data) {
       if (err) console.log(err, err.stack);

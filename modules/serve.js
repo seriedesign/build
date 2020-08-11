@@ -4,11 +4,15 @@ const path = require('path');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
+const assets_static = path.resolve(`../${ current_project }/dist/public`);
 
 //console.log(`http://${ current_project }.vnda.dev/`)
 
 module.exports = function serve() {
   browserSync.init({
+    watch: true,
+    injectChanges: true,
+    serveStatic: [assets_static],
     proxy: `https://${ current_project }.vnda.dev/`,
     https: {            //https://browsersync.io/docs/options/#option-https        
       key: path.resolve('../../localhost.key'), 
