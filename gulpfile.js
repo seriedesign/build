@@ -16,10 +16,10 @@ const browserSync = require('browser-sync').create();
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
 
-// Evento para excluir arquivos no S3 quando são excluídos no repositório
+// Evento para excluir arquivos no S3 quando são excluídos no repositório, inconcluído por enquanto
 //const delFile = require('./modules/delete.js');
 
-// Módulo para verificar arquivos com mais de 2MB, impedindo o envio (fontes e imagens)
+// Módulo para verificar arquivos com mais de 2MB, impedindo o envio de arquivos grandes (fontes e imagens)
 const maxFileSize = require('./modules/maxFileSize');
 
 // Configuração do Browsersync
@@ -116,13 +116,11 @@ function stylesheets(file){
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
-    //.pipe(browserSync.stream())
     .pipe(sync())
 }
 
 function javascripts(file) {
   let filename = path.basename(file);
-  //console.log('filename:', filename)
   return gulp.src(file)
     .pipe(terser())
       .on('error', function(err) {
@@ -136,7 +134,6 @@ function javascripts(file) {
       }
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
-    //.pipe(browserSync.stream())
     .pipe(sync())
 }
 
