@@ -95,7 +95,7 @@ function compareCssFromRepWithDrop(file, stats) {
     
     //console.log(file_content, '\n\n\n\n', file_content.replace(' ', '').trim() === file_dest_content.replace(' ', '').trim(), '\n\n\n\n', file_dest_content)
 
-    return gulp.src(`../${ current_project }/assets/stylesheets/**/**/**/*.css`)
+    return gulp.src(file, { base: `../${ current_project }/assets/stylesheets` })
     .pipe(gulp.dest(`${ output_folder }/public/stylesheets`))
     .pipe(gulpif(is_above, gulp.src(`../${ current_project }/liquids/**/**/**/*.liquid`)))
     .pipe(gulpif(has_css_inline, using({ prefix: 'The file has been saved!', color: 'yellow', filesize: true })))
