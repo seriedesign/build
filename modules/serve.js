@@ -14,10 +14,10 @@ module.exports = function serve() {
     injectChanges: true,
     serveStatic: [assets_static],
     proxy: `https://${ current_project }.vnda.dev/`,
-    https: {            //https://browsersync.io/docs/options/#option-https        
-      key: path.resolve('../../localhost.key'), 
-      cert: path.resolve('../../localhost.crt')
-    },
+    // https: {            //https://browsersync.io/docs/options/#option-https        
+    //   key: path.resolve('../../localhost.key'), 
+    //   cert: path.resolve('../../localhost.crt')
+    // },
     reloadDelay: 1000,
     reloadDebounce: 1000
   })
