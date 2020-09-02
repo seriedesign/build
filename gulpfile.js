@@ -70,7 +70,7 @@ const paths = {
 
 
 function logFileUpdated(file) {
-  //return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
+  return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
 }
 
 const liquidOptions = {
@@ -82,6 +82,16 @@ const liquidOptions = {
 
 function liquids(file, stats) {
   logFileUpdated(file)
+  return gulp.src(file, { base: `../${ current_project }/liquids` })
+    .pipe(inlinesource(liquidOptions))
+      .on('error', function(err) {
+        console.error('Error in inlineCss task', err.toString());
+      })
+    .pipe(gulp.dest(paths.liquids.dist))
+    .pipe(sync())
+}
+
+function compileAllLiquids(file, stats) {
   return gulp.src(paths.liquids.src)
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
@@ -236,4 +246,4 @@ function watchFiles() {
 
 //exports.default = gulp.parallel(serve)
 //exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
-exports.default = gulp.parallel(watchFiles, serve)
+exports.default = gulp.parallel(compileAllLiquids, watchFiles, serve)
