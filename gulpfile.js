@@ -43,11 +43,11 @@ const paths = {
     dist: `${ output_folder }/public/javascripts`
   },
   images: {
-    src: `../${ current_project }/assets/images/**/*`,
+    src: `../${ current_project }/assets/images/**/*.{png,jpg,svg,jpeg,gif}`,
     dist: `${ output_folder }/public/images`
   },
   fonts: {
-    src: `../${ current_project }/assets/fonts`,
+    src: `../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
     dist: `${ output_folder }/public/fonts`
   },
   json: {
@@ -147,21 +147,16 @@ function javascripts(file) {
     .pipe(sync())
 }
 
-function fonts(file, stats) {
-  if (file && stats) {
-    let exceedsSize = maxFileSize(stats)
-  } else {
-    let exceedsSize = false;
-  }
+function fonts() {
+  return gulp.src(file)
+    .pipe(gulp.dest(paths.fonts.dist))
+    .pipe(sync())
+}
 
-  if (exceedsSize) {
-    console.log('This file is larger than 2mb!', '\x1b[33m', file, '\x1b[0m')
-  } else {
-    logFileUpdated(file)
-    return gulp.src(`../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot}`)
-      .pipe(gulp.dest(paths.fonts.dist))
-      .pipe(sync())
-  }
+function compileAllFonts() {
+  return gulp.src(`../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`)
+    .pipe(gulp.dest(paths.fonts.dist))
+    .pipe(sync())
 }
 
 function images(file, stats) {
@@ -179,6 +174,12 @@ function images(file, stats) {
       .pipe(gulp.dest(paths.images.dist))
       .pipe(sync())
   }
+}
+
+function compileAllImages() {
+  return gulp.src(paths.images.src)
+    .pipe(gulp.dest(paths.images.dist))
+    .pipe(sync())
 }
 
 function json(file) {
@@ -246,4 +247,4 @@ function watchFiles() {
 
 //exports.default = gulp.parallel(serve)
 //exports.default = gulp.parallel(seriesAll, syncDependencies, watchFiles)
-exports.default = gulp.parallel(compileAllLiquids, watchFiles, serve)
+exports.default = gulp.parallel(compileAllLiquids, compileAllImages, compileAllFonts, favicon, watchFiles, syncDependencies)
