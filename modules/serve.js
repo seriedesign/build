@@ -18,6 +18,8 @@ module.exports = function serve() {
     //   key: path.resolve('../../localhost.key'), 
     //   cert: path.resolve('../../localhost.crt')
     // },
+    https: true,
+    open: false,
     reloadDelay: 1000,
     reloadDebounce: 1000
   })

@@ -7,16 +7,16 @@ const gulp = require('gulp');
 
 const { modules } = require(`../../${ current_project }/dependencies`);
 
-const sync = require('./sync');
+//const sync = require('./sync');
 
-module.exports = function dependencies(file) {
+module.exports = function dependencies(cb) {
   modules.forEach(function (moduleItem, i) {
     let moduleName = Object.keys(moduleItem).toString();
     console.log('Node module:', '\x1b[35m', moduleName, '\x1b[0m');
     
     // Para os arquivos da dependência
     moduleItem[moduleName]['files'].forEach(function (filePath) {
-      console.log('Module file:', filePath);
+      //console.log('Module file:', filePath);
       let pathDestiny = '';
       let extension = path.extname(filePath);
 
@@ -46,7 +46,6 @@ module.exports = function dependencies(file) {
   
       return gulp.src(filePath)
         .pipe(gulp.dest(dest_path))
-        .pipe(sync())
     });
 
     // Função para cada dependencia
@@ -55,4 +54,5 @@ module.exports = function dependencies(file) {
       moduleItem[moduleName]['init'](gulp);
     }
   });
+  cb()
 }
