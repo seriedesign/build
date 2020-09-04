@@ -303,5 +303,5 @@ function watchFiles() {
   gulp.watch(paths.favicon.src).on('add', favicon)
 }
 
-exports.default = gulp.parallel(seriesAll, serve, watchFiles)
+exports.default = gulp.parallel(serve, watchFiles)
 exports.sync = syncAll
