@@ -204,6 +204,12 @@ function compileAllImages() {
     .pipe(gulp.dest(paths.images.dist))
 }
 
+function compileAllImages() {
+  return gulp.src(paths.images.src)
+    .pipe(gulp.dest(paths.images.dist))
+    .pipe(sync())
+}
+
 function json(file) {
   logFileUpdated(file)
   return gulp.src(file, { base: `../${ current_project }/assets` })
