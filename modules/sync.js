@@ -7,6 +7,8 @@ const current_project = argv.store;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
+
+// É necessário o arquivo de config apenas se não tiver o aws-cli configurado
 //AWS.config.loadFromPath('./config.json');
 
 module.exports = function () {
