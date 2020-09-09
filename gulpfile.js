@@ -206,11 +206,6 @@ function compileAllImages() {
     .pipe(gulp.dest(paths.images.dist))
 }
 
-function compileAllImages() {
-  return gulp.src(paths.images.src)
-    .pipe(gulp.dest(paths.images.dist))
-}
-
 function json(file) {
   logFileUpdated(file)
   return gulp.src(file, { base: `../${ current_project }/assets` })
@@ -280,7 +275,10 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
 
-  gulp.watch(paths.stylesheets.src).on('change', gulp.series(stylesheets, liquidsInline))
+  gulp.watch(paths.stylesheets.src).on('change', (file) => {
+    stylesheets(file)
+    liquidsInline()
+  })
 
   gulp.watch(paths.javascripts.src, {  
     awaitWriteFinish: {
