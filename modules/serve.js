@@ -13,7 +13,7 @@ module.exports = function serve() {
     watch: true,
     injectChanges: true,
     serveStatic: [assets_static],
-    proxy: `https://${ current_project }.vnda.dev/`,
+    proxy: `https://${ current_project }.vnda.com.br/`,
     // https: {            //https://browsersync.io/docs/options/#option-https        
     //   key: path.resolve('../../localhost.key'), 
     //   cert: path.resolve('../../localhost.crt')

@@ -14,7 +14,7 @@ const s3 = new AWS.S3();
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
     var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
-    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.dev/`);
+    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.com.br/`);
     var buffer = file.contents;
 
     var fileType = path.extname(file.path);
@@ -58,7 +58,7 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    console.log(pathFile)
+    //console.log(pathFile)
 
     s3.upload(params, function(err, data) {
       if (err) console.log(err, err.stack);

@@ -1,5 +1,7 @@
 const { exec, spawn } = require('child_process');
 const path = require('path');
+const https = require('https');
+const fs = require('fs');
 const gulp = require('gulp');
 const del = require('del');
 
@@ -207,7 +209,6 @@ function compileAllImages() {
 function compileAllImages() {
   return gulp.src(paths.images.src)
     .pipe(gulp.dest(paths.images.dist))
-    .pipe(sync())
 }
 
 function json(file) {
@@ -235,7 +236,7 @@ function compileAllFavicon() {
 }
 
 function syncEnvironment() {
-  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ current_project }.vnda.dev/ --delete`, (error, stdout, stderr) => {
+  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ current_project }.vnda.com.br/ --delete`, (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
       return;
@@ -303,5 +304,29 @@ function watchFiles() {
   gulp.watch(paths.favicon.src).on('add', favicon)
 }
 
+function vndaJs(cb) {
+  let url = 'https://d26jr4bexhgh39.cloudfront.net/common/javascripts/vnda.min.js';
+
+  let download = function(url, dest, cb) {
+    let file = fs.createWriteStream(dest);
+    https.get(url, function(response) {
+      response
+      .pipe(file)
+      
+      gulp.src(dest)
+        .pipe(gulp.dest(paths.javascripts.dist))
+        .pipe(sync())
+
+      file.on('finish', function() {
+        file.close(cb);
+      });
+    });
+  }
+
+  download(url, paths.javascripts.dist + '/vnda.min.js')
+  cb()
+}
+
+exports.getVndaJs = vndaJs
 exports.default = gulp.parallel(serve, watchFiles)
 exports.sync = syncAll
