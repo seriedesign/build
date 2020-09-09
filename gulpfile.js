@@ -96,7 +96,7 @@ function liquids(file, stats) {
     .pipe(sync())
 }
 
-function liquidsInline(file, stats) {
+function liquidsInline() {
   return gulp.src(paths.liquids.src)
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
@@ -127,7 +127,7 @@ function html(file, stats) {
 }
 
 function stylesheets(file){
-  return gulp.src(file, { base: `../${ current_project }/assets/sass` })
+  return gulp.src(paths.stylesheets.src)
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
@@ -275,8 +275,13 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
 
-  gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    stylesheets(file)
+  // gulp.watch(paths.stylesheets.src).on('change', (file) => {
+  //   stylesheets(file);
+  //   liquidsInline()
+  // })
+
+  gulp.watch(paths.stylesheets.src).on('change', () => {
+    stylesheets()
     liquidsInline()
   })
 
