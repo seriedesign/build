@@ -60,11 +60,13 @@ module.exports = function () {
 
     //console.log(pathFile)
 
-    s3.upload(params, function(err, data) {
-      if (err) console.log(err, err.stack);
-      //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-      else     console.log(`File uploaded successfully at ${ data.Location }`)
-    });
+    if (!pathFile.includes('_above') && !pathFile.includes('main')) {
+      s3.upload(params, function(err, data) {
+        if (err) console.log(err, err.stack);
+        //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
+        else     console.log(`File uploaded successfully at ${ data.Location }`)
+      });
+    }
 
     callback(null, file);
   });

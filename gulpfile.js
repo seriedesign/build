@@ -280,9 +280,13 @@ function watchFiles() {
   //   liquidsInline()
   // })
 
-  gulp.watch(paths.stylesheets.src).on('change', () => {
-    stylesheets()
-    liquidsInline()
+  gulp.watch(paths.stylesheets.src).on('change', (file) => {
+    if (file.includes('_above') || file.includes('main')) {
+      compileAllStylesheets()
+      liquidsInline()
+    } else {
+      stylesheets()
+    }
   })
 
   gulp.watch(paths.javascripts.src, {  

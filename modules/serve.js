@@ -13,6 +13,7 @@ module.exports = function serve() {
     watch: true,
     injectChanges: true,
     serveStatic: [assets_static],
+    ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
     proxy: `https://${ current_project }.vnda.com.br/`,
     // https: {            //https://browsersync.io/docs/options/#option-https        
     //   key: path.resolve('../../localhost.key'), 
