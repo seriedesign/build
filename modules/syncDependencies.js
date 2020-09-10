@@ -53,6 +53,8 @@ module.exports = function dependencies(cb) {
       console.log('run module function')
       moduleItem[moduleName]['init'](gulp);
     }
-  });
-  cb()
+  })
+  if (typeof cb == 'function') {
+    cb()
+  }
 }

@@ -230,7 +230,7 @@ function compileAllFavicon() {
     .pipe(gulp.dest(paths.favicon.dist))
 }
 
-function syncEnvironment() {
+function syncEnvironment(cb) {
   exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ current_project }.vnda.com.br/ --delete`, (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
@@ -239,6 +239,9 @@ function syncEnvironment() {
     console.log(stdout);
     console.error(stderr);
   })
+  if (typeof cb == 'function') {
+    cb()
+  }
 }
 
 function clearDist(cb) {
