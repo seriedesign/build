@@ -126,7 +126,7 @@ function html(file, stats) {
     .pipe(sync())
 }
 
-function stylesheets(file){
+function stylesheets(){
   return gulp.src(paths.stylesheets.src)
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
@@ -134,6 +134,7 @@ function stylesheets(file){
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
+    .pipe(browserSync.reload({stream: true}))
     .pipe(sync())
 }
 

@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "author": "Vnda - Tecnologia em Ecommerce",
   "devDependencies": {
-    "autoprefixer": "^9.8.2",
-    "aws-sdk": "^2.701.0",
+    "autoprefixer": "^9.8.6",
+    "aws-sdk": "^2.760.0",
     "browser-sync": "^2.26.12",
     "crypto": "^1.0.1",
     "cssnano": "^4.1.10",
@@ -13,13 +13,13 @@
     "gulp-inline-source": "^4.0.0",
     "gulp-postcss": "^8.0.0",
     "gulp-sass": "^4.1.0",
-    "gulp-terser": "^1.2.0",
+    "gulp-terser": "^1.4.0",
     "gulp-using": "^0.1.1",
-    "postcss": "^7.0.32",
-    "sass": "^1.26.8",
+    "postcss": "^7.0.34",
+    "sass": "^1.26.11",
     "vinyl-named": "^1.1.0",
     "webpack-stream": "^5.2.1",
-    "yargs": "^15.3.1"
+    "yargs": "^15.4.1"
   },
   "browserslist": [
     "cover 95%"

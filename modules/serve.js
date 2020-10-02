@@ -14,14 +14,17 @@ module.exports = function serve() {
     injectChanges: true,
     serveStatic: [assets_static],
     ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
-    proxy: `https://${ current_project }.vnda.com.br/`,
+    proxy: {
+      target: `https://${ current_project }.vnda.com.br/`,
+      ws: true // enables websockets
+    },
     // https: {            //https://browsersync.io/docs/options/#option-https        
     //   key: path.resolve('../../localhost.key'), 
     //   cert: path.resolve('../../localhost.crt')
     // },
     https: true,
     open: false,
-    reloadDelay: 1000,
+    reloadDelay: 500,
     reloadDebounce: 1000
   })
   gulp.watch(`../${ current_project }/liquids/**/*.liquid`).on('change', browserSync.reload);
