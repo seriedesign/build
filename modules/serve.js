@@ -12,6 +12,7 @@ module.exports = function serve() {
   browserSync.init({
     watch: true,
     injectChanges: true,
+    // logLevel: 'silent',
     serveStatic: [assets_static],
     ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
     proxy: {

@@ -126,7 +126,7 @@ function html(file, stats) {
     .pipe(sync())
 }
 
-function stylesheets(){
+function stylesheets(cb) {
   return gulp.src(paths.stylesheets.src)
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
@@ -134,11 +134,12 @@ function stylesheets(){
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
-    .pipe(browserSync.reload({stream: true}))
+    .on('end', cb)
+    .pipe(browserSync.stream())
     .pipe(sync())
 }
 
-function compileAllStylesheets(){
+function compileAllStylesheets() {
   return gulp.src(paths.stylesheets.src)
     .pipe(sass.sync().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
@@ -279,18 +280,9 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
 
-  // gulp.watch(paths.stylesheets.src).on('change', (file) => {
-  //   stylesheets(file);
-  //   liquidsInline()
-  // })
-
   gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    if (file.includes('_above') || file.includes('main')) {
-      compileAllStylesheets()
-      liquidsInline()
-    } else {
-      stylesheets()
-    }
+    stylesheets(liquidsInline)
+    // liquidsInline()
   })
 
   gulp.watch(paths.javascripts.src, {  
