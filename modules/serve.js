@@ -25,8 +25,8 @@ module.exports = function serve() {
     // },
     https: true,
     open: false,
-    reloadDelay: 500,
-    reloadDebounce: 1000
+    reloadDelay: 200,
+    reloadDebounce: 500
   })
   gulp.watch(`../${ current_project }/liquids/**/*.liquid`).on('change', browserSync.reload);
 }
