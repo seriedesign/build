@@ -28,5 +28,6 @@ module.exports = function serve() {
     reloadDelay: 200,
     reloadDebounce: 500
   })
-  gulp.watch(`../${ current_project }/liquids/**/*.liquid`).on('change', browserSync.reload);
+  // gulp.watch(`../${ current_project }/liquids/**/*.liquid`).on('change', browserSync.reload);
+  gulp.watch(`../${ current_project }/**/*.{liquid,scss}`).on('change', browserSync.reload);
 }

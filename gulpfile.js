@@ -282,7 +282,6 @@ function watchFiles() {
 
   gulp.watch(paths.stylesheets.src).on('change', (file) => {
     stylesheets(liquidsInline)
-    // liquidsInline()
   })
 
   gulp.watch(paths.javascripts.src, {  
