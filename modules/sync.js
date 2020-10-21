@@ -7,8 +7,6 @@ const current_project = argv.store;
 const liquid_version = argv.liquid;
 const loglevel = argv.loglevel;
 
-console.log(loglevel)
-
 const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
 
 const AWS = require('aws-sdk');
