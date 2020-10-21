@@ -4,17 +4,18 @@ const path = require('path');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
-const assets_static = path.resolve(`../${ current_project }/dist/public`);
+// const assets_static = path.resolve(`../${ current_project }/dist/public`);
+const assets_static = path.resolve(`../${ current_project }/dist/public/javascripts`);
 
 //console.log(`http://${ current_project }.vnda.dev/`)
 
 module.exports = function serve() {
   browserSync.init({
-    watch: true,
-    injectChanges: true,
+    // watch: true,
+    // injectChanges: true,
     // logLevel: 'silent',
-    serveStatic: [assets_static],
-    ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
+    // serveStatic: [assets_static],
+    // ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
     proxy: {
       target: `https://${ current_project }.vnda.com.br/`,
       ws: true // enables websockets
@@ -29,5 +30,6 @@ module.exports = function serve() {
     reloadDebounce: 500
   })
   // gulp.watch(`../${ current_project }/liquids/**/*.liquid`).on('change', browserSync.reload);
-  gulp.watch(`../${ current_project }/**/*.{liquid,scss}`).on('change', browserSync.reload);
+  // gulp.watch(`../${ current_project }/**/*.{liquid,scss}`).on('change', browserSync.reload);
+  gulp.watch(`../${ current_project }/**/*.{liquid,scss,js}`).on('change', browserSync.reload);
 }

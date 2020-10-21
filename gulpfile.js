@@ -133,15 +133,15 @@ function html(file, stats) {
 }
 
 function stylesheets(cb) {
-  return gulp.src(paths.stylesheets.src)
-    .pipe(sass.sync().on('error', sass.logError))
+  return gulp.src([paths.stylesheets.src, `!../${ current_project }/assets/sass/**/_*.scss`])
+    .pipe(sass.sync({ includePaths: [`../${ current_project }/assets/sass`] }).on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
     .on('end', cb)
-    .pipe(browserSync.stream())
+    // .pipe(browserSync.stream())
     .pipe(sync())
 }
 
@@ -163,11 +163,11 @@ function javascripts(file) {
         console.error('Error in js task', err.toString())
       })
     .pipe(webpack({
-      //watch: true,
       mode: 'production',
       output: {
         filename: filename
-      }
+      },
+      stats: 'minimal'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
     .pipe(sync())
@@ -181,7 +181,8 @@ function compileAllJavascripts() {
       })
     .pipe(named())
     .pipe(webpack({
-      mode: 'production'
+      mode: 'production',
+      stats: 'minimal'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
 }
