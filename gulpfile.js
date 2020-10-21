@@ -20,6 +20,7 @@ const cssnano = require('cssnano');
 const browserSync = require('browser-sync').create();
 const sync = require('./modules/sync');
 const syncDependencies = require('./modules/syncDependencies');
+const replaceInlineSource = require('./modules/replaceInlineSource');
 
 // Evento para excluir arquivos no S3 quando são excluídos no repositório, inconcluído por enquanto
 //const delFile = require('./modules/delete.js');
@@ -91,6 +92,7 @@ const liquidOptions = {
 function liquids(file, stats) {
   logFileUpdated(file)
   return gulp.src(file, { base: `../${ current_project }/liquids` })
+    .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
@@ -101,6 +103,7 @@ function liquids(file, stats) {
 
 function liquidsInline() {
   return gulp.src(paths.liquids.src)
+    .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
