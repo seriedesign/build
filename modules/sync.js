@@ -4,6 +4,9 @@ const crypto = require('crypto');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
+const liquid_version = argv.liquid;
+
+const s3DistPath = liquid_version.includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
@@ -14,7 +17,7 @@ const s3 = new AWS.S3();
 module.exports = function () {
   return through.obj(function (file, encoding, callback) {
     var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
-    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, `${ current_project }.vnda.com.br/`);
+    var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, s3DistPath);
     var buffer = file.contents;
 
     var fileType = path.extname(file.path);
@@ -48,7 +51,7 @@ module.exports = function () {
         break;
     }
 
-    //console.log(fileType, ContentTypeFile)
+    // console.log(fileType, ContentTypeFile)
     
     var params = {
       Body: buffer, 
@@ -58,15 +61,15 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    //console.log(pathFile)
+    console.log(pathFile)
 
-    if (!pathFile.includes('_above.css') && !pathFile.includes('main.css')) {
-      s3.upload(params, function(err, data) {
-        if (err) console.log(err, err.stack);
-        //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-        //else     console.log(`File uploaded successfully at ${ data.Location }`)
-      });
-    }
+    // if (!pathFile.includes('_above.css') && !pathFile.includes('main.css')) {
+    //   s3.upload(params, function(err, data) {
+    //     if (err) console.log(err, err.stack);
+    //     //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
+    //     //else     console.log(`File uploaded successfully at ${ data.Location }`)
+    //   });
+    // }
 
     callback(null, file);
   });
