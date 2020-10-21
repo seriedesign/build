@@ -5,8 +5,11 @@ const crypto = require('crypto');
 const argv = require('yargs').argv;
 const current_project = argv.store;
 const liquid_version = argv.liquid;
+const loglevel = argv.loglevel;
 
-const s3DistPath = liquid_version.includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
+console.log(loglevel)
+
+const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
@@ -61,15 +64,15 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    console.log(pathFile)
+    // console.log(pathFile)
 
-    // if (!pathFile.includes('_above.css') && !pathFile.includes('main.css')) {
-    //   s3.upload(params, function(err, data) {
-    //     if (err) console.log(err, err.stack);
-    //     //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-    //     //else     console.log(`File uploaded successfully at ${ data.Location }`)
-    //   });
-    // }
+    if (!pathFile.includes('_above.css') && !pathFile.includes('main.css')) {
+      s3.upload(params, function(err, data) {
+        if (err) console.log(err, err.stack);
+        else if (loglevel == 'info') console.log(`File uploaded successfully at ${ data.Location }`)
+        //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
+      });
+    }
 
     callback(null, file);
   });

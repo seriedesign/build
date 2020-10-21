@@ -34,7 +34,7 @@ const argv = require('yargs').argv;
 const current_project = argv.store;
 const liquid_version = argv.liquid;
 
-const s3DistPath = liquid_version.includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
+const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
 
 const output_folder = path.resolve(`../${ current_project }/dist`);
 
@@ -86,7 +86,7 @@ const liquidOptions = {
   ignore: [
     'script'
   ]
-}
+};
 
 function liquids(file, stats) {
   logFileUpdated(file)
@@ -236,15 +236,14 @@ function compileAllFavicon() {
 }
 
 function syncEnvironment(cb) {
-  console.log(s3DistPath)
-  // exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ s3DistPath } --delete`, (error, stdout, stderr) => {
-  //   if (error) {
-  //     console.error(`exec error: ${error}`);
-  //     return;
-  //   }
-  //   console.log(stdout);
-  //   console.error(stderr);
-  // })
+  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ s3DistPath } --delete`, (error, stdout, stderr) => {
+    if (error) {
+      console.error(`exec error: ${error}`);
+      return;
+    }
+    console.log(stdout);
+    console.error(stderr);
+  })
   if (typeof cb == 'function') {
     cb()
   }
@@ -276,7 +275,7 @@ const seriesAll = gulp.series(
 const syncAll = gulp.series(
   clearDist,
   seriesAll
-)
+);
 
 function watchFiles() {
 
