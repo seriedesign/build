@@ -4,15 +4,20 @@ const fs = require('fs');
 const shell = require('shelljs');
 const argv = require('yargs').argv;
 
-const stg = argv.stg;
-const prod = argv.prod;
 const liquid = argv.liquid.toString();
+const stg = argv.stg;
+const prod = liquid.includes('4') ? argv.url : argv.prod;
 
 const expression = /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)?/gi;
 const regex = new RegExp(expression);
 const prodIsUrl = prod.match(regex);
 
 // console.log(stg, prod, liquid)
+
+if (!shell.which('aws')) {
+  shell.echo('Ops! Você precisa instalar o aws-cli, saiba como em: https://docs.aws.amazon.com/pt_br/cli/latest/userguide/install-cliv2.html');
+  shell.exit(1);
+}
 
 if (!stg) {
   throw new Error('Variável de staging não setada...');
