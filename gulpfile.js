@@ -168,7 +168,7 @@ function javascripts(file) {
       output: {
         filename: filename
       },
-      stats: 'minimal'
+      // stats: 'minimal'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
     .pipe(sync())
