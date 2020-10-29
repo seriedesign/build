@@ -114,6 +114,7 @@ function liquidsInline() {
 
 function compileAllLiquids() {
   return gulp.src(paths.liquids.src)
+    .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
         console.error('Error in inlineCss task', err.toString());
