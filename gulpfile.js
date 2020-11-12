@@ -4,6 +4,7 @@ const https = require('https');
 const fs = require('fs');
 const gulp = require('gulp');
 const del = require('del');
+const using = require('gulp-using');
 
 const inlinesource = require('gulp-inline-source');
 
@@ -77,6 +78,9 @@ const paths = {
   }
 }
 
+if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
+  throw new Error('Ops! Algo deu errado com as variáveis...');
+}
 
 function logFileUpdated(file) {
   //return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
@@ -141,9 +145,10 @@ function stylesheets(cb) {
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
+    // .pipe(using())
+    .pipe(sync())
     .on('end', cb)
     // .pipe(browserSync.stream())
-    .pipe(sync())
 }
 
 function compileAllStylesheets() {

@@ -1,4 +1,4 @@
-const through = require('through2');
+const es = require('event-stream');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -16,7 +16,7 @@ const s3 = new AWS.S3();
 //AWS.config.loadFromPath('./config.json');
 
 module.exports = function () {
-  return through.obj(function (file, encoding, callback) {
+  return es.map(function(file, callback) {
     var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
     var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, s3DistPath);
     var buffer = file.contents;
@@ -62,9 +62,17 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
+    var arrayHasString = ['_above.css', 'main.css', 'C:'];
+    var hasString = arrayHasString.some(string => pathFile.includes(string));
+
+    var arrayIsEqual = ['', '.', ' '];
+    var isEqual = arrayIsEqual.some(string => pathFile == string);
+
+    // console.log(pathFile, hasString, !hasString)
+    // console.log(isEqual, !isEqual)
     // console.log(pathFile)
 
-    if (!pathFile.includes('_above.css') && !pathFile.includes('main.css')) {
+    if (!hasString && !isEqual) {
       s3.upload(params, function(err, data) {
         if (err) console.log(err, err.stack);
         else if (debug == 'true') console.log(`File uploaded successfully at ${ data.Location }`)
