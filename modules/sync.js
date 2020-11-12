@@ -68,7 +68,7 @@ module.exports = function () {
     var arrayIsEqual = ['', '.', ' '];
     var isEqual = arrayIsEqual.some(string => pathFile == string);
 
-    var testRegex = /^\/home\//.test(pathFile) && /^\/Users\//.test(pathFile) && /^\C:\//.test(pathFile) && /^\C:\\/.test(pathFile);
+    var testRegex = /^\/home\//.test(pathFile) || /^\/Users\//.test(pathFile) || /^\C:\//.test(pathFile) || /^\C:\\/.test(pathFile);
 
     // console.log(pathFile, hasString, !hasString)
     // console.log(isEqual, !isEqual)
