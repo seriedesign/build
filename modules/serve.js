@@ -24,6 +24,7 @@ module.exports = function serve() {
     //   key: path.resolve('../../localhost.key'), 
     //   cert: path.resolve('../../localhost.crt')
     // },
+    // notify:false, Comment if browserstack stop syncronize
     https: true,
     open: false,
     reloadDelay: 200,
