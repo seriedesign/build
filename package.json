@@ -11,14 +11,13 @@
     "gulp-if": "^3.0.0",
     "gulp-inline-source": "^4.0.0",
     "gulp-postcss": "^8.0.0",
+    "gulp-remove-sourcemaps": "^1.0.0",
     "gulp-sass": "^4.1.0",
     "gulp-terser": "^1.2.0",
     "gulp-using": "^0.1.1",
     "postcss": "^7.0.32",
     "readable-stream": "^2.0.0",
     "sass": "^1.26.10",
-    "shelljs": "^0.8.4",
-    "webpack-stream": "^6.1.0",
     "yargs": "^15.4.1"
   },
   "browserslist": [

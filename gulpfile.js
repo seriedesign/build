@@ -10,10 +10,10 @@ const Fiber = require('fibers');
 const sass = require('gulp-sass');
 sass.compiler = require('sass');
 //const imagemin = require('gulp-imagemin');
-const webpack = require('webpack-stream');
 const gulpif = require('gulp-if');
 const using = require('gulp-using');
 const argv = require('yargs').argv;
+const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const drop = argv.drop;
 const current_project_drop = drop ? drop : argv.store;
@@ -126,19 +126,11 @@ function liquids(file) {
 
 function js(file) {
   console.log('Transpile javascript file to Dropbox:', '\x1b[33m', file, '\x1b[0m')
-  let filename = path.basename(file);
   return gulp.src(`../${ current_project }/assets/javascripts/**/*.js`, { since: gulp.lastRun(js) })
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString());
       })
-    .pipe(webpack({
-      //watch: true,
-      mode: 'production',
-      output: {
-        filename: filename
-      }
-    }))
     .pipe(gulp.dest(`${ output_folder }/public/javascripts`))
 }
 
@@ -191,6 +183,7 @@ function dependencies(file) {
       //console.log('destiny:', dest_path)
   
       return gulp.src(filePath, { since: gulp.lastRun(dependencies) })
+        .pipe(removeSourcemaps())
         .pipe(gulp.dest(dest_path))
     });
 
