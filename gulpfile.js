@@ -17,6 +17,7 @@ sass.compiler = require('sass');
 const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
+const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const browserSync = require('browser-sync').create();
 const sync = require('./modules/sync');
@@ -173,7 +174,8 @@ function javascripts(file) {
       output: {
         filename: filename
       },
-      stats: 'minimal'
+      stats: 'minimal',
+      devtool: 'none'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
     .pipe(sync())
@@ -188,7 +190,8 @@ function compileAllJavascripts() {
     .pipe(named())
     .pipe(webpack({
       mode: 'production',
-      stats: 'minimal'
+      stats: 'minimal',
+      devtool: 'none'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
 }
@@ -330,6 +333,7 @@ function vndaJs(cb) {
       .pipe(file)
       
       gulp.src(dest)
+        .pipe(removeSourcemaps())
         .pipe(gulp.dest(paths.javascripts.dist))
         .pipe(sync())
 

@@ -4,6 +4,8 @@ const output_folder = `../../${ current_project }/dist`;
 
 const path = require('path');
 const gulp = require('gulp');
+const gulpif = require('gulp-if');
+const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const { modules } = require(`../../${ current_project }/dependencies`);
 
@@ -43,8 +45,14 @@ module.exports = function dependencies(cb) {
 
       let dest_path = path.resolve(__dirname, `${ output_folder }/public/${ pathDestiny }`);
       //console.log('destiny:', dest_path)
+      let isJavascripts = () => {
+        if (pathDestiny == 'javascripts') {
+          return true;
+        }
+      }
   
       return gulp.src(filePath)
+        .pipe(gulpif(isJavascripts, removeSourcemaps()))
         .pipe(gulp.dest(dest_path))
     });
 
