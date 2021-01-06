@@ -11,6 +11,7 @@
     "gulp-if": "^3.0.0",
     "gulp-inline-source": "^4.0.0",
     "gulp-postcss": "^8.0.0",
+    "gulp-remove-sourcemaps": "^1.0.0",
     "gulp-sass": "^4.1.0",
     "gulp-terser": "^1.2.0",
     "gulp-using": "^0.1.1",

@@ -13,6 +13,7 @@ sass.compiler = require('sass');
 const gulpif = require('gulp-if');
 const using = require('gulp-using');
 const argv = require('yargs').argv;
+const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const drop = argv.drop;
 const current_project_drop = drop ? drop : argv.store;
@@ -182,6 +183,7 @@ function dependencies(file) {
       //console.log('destiny:', dest_path)
   
       return gulp.src(filePath, { since: gulp.lastRun(dependencies) })
+        .pipe(removeSourcemaps())
         .pipe(gulp.dest(dest_path))
     });
 
