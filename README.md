@@ -80,7 +80,7 @@ O script de deploy fica como no exemplo:
 "deploy": "aws s3 sync s3://vnda-liquid/vnda_stg_fernandayamamoto/ s3://vnda-liquid/vnda_prod_fernandayamamoto/ && aws s3 sync s3://vnda-assets-us/vnda_stg_fernandayamamoto/public/ s3://vnda-assets-us/fernandayamamoto/"
 ```
 
-## Deploy com lojas em Liquid 4
+## Deploy em lojas em Liquid 4
 
 O script de deploy fica como no exemplo:
 
