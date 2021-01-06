@@ -67,3 +67,26 @@ A chamada dos arquivos de css ***inline*** passa a não ser mais em caminho rela
 ## Migrando o código de uma loja em Liquid 2 para Liquid 4
 
 [Confira instruções aqui](https://docs.vnda.com.br/docs/liquid/migrando/)
+
+
+## Deploy em lojas em Liquid 2 + S3
+
+O script de deploy fica como no exemplo:
+
+> Trocar o nome da loja
+
+***package.json***
+```
+"deploy": "aws s3 sync s3://vnda-liquid/vnda_stg_fernandayamamoto/ s3://vnda-liquid/vnda_prod_fernandayamamoto/ && aws s3 sync s3://vnda-assets-us/vnda_stg_fernandayamamoto/public/ s3://vnda-assets-us/fernandayamamoto/"
+```
+
+## Deploy com lojas em Liquid 4
+
+O script de deploy fica como no exemplo:
+
+> Trocar o nome da loja
+
+***package.json***
+```
+"deploy": "aws s3 sync s3://vnda-liquid/bolovo2.vnda.com.br/ s3://vnda-liquid/www.bolovo.com.br/"
+```
