@@ -37,7 +37,7 @@ const argv = require('yargs').argv;
 const current_project = argv.store;
 const liquid_version = argv.liquid;
 
-const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.com.br/`;
+const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.dev/`;
 
 const output_folder = path.resolve(`../${ current_project }/dist`);
 

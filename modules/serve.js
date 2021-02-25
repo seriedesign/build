@@ -17,7 +17,7 @@ module.exports = function serve() {
     // serveStatic: [assets_static],
     // ignore: [path.resolve(`../${ current_project }/dist/public/**/*_above.css`), path.resolve(`../${ current_project }/dist/public/**/main.css`)],
     proxy: {
-      target: `https://${ current_project }.vnda.com.br/`,
+      target: `https://${ current_project }.vnda.dev/`,
       ws: true // enables websockets
     },
     // https: {            //https://browsersync.io/docs/options/#option-https        
