@@ -79,7 +79,7 @@ module.exports = function () {
     if (!hasString && !isEqual && !testRegex) {
       s3.upload(params, function(err, data) {
         if (err) console.log(err, err.stack);
-        else if (debug == 'true') console.log(`File uploaded successfully at ${ data.Location }`)
+        else if (debug == 'true') console.log(`Arquivo atualizado com sucesso em ${ data.Location }`)
         //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
       });
     }

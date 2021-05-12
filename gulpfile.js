@@ -292,7 +292,7 @@ const syncAll = gulp.series(
 
 function watchFiles() {
 
-  console.log('Sincronizando...')
+  console.log(`Sincronizando o staging: https://${ current_project }.vnda.dev/`)
 
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
@@ -348,5 +348,5 @@ function vndaJs(cb) {
 }
 
 exports.getVndaJs = vndaJs
-exports.default = gulp.parallel(serve, watchFiles)
+exports.default = watchFiles
 exports.sync = syncAll
