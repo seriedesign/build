@@ -20,18 +20,18 @@ const cssnano = require('cssnano');
 const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const browserSync = require('browser-sync').create();
-const sync = require('./modules/sync');
-const syncDependencies = require('./modules/syncDependencies');
-const replaceInlineSource = require('./modules/replaceInlineSource');
+const sync = require('./src/sync');
+const syncDependencies = require('./src/syncDependencies');
+const replaceInlineSource = require('./src/replaceInlineSource');
 
 // Evento para excluir arquivos no S3 quando são excluídos no repositório, inconcluído por enquanto
-//const delFile = require('./modules/delete.js');
+//const delFile = require('./src/delete.js');
 
 // Módulo para verificar arquivos com mais de 2MB, impedindo o envio de arquivos grandes (fontes e imagens)
-const maxFileSize = require('./modules/maxFileSize');
+const maxFileSize = require('./src/maxFileSize');
 
 // Configuração do Browsersync
-const serve = require('./modules/serve.js');
+const serve = require('./src/serve.js');
 
 const argv = require('yargs').argv;
 const current_project = argv.store;
