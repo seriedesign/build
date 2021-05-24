@@ -5,7 +5,7 @@ Primeiro passo é verificar se possui o **aws-cli** instalado e configurado. Cas
 
 ## Passo a passo
 
-Recomendamos criar uma outra pasta para projetos que estão no S3, clonar a build novamente e fazer checkout na branch `feature/s3`, isso evita que precise ficar trocando de branch.
+Recomendamos criar uma outra pasta para projetos que estão no S3, clonar a build novamente e fazer checkout na branch `master`, isso evita que precise ficar trocando de branch.
 
 No projeto, adicionar no package:
 
