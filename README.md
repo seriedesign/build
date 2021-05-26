@@ -84,6 +84,8 @@ Detalhamento linha a linha sobre o arquivo `package.json` abaixo:
 
 ```
 
+&nbsp;
+
 ## Configuração para Deploy em lojas em Liquid 2 + S3
 
 No arquivo `package.json`, o script de deploy deve ficar como no exemplo abaixo, porem com o nome da loja no lugar de `exemplo`:
