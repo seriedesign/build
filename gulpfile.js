@@ -186,11 +186,15 @@ function javascripts(file) {
       .pipe(gulp.dest(paths.javascripts.dist))
       .pipe(sync())
   }
+}
 
+function compileAllMinifiedJavascripts() {
+  return gulp.src(`../${ current_project }/assets/javascripts/*.min.js`)
+    .pipe(gulp.dest(paths.javascripts.dist))
 }
 
 function compileAllJavascripts() {
-  return gulp.src(paths.javascripts.src)
+  return gulp.src(`../${ current_project }/assets/javascripts/!(*.min).js`)
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString())
@@ -277,6 +281,7 @@ function clearDist(cb) {
 
 const parallelAll = gulp.parallel(
   compileAllJavascripts,
+  compileAllMinifiedJavascripts,
   compileAllImages,
   compileAllFonts,
   compileAllJson,
