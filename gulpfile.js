@@ -164,21 +164,29 @@ function compileAllStylesheets() {
 
 function javascripts(file) {
   let filename = path.basename(file);
-  return gulp.src(file)
-    .pipe(terser())
-      .on('error', function(err) {
-        console.error('Error in js task', err.toString())
-      })
-    .pipe(webpack({
-      mode: 'production',
-      output: {
-        filename: filename
-      },
-      stats: 'minimal',
-      devtool: 'none'
-    }))
-    .pipe(gulp.dest(paths.javascripts.dist))
-    .pipe(sync())
+
+  if (filename.includes('.min.js')) {
+    return gulp.src(file)
+      .pipe(gulp.dest(paths.javascripts.dist))
+      .pipe(sync())
+  } else {
+    return gulp.src(file)
+      .pipe(terser())
+        .on('error', function(err) {
+          console.error('Error in js task', err.toString())
+        })
+      .pipe(webpack({
+        mode: 'production',
+        output: {
+          filename: filename
+        },
+        stats: 'minimal',
+        devtool: 'none'
+      }))
+      .pipe(gulp.dest(paths.javascripts.dist))
+      .pipe(sync())
+  }
+
 }
 
 function compileAllJavascripts() {
