@@ -162,6 +162,11 @@ function compileAllStylesheets() {
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
+function compileAllMinifiedStylesheets() {
+  return gulp.src(`../${ current_project }/assets/stylesheets/**/*.css`)
+    .pipe(gulp.dest(paths.stylesheets.dist))
+}
+
 function javascripts(file) {
   let filename = path.basename(file);
 
@@ -280,6 +285,7 @@ function clearDist(cb) {
 }
 
 const parallelAll = gulp.parallel(
+  compileAllMinifiedStylesheets,
   compileAllJavascripts,
   compileAllMinifiedJavascripts,
   compileAllImages,

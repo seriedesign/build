@@ -92,7 +92,7 @@ No arquivo `package.json`, o script de deploy deve ficar como no exemplo abaixo,
 
 ***package.json***
 ```
-"deploy": "aws s3 sync s3://vnda-liquid/vnda_stg_exemplo/ s3://vnda-liquid/vnda_prod_exemplo/ && aws s3 sync s3://vnda-assets-us/vnda_stg_exemplo/public/ s3://vnda-assets-us/exemplo/"
+"deploy": "aws s3 sync s3://vnda-liquid/vnda_stg_exemplo/ s3://vnda-liquid/vnda_prod_exemplo/ && aws s3 sync s3://vnda-liquid/vnda_stg_exemplo/public/ s3://vnda-assets-us/exemplo/"
 ```
 
 &nbsp;
