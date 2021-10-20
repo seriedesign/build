@@ -54,7 +54,10 @@ const paths = {
     dist: `${ output_folder }/public/javascripts`
   },
   images: {
-    src: `../${ current_project }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
+    src: [
+      `../${ current_project }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
+      `!../${ current_project }/assets/images/prints/*.png`
+    ],
     dist: `${ output_folder }/public/images`
   },
   fonts: {
@@ -230,6 +233,7 @@ function fonts(file, stats) {
 function images(file, stats) {
   logFileUpdated(file)
   return gulp.src(file, { base: `../${ current_project }/assets/images` })
+    // .pipe(using())
     .pipe(maxFileSize(stats))
     .pipe(gulp.dest(paths.images.dist))
     .pipe(sync())
@@ -237,6 +241,7 @@ function images(file, stats) {
 
 function compileAllImages() {
   return gulp.src(paths.images.src)
+    // .pipe(using())
     //.pipe(maxFileSize())
     .pipe(gulp.dest(paths.images.dist))
 }
@@ -266,7 +271,7 @@ function compileAllFavicon() {
 }
 
 function syncEnvironment(cb) {
-  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ s3DistPath } --delete`, (error, stdout, stderr) => {
+  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`, (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
       return;
@@ -311,7 +316,11 @@ const syncAll = gulp.series(
 
 function watchFiles() {
 
-  console.log(`Sincronizando o staging: https://${ current_project }.vnda.dev/`)
+  if (liquid_version.toString().includes('2')) {
+    console.log(`Sincronizando o staging: https://${ current_project }.vnda.com.br/`)
+  } else {
+    console.log(`Sincronizando o staging: https://${ current_project }.vnda.dev/`)
+  }
 
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
