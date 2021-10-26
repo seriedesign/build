@@ -3,6 +3,7 @@ stages:
   - deploy
 
 variables:
+  CI_DEBUG_TRACE: 'true'
   STORE_HOST: $CI_PROJECT_NAME
 
 test1: 
