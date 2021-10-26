@@ -1,0 +1,25 @@
+stages:
+  - test
+  - deploy
+
+test1: 
+  image: busybox:latest
+  stage: test
+  script:
+    - echo 'Etapa de teste 1'
+
+test2:
+  image: busybox:latest
+  stage: test
+  only:
+  - master
+  script:
+    - echo 'Etapa de teste 2'
+
+deploy:
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  only:
+    - master
+  stage: deploy
+  script: 
+    - echo 'Deploy etc'
