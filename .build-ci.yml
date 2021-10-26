@@ -6,7 +6,7 @@ test1:
   image: busybox:latest
   stage: test
   script:
-    - echo 'Etapa de teste 1'
+    - echo 'Etapa de teste 1, loja ${STORE_HOST}'
 
 test2:
   image: busybox:latest
