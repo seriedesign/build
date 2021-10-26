@@ -3,7 +3,6 @@ stages:
   - build
   - staging
   - production
-  - deploy
 
 variables:
   CI_DEBUG_TRACE: 'true'
@@ -37,7 +36,7 @@ deploy-to-stage:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
     - develop
-  stage: deploy
+  stage: staging
   script: 
     - echo 'caminho do s3 de stg'
     - echo $STORE_HOST
@@ -48,7 +47,7 @@ deploy-to-prod:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
     - master
-  stage: deploy
+  stage: production
   script: 
     - echo 'caminho do s3 de prod'
     - echo $STORE_HOST
