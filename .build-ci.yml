@@ -1,29 +1,54 @@
 stages:
   - test
+  - build
+  - staging
+  - production
   - deploy
 
 variables:
   CI_DEBUG_TRACE: 'true'
   STORE_HOST: $CI_PROJECT_NAME
 
-test1: 
+# Nessa etapa podemos adicionar algum teste de interface
+
+test: 
   image: busybox:latest
   stage: test
   script:
-    - echo 'Etapa de teste 1, loja $STORE_HOST'
+    - echo 'executar algum teste de interface'
 
-test2:
-  image: busybox:latest
-  stage: test
+# Quando tivermos um merge request para o staging os arquivos são compilados e enviados para um novo staging
+
+compile:
+  image: node:latest
   only:
-  - master
+    - develop
+    - merge_requests
+  stage: build
+  artifacts:
+    paths:
+      - dist/
   script:
-    - echo 'Etapa de teste 2'
+    - echo 'compila os arquivos do repositório, verificar se conseguimos criar outra url de stg com essa versão'
 
-deploy:
+# Quando o merge request é aceito é feito o deploy pra staging
+
+deploy-to-stage:
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  only:
+    - develop
+  stage: deploy
+  script: 
+    - echo 'caminho do s3 de stg'
+    - echo $STORE_HOST
+
+# Quando é feito o merge com a master o deploy é feito em produção
+
+deploy-to-prod:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
     - master
   stage: deploy
   script: 
-    - echo 'Deploy etc'
+    - echo 'caminho do s3 de prod'
+    - echo $STORE_HOST
