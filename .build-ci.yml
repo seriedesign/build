@@ -18,7 +18,7 @@ test:
 # Quando tivermos um merge request para o staging os arquivos são compilados e enviados para um novo staging
 
 compile:
-  image: node:latest
+  image: node:14.0.0
   only:
     - develop
     - merge_requests
