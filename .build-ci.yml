@@ -1,6 +1,6 @@
 stages:
-  - test
   - build
+  - branch-staging
   - staging
   - production
 
@@ -8,16 +8,6 @@ variables:
   STORE_HOST: $CI_PROJECT_NAME
   LIQUID_VERSION: '4'
   PRODUCTION_URL: 'www.gitflow.dev'
-
-# Nessa etapa podemos adicionar algum teste de interface
-
-test: 
-  image: busybox:latest
-  stage: test
-  script:
-    - echo 'Teste de interface'
-
-# Quando tivermos um merge request para o staging os arquivos são compilados e enviados para um novo staging
 
 compile:
   image: node:14.0.0
@@ -38,7 +28,21 @@ compile:
     - npm i gulp-cli -g
     - gulp build --store=$STORE_HOST --liquid=$LIQUID_VERSION
 
-# Quando o merge request é aceito é feito o deploy pra staging
+create-branch-staging:
+  image: busybox:latest
+  only:
+    - merge_requests
+  stage: branch-staging
+  script:
+    - echo 'Criar staging para essa branch em específico'
+
+deploy-to-branch-staging:
+  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
+  only:
+    - merge_requests
+  stage: branch-staging
+  script:
+    - echo 'Deploy de /dist para url do staging criado'
 
 deploy-to-stage:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
@@ -51,8 +55,6 @@ deploy-to-stage:
   script: 
     - echo 'Deploy de /dist para $STORE_HOST.vnda.dev'
 
-# Quando é feito o merge com a master o deploy é feito em produção
-
 deploy-to-prod:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
@@ -62,4 +64,4 @@ deploy-to-prod:
       - $LIQUID_VERSION == '4'
   stage: production
   script: 
-    - echo 'Deploy de /dist para $STORE_HOST.vnda.dev'
+    - echo 'Deploy de /dist para $STORE_HOST.dev'
