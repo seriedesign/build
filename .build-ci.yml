@@ -27,6 +27,7 @@ compile:
     paths:
       - dist/
   script:
+    - npm i
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/vnda/setup/build.git
     - cd build
     - npm i
