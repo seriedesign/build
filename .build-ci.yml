@@ -30,6 +30,7 @@ compile:
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/vnda/setup/build.git
     - cd build
     - npm i
+    - npm i gulp-cli -g
     - gulp build --store=$STORE_HOST --liquid=4
 
 # Quando o merge request é aceito é feito o deploy pra staging
