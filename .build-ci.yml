@@ -42,10 +42,11 @@ compile:
 
 deploy-to-stage:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
-  rules:
-    - if: '$LIQUID_VERSION == 4'
   only:
-    - develop
+    refs:
+      - develop
+    variables:
+      - $LIQUID_VERSION == 4
   stage: staging
   environment:
     name: staging
@@ -57,10 +58,11 @@ deploy-to-stage:
 
 deploy-to-prod:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
-  rules:
-    - if: '$LIQUID_VERSION == 4'
   only:
-    - master
+    refs:
+      - master
+    variables:
+      - $LIQUID_VERSION == 4
   stage: production
   environment:
     name: production
