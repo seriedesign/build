@@ -6,7 +6,7 @@ stages:
 
 variables:
   STORE_HOST: $CI_PROJECT_NAME
-  LIQUID_VERSION: 4
+  LIQUID_VERSION: '4'
   PRODUCTION_URL: 'www.gitflow.dev'
 
 # Nessa etapa podemos adicionar algum teste de interface
@@ -46,7 +46,7 @@ deploy-to-stage:
     refs:
       - develop
     variables:
-      - $LIQUID_VERSION == 4
+      - $LIQUID_VERSION == '4'
   stage: staging
   environment:
     name: staging
@@ -62,7 +62,7 @@ deploy-to-prod:
     refs:
       - master
     variables:
-      - $LIQUID_VERSION == 4
+      - $LIQUID_VERSION == '4'
   stage: production
   environment:
     name: production
