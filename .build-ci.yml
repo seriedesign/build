@@ -48,9 +48,6 @@ deploy-to-stage:
     variables:
       - $LIQUID_VERSION == '4'
   stage: staging
-  environment:
-    name: staging
-    url: https://$STORE_HOST.vnda.dev
   script: 
     - echo 'Deploy de /dist para $STORE_HOST.vnda.dev'
 
@@ -64,8 +61,5 @@ deploy-to-prod:
     variables:
       - $LIQUID_VERSION == '4'
   stage: production
-  environment:
-    name: production
-    url: https://$STORE_HOST.dev
   script: 
     - echo 'Deploy de /dist para $STORE_HOST.vnda.dev'
