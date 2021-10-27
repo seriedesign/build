@@ -314,6 +314,11 @@ const syncAll = gulp.series(
   seriesAll
 );
 
+const build = gulp.series(
+  compileAllStylesheets,
+  parallelAll
+);
+
 function watchFiles() {
 
   if (liquid_version.toString().includes('2')) {
@@ -378,3 +383,4 @@ function vndaJs(cb) {
 exports.getVndaJs = vndaJs
 exports.default = watchFiles
 exports.sync = syncAll
+exports.build = build

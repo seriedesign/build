@@ -28,7 +28,7 @@ compile:
     paths:
       - dist/
   script:
-    - echo 'compila os arquivos do repositório, verificar se conseguimos criar outra url de stg com essa versão'
+    - gulp build --store=$STORE_HOST --liquid=4
 
 # Quando o merge request é aceito é feito o deploy pra staging
 
