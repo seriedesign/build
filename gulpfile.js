@@ -34,51 +34,54 @@ const maxFileSize = require('./src/maxFileSize');
 const serve = require('./src/serve.js');
 
 const argv = require('yargs').argv;
-const current_project = argv.store;
-const liquid_version = argv.liquid;
+const storeHost = argv.store;
+const liquidVersion = argv.liquid;
+const currentBranch = argv.branch;
+const hashBranch = argv.hash;
 
-const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.dev/`;
+// console.log(`Staging da branch: ${ storeHost }-${ hashBranch }.vnda.dev/ \n Branch atual: ${ currentBranch }`);
 
-const output_folder = path.resolve(`../${ current_project }/dist`);
+const s3DistPath = liquidVersion.toString().includes('2') ? `vnda_stg_${ storeHost }/` : `${ storeHost }.vnda.dev/`;
+const outputFolder = path.resolve(`../${ storeHost }/dist`);
 
 const paths = {
   dependencies: {
-    src: `../${ current_project }/dependencies.js`
+    src: `../${ storeHost }/dependencies.js`
   },
   stylesheets: {
-    src: `../${ current_project }/assets/sass/**/*.scss`,
-    dist: `${ output_folder }/public/stylesheets`
+    src: `../${ storeHost }/assets/sass/**/*.scss`,
+    dist: `${ outputFolder }/public/stylesheets`
   },
   javascripts: {
-    src: `../${ current_project }/assets/javascripts/*.js`,
-    dist: `${ output_folder }/public/javascripts`
+    src: `../${ storeHost }/assets/javascripts/*.js`,
+    dist: `${ outputFolder }/public/javascripts`
   },
   images: {
     src: [
-      `../${ current_project }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
-      `!../${ current_project }/assets/images/prints/*.png`
+      `../${ storeHost }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
+      `!../${ storeHost }/assets/images/prints/*.png`
     ],
-    dist: `${ output_folder }/public/images`
+    dist: `${ outputFolder }/public/images`
   },
   fonts: {
-    src: `../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
-    dist: `${ output_folder }/public/fonts`
+    src: `../${ storeHost }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
+    dist: `${ outputFolder }/public/fonts`
   },
   json: {
-    src: `../${ current_project }/assets/*.json`,
-    dist: `${ output_folder }/public`
+    src: `../${ storeHost }/assets/*.json`,
+    dist: `${ outputFolder }/public`
   },
   favicon: {
-    src: `../${ current_project }/assets/*.ico`,
-    dist: `${ output_folder }/public`
+    src: `../${ storeHost }/assets/*.ico`,
+    dist: `${ outputFolder }/public`
   },
   liquids: {
-    src: `../${ current_project }/liquids/**/*.liquid`,
-    dist: `${ output_folder }`
+    src: `../${ storeHost }/liquids/**/*.liquid`,
+    dist: `${ outputFolder }`
   },
   html: {
-    src: `../${ current_project }/liquids/**/*.html`,
-    dist: `${ output_folder }`
+    src: `../${ storeHost }/liquids/**/*.html`,
+    dist: `${ outputFolder }`
   }
 }
 
@@ -99,7 +102,7 @@ const liquidOptions = {
 
 function liquids(file, stats) {
   logFileUpdated(file)
-  return gulp.src(file, { base: `../${ current_project }/liquids` })
+  return gulp.src(file, { base: `../${ storeHost }/liquids` })
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
       .on('error', function(err) {
@@ -142,8 +145,8 @@ function html(file, stats) {
 }
 
 function stylesheets(cb) {
-  return gulp.src([paths.stylesheets.src, `!../${ current_project }/assets/sass/**/_*.scss`])
-    .pipe(sass.sync({ includePaths: [`../${ current_project }/assets/sass`] }).on('error', sass.logError))
+  return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
+    .pipe(sass.sync({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
@@ -166,7 +169,7 @@ function compileAllStylesheets() {
 }
 
 function compileAllMinifiedStylesheets() {
-  return gulp.src(`../${ current_project }/assets/stylesheets/**/*.css`)
+  return gulp.src(`../${ storeHost }/assets/stylesheets/**/*.css`)
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
@@ -197,12 +200,12 @@ function javascripts(file) {
 }
 
 function compileAllMinifiedJavascripts() {
-  return gulp.src(`../${ current_project }/assets/javascripts/*.min.js`)
+  return gulp.src(`../${ storeHost }/assets/javascripts/*.min.js`)
     .pipe(gulp.dest(paths.javascripts.dist))
 }
 
 function compileAllJavascripts() {
-  return gulp.src(`../${ current_project }/assets/javascripts/!(*.min).js`)
+  return gulp.src(`../${ storeHost }/assets/javascripts/!(*.min).js`)
     .pipe(terser())
       .on('error', function(err) {
         console.error('Error in js task', err.toString())
@@ -217,7 +220,7 @@ function compileAllJavascripts() {
 }
 
 function compileAllFonts() {
-  return gulp.src(`../${ current_project }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`)
+  return gulp.src(`../${ storeHost }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`)
     //.pipe(maxFileSize())
     .pipe(gulp.dest(paths.fonts.dist))
 }
@@ -232,7 +235,7 @@ function fonts(file, stats) {
 
 function images(file, stats) {
   logFileUpdated(file)
-  return gulp.src(file, { base: `../${ current_project }/assets/images` })
+  return gulp.src(file, { base: `../${ storeHost }/assets/images` })
     // .pipe(using())
     .pipe(maxFileSize(stats))
     .pipe(gulp.dest(paths.images.dist))
@@ -248,7 +251,7 @@ function compileAllImages() {
 
 function json(file) {
   logFileUpdated(file)
-  return gulp.src(file, { base: `../${ current_project }/assets` })
+  return gulp.src(file, { base: `../${ storeHost }/assets` })
     .pipe(gulp.dest(paths.json.dist))
     .pipe(sync())
 }
@@ -260,7 +263,7 @@ function compileAllJson() {
 
 function favicon(file) {
   logFileUpdated(file)
-  return gulp.src(file, { base: `../${ current_project }/assets` })
+  return gulp.src(file, { base: `../${ storeHost }/assets` })
     .pipe(gulp.dest(paths.favicon.dist))
     .pipe(sync())
 }
@@ -271,7 +274,7 @@ function compileAllFavicon() {
 }
 
 function syncEnvironment(cb) {
-  exec(`aws s3 sync ${ output_folder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`, (error, stdout, stderr) => {
+  exec(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`, (error, stdout, stderr) => {
     if (error) {
       console.error(`exec error: ${error}`);
       return;
@@ -285,7 +288,7 @@ function syncEnvironment(cb) {
 }
 
 function clearDist(cb) {
-  del.sync(`${ output_folder }`, { force: true })
+  del.sync(`${ outputFolder }`, { force: true })
   cb()
 }
 
@@ -321,10 +324,10 @@ const build = gulp.series(
 
 function watchFiles() {
 
-  if (liquid_version.toString().includes('2')) {
-    console.log(`Sincronizando o staging: https://${ current_project }.vnda.com.br/`)
+  if (liquidVersion.toString().includes('2')) {
+    console.log(`Sincronizando o staging: https://${ storeHost }.vnda.com.br/`)
   } else {
-    console.log(`Sincronizando o staging: https://${ current_project }.vnda.dev/`)
+    console.log(`Sincronizando o staging: https://${ storeHost }.vnda.dev/`)
   }
 
   gulp.watch(paths.liquids.src).on('change', liquids)
