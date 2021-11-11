@@ -12,9 +12,9 @@ deploy-to-staging:
       - develop
   stage: staging
   script:
-    - export LIQUID_VERSION=$(node -p "require('./package.json').config.liquid")
+    - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
-    - echo Deploy de $CI_COMMIT_SHORT_SHA.$STG_PATH para $STG_PATH
+    - echo Deploy de $CI_COMMIT_REF_SLUG.$STG_PATH para $STG_PATH
 
 deploy-to-production:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
@@ -23,7 +23,7 @@ deploy-to-production:
       - master
   stage: production
   script: 
-    - export LIQUID_VERSION=$(node -p "require('./package.json').config.liquid")
+    - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
-    - export PRODUCTION_URL=$(node -p "require('./package.json').config.url")
+    - export PRODUCTION_URL=$(cat package.json | grep url | head -1 | awk -F= "{ print $2 }" | sed 's/[url:,\",]//g' | tr -d '[[:space:]]')
     - echo Deploy de $STG_PATH para $PRODUCTION_URL
