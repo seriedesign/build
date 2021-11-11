@@ -4,16 +4,13 @@ stages:
   - staging
   - production
 
-variables:
-  STORE_HOST: $CI_PROJECT_NAME
-  LIQUID_VERSION: '4'
-  PRODUCTION_URL: 'www.gitflow.dev'
-
 teste:
   image: node:14.0.0
   stage: teste
   script:
-    - echo $TESTE
+    - echo $STORE_HOST
+    - echo $LIQUID_VERSION
+    - echo $PRODUCTION_URL
 
 compile:
   image: node:14.0.0
