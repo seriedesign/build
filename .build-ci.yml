@@ -1,6 +1,6 @@
 stages:
+  - teste
   - build
-  - branch-staging
   - staging
   - production
 
@@ -8,6 +8,12 @@ variables:
   STORE_HOST: $CI_PROJECT_NAME
   LIQUID_VERSION: '4'
   PRODUCTION_URL: 'www.gitflow.dev'
+
+teste:
+  image: node:14.0.0
+  stage: teste
+  script:
+    - echo $TESTE
 
 compile:
   image: node:14.0.0
@@ -27,22 +33,6 @@ compile:
     - npm i
     - npm i gulp-cli -g
     - gulp build --store=$STORE_HOST --liquid=$LIQUID_VERSION
-
-create-branch-staging:
-  image: busybox:latest
-  only:
-    - merge_requests
-  stage: branch-staging
-  script:
-    - echo 'Criar staging para essa branch em específico'
-
-deploy-to-branch-staging:
-  image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
-  only:
-    - merge_requests
-  stage: branch-staging
-  script:
-    - echo 'Deploy de /dist para url do staging criado'
 
 deploy-to-stage:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
