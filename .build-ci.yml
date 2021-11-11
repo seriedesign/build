@@ -4,10 +4,15 @@ stages:
   - staging
   - production
 
+variables:
+  STORE_HOST: $CI_PROJECT_NAME
+
 teste:
   image: node:16.13.0
   stage: teste
   script:
+    - export LIQUID_VERSION=$(node -p "require('./package.json').config.liquid")
+    - export PRODUCTION_URL=$(node -p "require('./package.json').config.url")
     - echo $STORE_HOST
     - echo $LIQUID_VERSION
     - echo $PRODUCTION_URL
