@@ -1,4 +1,4 @@
-const { exec, spawn } = require('child_process');
+const { exec } = require('child_process');
 const path = require('path');
 const https = require('https');
 const fs = require('fs');
@@ -19,29 +19,18 @@ const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const removeSourcemaps = require('gulp-remove-sourcemaps');
 
-const browserSync = require('browser-sync').create();
 const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
-
-// Evento para excluir arquivos no S3 quando são excluídos no repositório, inconcluído por enquanto
-//const delFile = require('./src/delete.js');
-
-// Módulo para verificar arquivos com mais de 2MB, impedindo o envio de arquivos grandes (fontes e imagens)
 const maxFileSize = require('./src/maxFileSize');
-
-// Configuração do Browsersync
-const serve = require('./src/serve.js');
+const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const liquidVersion = argv.liquid;
-const currentBranch = argv.branch;
-const hashBranch = argv.hash;
 
-// console.log(`Staging da branch: ${ storeHost }-${ hashBranch }.vnda.dev/ \n Branch atual: ${ currentBranch }`);
+console.log(stagingUrl);
 
-const s3DistPath = liquidVersion.toString().includes('2') ? `vnda_stg_${ storeHost }/` : `${ storeHost }.vnda.dev/`;
+const s3DistPath = stagingUrl;
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
 
 const paths = {
@@ -89,10 +78,6 @@ if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
   throw new Error('Ops! Algo deu errado com as variáveis...');
 }
 
-function logFileUpdated(file) {
-  //return console.log('Updated file: ', '\x1b[36m', file, '\x1b[0m')
-}
-
 const liquidOptions = {
   rootpath: paths.stylesheets.dist,
   ignore: [
@@ -101,7 +86,6 @@ const liquidOptions = {
 };
 
 function liquids(file, stats) {
-  logFileUpdated(file)
   return gulp.src(file, { base: `../${ storeHost }/liquids` })
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
@@ -155,7 +139,6 @@ function stylesheets(cb) {
     // .pipe(using())
     .pipe(sync())
     .on('end', cb)
-    // .pipe(browserSync.stream())
 }
 
 function compileAllStylesheets() {
@@ -226,7 +209,6 @@ function compileAllFonts() {
 }
 
 function fonts(file, stats) {
-  logFileUpdated(file)
   return gulp.src(file)
     .pipe(maxFileSize(stats))
     .pipe(gulp.dest(paths.fonts.dist))
@@ -234,7 +216,6 @@ function fonts(file, stats) {
 }
 
 function images(file, stats) {
-  logFileUpdated(file)
   return gulp.src(file, { base: `../${ storeHost }/assets/images` })
     // .pipe(using())
     .pipe(maxFileSize(stats))
@@ -250,7 +231,6 @@ function compileAllImages() {
 }
 
 function json(file) {
-  logFileUpdated(file)
   return gulp.src(file, { base: `../${ storeHost }/assets` })
     .pipe(gulp.dest(paths.json.dist))
     .pipe(sync())
@@ -262,7 +242,6 @@ function compileAllJson() {
 }
 
 function favicon(file) {
-  logFileUpdated(file)
   return gulp.src(file, { base: `../${ storeHost }/assets` })
     .pipe(gulp.dest(paths.favicon.dist))
     .pipe(sync())
@@ -324,11 +303,7 @@ const build = gulp.series(
 
 function watchFiles() {
 
-  if (liquidVersion.toString().includes('2')) {
-    console.log(`Sincronizando o staging: https://${ storeHost }.vnda.com.br/`)
-  } else {
-    console.log(`Sincronizando o staging: https://${ storeHost }.vnda.dev/`)
-  }
+  console.log(`Sincronizando o staging: https://${ stagingUrl }`)
 
   gulp.watch(paths.liquids.src).on('change', liquids)
   gulp.watch(paths.html.src).on('change', html)
