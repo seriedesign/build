@@ -5,7 +5,7 @@ stages:
   - production
 
 teste:
-  image: node:14.0.0
+  image: node:16.13.0
   stage: teste
   script:
     - echo $STORE_HOST
@@ -13,7 +13,7 @@ teste:
     - echo $PRODUCTION_URL
 
 compile:
-  image: node:14.0.0
+  image: node:16.13.0
   only:
     - develop
     - merge_requests
