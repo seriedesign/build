@@ -13,7 +13,7 @@ deploy-to-staging:
   stage: staging
   script:
     - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
-    - export BRANCH_COMMIT=$($CI_COMMIT_BRANCH/\//\-/)
+    - export BRANCH_COMMIT=$(echo ${CI_MERGE_REQUEST_TARGET_BRANCH_NAME//\//\-})
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - if [ "$LIQUID_VERSION" == "2" ]; then BRANCH_STG_PATH=vnda_stg_$STORE_HOST_$BRANCH_COMMIT; else BRANCH_STG_PATH=$BRANCH_COMMIT.$STORE_HOST.vnda.dev; fi
     - echo Sync de $BRANCH_STG_PATH para $STG_PATH
