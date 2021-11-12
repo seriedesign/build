@@ -14,7 +14,8 @@ deploy-to-staging:
   script:
     - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
-    - echo Deploy de $CI_COMMIT_REF_SLUG.$STG_PATH para $STG_PATH
+    - if [ "$LIQUID_VERSION" == "2" ]; then BRANCH_STG_PATH=vnda_stg_$STORE_HOST_$CI_COMMIT_REF_SLUG; else BRANCH_STG_PATH=$CI_COMMIT_REF_SLUG.$STORE_HOST.vnda.dev; fi
+    - echo Sync de $BRANCH_STG_PATH para $STG_PATH
 
 deploy-to-production:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
@@ -26,4 +27,4 @@ deploy-to-production:
     - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - export PRODUCTION_URL=$(cat package.json | grep url | head -1 | awk -F= "{ print $2 }" | sed 's/[url:,\",]//g' | tr -d '[[:space:]]')
-    - echo Deploy de $STG_PATH para $PRODUCTION_URL
+    - echo Sync de $STG_PATH para $PRODUCTION_URL
