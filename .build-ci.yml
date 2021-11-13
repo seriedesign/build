@@ -10,6 +10,8 @@ deploy-to-staging:
   only:
     refs:
       - develop
+    variables:
+      - $CI_MERGE_REQUEST_APPROVED == true
   stage: staging
   script:
     - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
