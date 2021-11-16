@@ -13,10 +13,9 @@ deploy-to-staging:
     CI_DEBUG_TRACE: "true"
   stage: staging
   script:
-    - export MR_BRANCH_NAME=$("$CI_COMMIT_TITLE" | sed -n 's/.*branch \(.*\) into.*$/\1/p')
+    - export MR_BRANCH_NAME=$("$CI_COMMIT_TITLE" | sed -n 's/.*branch '\''\(.*\)'\'' into.*$/\1/p' | sed -e 's/\//\-/g')
     - echo $MR_BRANCH_NAME
     - echo $CI_COMMIT_TITLE
-    - echo $$CI_COMMIT_TITLE
     #- export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     #- export BRANCH_COMMIT=$(echo ${MR_BRANCH_NAME//\//\-})
     #- if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
