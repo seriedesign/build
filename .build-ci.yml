@@ -16,7 +16,8 @@ deploy-to-staging:
     - >
       MR_BRANCH_NAME=$(
         curl -s \
-          "https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/api/v4/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests"
+          --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests"
       )
     #- export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     #- export BRANCH_COMMIT=$(echo ${MR_BRANCH_NAME//\//\-})
