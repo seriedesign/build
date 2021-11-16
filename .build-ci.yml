@@ -13,7 +13,8 @@ deploy-to-staging:
     CI_DEBUG_TRACE: "true"
   stage: staging
   script:
-    - MR_BRANCH_NAME=$(
+    - >
+      MR_BRANCH_NAME=$(
         curl -s \
           --header "PRIVATE-TOKEN: $CI_PRIVATE_TOKEN" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests" |\
