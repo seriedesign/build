@@ -13,12 +13,9 @@ deploy-to-staging:
     CI_DEBUG_TRACE: "true"
   stage: staging
   script:
-    - >
-      MR_BRANCH_NAME=$(
-        curl -s \
-          --header "PRIVATE-TOKEN: $CI_JOB_TOKEN" \
-          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests"
-      )
+    - export MR_BRANCH_NAME=$($CI_COMMIT_TITLE | sed -n 's/.*branch \(.*\) into.*$/\1/p')
+    - echo $MR_BRANCH_NAME
+    - echo $CI_COMMIT_TITLE
     #- export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     #- export BRANCH_COMMIT=$(echo ${MR_BRANCH_NAME//\//\-})
     #- if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
