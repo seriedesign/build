@@ -9,13 +9,18 @@ deploy-to-staging:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
     - develop
-    - merge_requests
   variables:
     CI_DEBUG_TRACE: "true"
   stage: staging
   script:
+    - MR_BRANCH_NAME=$(
+        curl -s \
+          --header "PRIVATE-TOKEN: $CI_PRIVATE_TOKEN" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/commits/$CI_COMMIT_SHA/merge_requests" |\
+          jq -r '.[0].source_branch'
+      )
     - export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
-    - export BRANCH_COMMIT=$(echo ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME//\//\-})
+    - export BRANCH_COMMIT=$(echo ${MR_BRANCH_NAME//\//\-})
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - if [ "$LIQUID_VERSION" == "2" ]; then BRANCH_STG_PATH=vnda_stg_$STORE_HOST_$BRANCH_COMMIT; else BRANCH_STG_PATH=$BRANCH_COMMIT.$STORE_HOST.vnda.dev; fi
     - echo Sync de $BRANCH_STG_PATH para $STG_PATH
