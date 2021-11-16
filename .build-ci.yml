@@ -8,13 +8,13 @@ variables:
 deploy-to-staging:
   image: registry.gitlab.com/gitlab-org/cloud-deploy/aws-base:latest
   only:
-    refs:
-      - develop
+    - develop
+    - merge_requests
   variables:
     CI_DEBUG_TRACE: "true"
   stage: staging
   script:
-    - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
+    - export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - export BRANCH_COMMIT=$(echo ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME//\//\-})
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - if [ "$LIQUID_VERSION" == "2" ]; then BRANCH_STG_PATH=vnda_stg_$STORE_HOST_$BRANCH_COMMIT; else BRANCH_STG_PATH=$BRANCH_COMMIT.$STORE_HOST.vnda.dev; fi
@@ -27,7 +27,7 @@ deploy-to-production:
       - master
   stage: production
   script: 
-    - export LIQUID=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
+    - export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - export PRODUCTION_URL=$(cat package.json | grep url | head -1 | awk -F= "{ print $2 }" | sed 's/[url:,\",]//g' | tr -d '[[:space:]]')
     - echo Sync de $STG_PATH para $PRODUCTION_URL
