@@ -3,21 +3,19 @@ const path = require('path');
 const crypto = require('crypto');
 
 const argv = require('yargs').argv;
-const current_project = argv.store;
-const liquid_version = argv.liquid;
+const storeHost = argv.store;
 const debug = argv.debug;
 
-const s3DistPath = liquid_version.toString().includes('2') ? `vnda_stg_${ current_project }/` : `${ current_project }.vnda.dev/`;
+const stagingUrl = require('./getStagingUrl');
+
+const s3DistPath = stagingUrl;
 
 const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
 
-// É necessário o arquivo de config apenas se não tiver o aws-cli configurado
-//AWS.config.loadFromPath('./config.json');
-
 module.exports = function () {
   return es.map(function(file, callback) {
-    var normalizePath = path.resolve(__dirname, `../../${ current_project }`).split(path.sep).join('/');
+    var normalizePath = path.resolve(__dirname, `../../${ storeHost }`).split(path.sep).join('/');
     var pathFile = file.path.split(path.sep).join('/').replace(`${ normalizePath }/dist/`, s3DistPath);
     var buffer = file.contents;
 
@@ -52,8 +50,6 @@ module.exports = function () {
         break;
     }
 
-    // console.log(fileType, ContentTypeFile)
-    
     var params = {
       Body: buffer, 
       Bucket: 'vnda-liquid', 

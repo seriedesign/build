@@ -12,8 +12,7 @@ const terser = require('gulp-terser');
 const webpack = require('webpack-stream');
 const named = require('vinyl-named');
 
-const sass = require('gulp-sass');
-sass.compiler = require('sass');
+const sass = require('gulp-sass')(require('sass'));
 const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
@@ -27,8 +26,6 @@ const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-
-console.log(stagingUrl);
 
 const s3DistPath = stagingUrl;
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
@@ -130,7 +127,7 @@ function html(file, stats) {
 
 function stylesheets(cb) {
   return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
-    .pipe(sass.sync({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
+    .pipe(sass({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
@@ -143,7 +140,7 @@ function stylesheets(cb) {
 
 function compileAllStylesheets() {
   return gulp.src(paths.stylesheets.src)
-    .pipe(sass.sync().on('error', sass.logError))
+    .pipe(sass().on('error', sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
@@ -174,8 +171,7 @@ function javascripts(file) {
         output: {
           filename: filename
         },
-        stats: 'minimal',
-        devtool: 'none'
+        stats: 'minimal'
       }))
       .pipe(gulp.dest(paths.javascripts.dist))
       .pipe(sync())
@@ -196,8 +192,7 @@ function compileAllJavascripts() {
     .pipe(named())
     .pipe(webpack({
       mode: 'production',
-      stats: 'minimal',
-      devtool: 'none'
+      stats: 'minimal'
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
 }

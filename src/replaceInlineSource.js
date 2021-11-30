@@ -11,7 +11,6 @@ module.exports = function (stats) {
       file.contents = newContent;
     }
     
-    // console.log(file.contents)
     callback(null, file);
   });
 }
