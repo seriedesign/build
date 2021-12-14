@@ -8,7 +8,7 @@ const using = require('gulp-using');
 
 const inlinesource = require('gulp-inline-source');
 
-const terser = require('gulp-terser');
+const TerserPlugin = require('terser-webpack-plugin');
 const webpack = require('webpack-stream');
 const named = require('vinyl-named');
 
@@ -26,6 +26,7 @@ const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
+const noCompressMode = Boolean(argv.nocompressmode) || false;
 
 const s3DistPath = stagingUrl;
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
@@ -69,7 +70,7 @@ const paths = {
     src: `../${ storeHost }/liquids/**/*.html`,
     dist: `${ outputFolder }`
   }
-}
+};
 
 if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
   throw new Error('Ops! Algo deu errado com as variáveis...');
@@ -138,6 +139,15 @@ function stylesheets(cb) {
     .on('end', cb)
 }
 
+function stylesheetsNoCompress(cb) {
+  return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
+    .pipe(sass({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
+    .pipe(gulp.dest(paths.stylesheets.dist))
+    // .pipe(using())
+    .pipe(sync())
+    .on('end', cb)
+}
+
 function compileAllStylesheets() {
   return gulp.src(paths.stylesheets.src)
     .pipe(sass().on('error', sass.logError))
@@ -145,6 +155,12 @@ function compileAllStylesheets() {
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
+    .pipe(gulp.dest(paths.stylesheets.dist))
+}
+
+function compileAllStylesheetsNoCompress() {
+  return gulp.src(paths.stylesheets.src)
+    .pipe(sass().on('error', sass.logError))
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
@@ -162,16 +178,29 @@ function javascripts(file) {
       .pipe(sync())
   } else {
     return gulp.src(file)
-      .pipe(terser())
-        .on('error', function(err) {
-          console.error('Error in js task', err.toString())
-        })
       .pipe(webpack({
-        mode: 'production',
+        mode: noCompressMode ? 'production' : 'development',
         output: {
           filename: filename
         },
-        stats: 'minimal'
+        devtool: false,
+        stats: 'minimal',
+        optimization: {
+          minimize: noCompressMode ? false : true,
+          minimizer: [
+            new TerserPlugin({
+              parallel: true,
+              extractComments: false,
+              terserOptions: {
+                mangle: noCompressMode ? true : false,
+                compress: noCompressMode ? false : true,
+                format: {
+                  comments: false,
+                },
+              },
+            }),
+          ],
+        },
       }))
       .pipe(gulp.dest(paths.javascripts.dist))
       .pipe(sync())
@@ -185,14 +214,27 @@ function compileAllMinifiedJavascripts() {
 
 function compileAllJavascripts() {
   return gulp.src(`../${ storeHost }/assets/javascripts/!(*.min).js`)
-    .pipe(terser())
-      .on('error', function(err) {
-        console.error('Error in js task', err.toString())
-      })
     .pipe(named())
     .pipe(webpack({
-      mode: 'production',
-      stats: 'minimal'
+      mode: noCompressMode ? 'production' : 'development',
+      devtool: false,
+      stats: 'minimal',
+      optimization: {
+        minimize: noCompressMode ? false : true,
+        minimizer: [
+          new TerserPlugin({
+            parallel: true,
+            extractComments: false,
+            terserOptions: {
+              mangle: noCompressMode ? true : false,
+              compress: noCompressMode ? false : true,
+              format: {
+                comments: false,
+              },
+            },
+          }),
+        ],
+      },
     }))
     .pipe(gulp.dest(paths.javascripts.dist))
 }
@@ -280,7 +322,7 @@ const parallelAll = gulp.parallel(
 );
 
 const seriesAll = gulp.series(
-  compileAllStylesheets,
+  noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   parallelAll,
   syncEnvironment,
   vndaJs
@@ -298,35 +340,40 @@ const build = gulp.series(
 
 function watchFiles() {
 
-  console.log(`Sincronizando o staging: https://${ stagingUrl }`)
+  console.log(`Sincronizando o staging: https://${ stagingUrl }`);
 
-  gulp.watch(paths.liquids.src).on('change', liquids)
-  gulp.watch(paths.html.src).on('change', html)
+  gulp.watch(paths.liquids.src).on('change', liquids);
+  gulp.watch(paths.html.src).on('change', html);
 
   gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    stylesheets(liquidsInline)
-  })
+    
+    if (noCompressMode) {
+      stylesheetsNoCompress(liquidsInline);
+    } else {
+      stylesheets(liquidsInline);
+    }
+  });
 
   gulp.watch(paths.javascripts.src, {  
     awaitWriteFinish: {
       stabilityThreshold: 300,
       pollInterval: 100
     }
-  }).on('change', javascripts)
+  }).on('change', javascripts);
 
-  gulp.watch(paths.fonts.src).on('change', fonts)
-  gulp.watch(paths.images.src).on('change', images)
-  gulp.watch(paths.json.src).on('change', json)
-  gulp.watch(paths.favicon.src).on('change', favicon)
+  gulp.watch(paths.fonts.src).on('change', fonts);
+  gulp.watch(paths.images.src).on('change', images);
+  gulp.watch(paths.json.src).on('change', json);
+  gulp.watch(paths.favicon.src).on('change', favicon);
 
   gulp.watch(paths.dependencies.src).on('change', () => {
     syncDependencies()
     syncEnvironment()
-  })
+  });
   
-  gulp.watch(paths.fonts.src).on('add', fonts)
-  gulp.watch(paths.images.src).on('add', images)
-  gulp.watch(paths.favicon.src).on('add', favicon)
+  gulp.watch(paths.fonts.src).on('add', fonts);
+  gulp.watch(paths.images.src).on('add', images);
+  gulp.watch(paths.favicon.src).on('add', favicon);
 }
 
 function vndaJs(cb) {
@@ -353,7 +400,7 @@ function vndaJs(cb) {
   cb()
 }
 
-exports.getVndaJs = vndaJs
-exports.default = watchFiles
-exports.sync = syncAll
-exports.build = build
+exports.getVndaJs = vndaJs;
+exports.default = watchFiles;
+exports.sync = syncAll;
+exports.build = build;

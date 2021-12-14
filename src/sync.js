@@ -4,7 +4,7 @@ const crypto = require('crypto');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const debug = argv.debug;
+const debug = Boolean(argv.debug) || false;
 
 const stagingUrl = require('./getStagingUrl');
 
@@ -58,9 +58,6 @@ module.exports = function () {
       ContentType: ContentTypeFile
     };
 
-    var arrayHasString = ['_above.css', 'main.css'];
-    var hasString = arrayHasString.some(string => pathFile.includes(string));
-
     var arrayIsEqual = ['', '.', ' '];
     var isEqual = arrayIsEqual.some(string => pathFile == string);
 
@@ -72,10 +69,10 @@ module.exports = function () {
     // console.log(testRegex)
     // console.log(pathFile)
 
-    if (!hasString && !isEqual && !testRegex) {
+    if (!isEqual && !testRegex) {
       s3.upload(params, function(err, data) {
         if (err) console.log(err, err.stack);
-        else if (debug == 'true') console.log(`Arquivo atualizado com sucesso em ${ data.Location }`)
+        else if (debug) console.log(`Arquivo atualizado com sucesso em ${ data.Location }`)
         //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
       });
     }
