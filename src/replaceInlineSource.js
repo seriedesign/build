@@ -1,8 +1,7 @@
 const through = require('through2');
 const argv = require('yargs').argv;
 const noCompressMode = Boolean(argv.nocompressmode) || false;
-const regexInline = /<link\s.*(inline).*>/gm;
-const regexStylesheetsFilter = /<link\s.*href\=\"(\/.*\.css)\".*>/;
+const regexInline = /(<link\s.*href\=\")\/(.*\.css)(\".*)(\s?inline)\s?(.*>)/gm;
 
 module.exports = function (stats) {
   return through.obj(function (file, encoding, callback) {
@@ -16,9 +15,7 @@ module.exports = function (stats) {
     }
 
     if (noCompressMode && regexInline.test(fileContent)) {
-      const filePath = fileContent.match(regexStylesheetsFilter)[1]?.replace('/', '');
-      fileContent = fileContent.replaceAll(' inline', '');
-      fileContent = fileContent.replaceAll(`/${ filePath }`, `{{ '${ filePath }' | stylesheet_path }}`);
+      fileContent = fileContent.replaceAll(regexInline, (match, p1, p2, p3, p4, p5) => `${ p1 }{{ '${ p2 }' | stylesheet_path }}${ p3 }${ p5 }`);
       let newContent = Buffer.from(fileContent);
       file.contents = newContent;
     }
