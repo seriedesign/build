@@ -2,6 +2,9 @@
   "name": "build",
   "version": "2.0.0",
   "author": "Vnda - Tecnologia em Ecommerce",
+  "engines": {
+    "node": "16"
+  },
   "devDependencies": {
     "autoprefixer": "^9.8.8",
     "aws-sdk": "^2.1026.0",
