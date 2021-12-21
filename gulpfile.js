@@ -208,12 +208,12 @@ function javascripts(file) {
 }
 
 function compileAllMinifiedJavascripts() {
-  return gulp.src(`../${ storeHost }/assets/javascripts/*.min.js`)
+  return gulp.src(`../${ storeHost }/assets/javascripts/**/*.min.js`)
     .pipe(gulp.dest(paths.javascripts.dist))
 }
 
 function compileAllJavascripts() {
-  return gulp.src(`../${ storeHost }/assets/javascripts/!(*.min).js`)
+  return gulp.src(`../${ storeHost }/assets/javascripts/**/!(*.min).js`)
     .pipe(named())
     .pipe(webpack({
       mode: noCompressMode ? 'production' : 'development',
