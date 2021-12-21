@@ -40,7 +40,7 @@ const paths = {
     dist: `${ outputFolder }/public/stylesheets`
   },
   javascripts: {
-    src: `../${ storeHost }/assets/javascripts/*.js`,
+    src: `../${ storeHost }/assets/javascripts/**/*.js`,
     dist: `${ outputFolder }/public/javascripts`
   },
   images: {
