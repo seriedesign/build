@@ -10,6 +10,7 @@ const inlinesource = require('gulp-inline-source');
 
 const TerserPlugin = require('terser-webpack-plugin');
 const webpack = require('webpack-stream');
+const compiler = require('webpack');
 const named = require('vinyl-named');
 
 const sass = require('gulp-sass')(require('sass'));
@@ -41,7 +42,11 @@ const paths = {
   },
   javascripts: {
     src: `../${ storeHost }/assets/javascripts/**/*.js`,
-    dist: `${ outputFolder }/public/javascripts`
+    dist: `${ outputFolder }/public/javascripts`,
+    entryPoints: [
+      `../${ storeHost }/assets/javascripts/!(*.min).js`,
+      `../${ storeHost }/assets/javascripts/pages/!(*.min).js`
+    ]
   },
   images: {
     src: [
@@ -177,11 +182,12 @@ function javascripts(file) {
       .pipe(gulp.dest(paths.javascripts.dist))
       .pipe(sync())
   } else {
-    return gulp.src(file)
-      .pipe(webpack({
+    return gulp.src(paths.javascripts.entryPoints)
+    .pipe(named())
+    .pipe(webpack({
         mode: noCompressMode ? 'production' : 'development',
         output: {
-          filename: filename
+          filename: '[name].js',
         },
         devtool: false,
         stats: 'minimal',
@@ -192,6 +198,8 @@ function javascripts(file) {
               parallel: true,
               extractComments: false,
               terserOptions: {
+                ecma: 5,
+                safari10: true,
                 mangle: noCompressMode ? true : false,
                 compress: noCompressMode ? false : true,
                 format: {
@@ -200,11 +208,51 @@ function javascripts(file) {
               },
             }),
           ],
-        },
+        }
+      }, compiler, function(err, stats) {
+        // console.log(stats);
       }))
       .pipe(gulp.dest(paths.javascripts.dist))
+      // .pipe(using())
       .pipe(sync())
   }
+}
+
+function javascriptsIndex() {
+  return gulp.src(paths.javascripts.src)
+    .pipe(webpack({
+      mode: noCompressMode ? 'production' : 'development',
+      entry: {
+        index: `../${ storeHost }/assets/javascripts/index.js`,
+      },
+      output: {
+        filename: '[name].js',
+        path: path.resolve(__dirname, paths.javascripts.dist),
+      },
+      devtool: false,
+      stats: 'minimal',
+      optimization: {
+        minimize: noCompressMode ? false : true,
+        minimizer: [
+          new TerserPlugin({
+            parallel: true,
+            extractComments: false,
+            terserOptions: {
+              ecma: 5,
+              safari10: true,
+              mangle: noCompressMode ? true : false,
+              compress: noCompressMode ? false : true,
+              format: {
+                comments: false,
+              },
+            },
+          }),
+        ],
+      }
+    }))
+    .pipe(gulp.dest(paths.javascripts.dist))
+    .pipe(using())
+    .pipe(sync())
 }
 
 function compileAllMinifiedJavascripts() {
@@ -213,7 +261,10 @@ function compileAllMinifiedJavascripts() {
 }
 
 function compileAllJavascripts() {
-  return gulp.src(`../${ storeHost }/assets/javascripts/**/!(*.min).js`)
+  return gulp.src([
+    `../${ storeHost }/assets/javascripts/!(*.min).js`,
+    `../${ storeHost }/assets/javascripts/pages/!(*.min).js`
+  ])
     .pipe(named())
     .pipe(webpack({
       mode: noCompressMode ? 'production' : 'development',
@@ -226,6 +277,8 @@ function compileAllJavascripts() {
             parallel: true,
             extractComments: false,
             terserOptions: {
+              ecma: 5,
+              safari10: true,
               mangle: noCompressMode ? true : false,
               compress: noCompressMode ? false : true,
               format: {
@@ -360,6 +413,7 @@ function watchFiles() {
       pollInterval: 100
     }
   }).on('change', javascripts);
+  // gulp.watch(paths.javascripts.src).on('change', javascriptsIndex);
 
   gulp.watch(paths.fonts.src).on('change', fonts);
   gulp.watch(paths.images.src).on('change', images);
