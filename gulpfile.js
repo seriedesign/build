@@ -37,7 +37,7 @@ const paths = {
     src: `../${ storeHost }/dependencies.js`
   },
   stylesheets: {
-    src: `../${ storeHost }/assets/sass/**/*.scss`,
+    src: `../${ storeHost }/assets/sass/**/!(custom_style).scss`,
     dist: `${ outputFolder }/public/stylesheets`
   },
   javascripts: {
@@ -170,7 +170,7 @@ function compileAllStylesheetsNoCompress() {
 }
 
 function compileAllMinifiedStylesheets() {
-  return gulp.src(`../${ storeHost }/assets/stylesheets/**/*.css`)
+  return gulp.src(`../${ storeHost }/assets/stylesheets/**/!(custom_style).css`)
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
@@ -398,13 +398,16 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
 
-  gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    
+  gulp.watch(paths.stylesheets.src).on('change', () => {
     if (noCompressMode) {
       stylesheetsNoCompress(liquidsInline);
     } else {
       stylesheets(liquidsInline);
     }
+  });
+
+  gulp.watch(`../${ storeHost }/assets/sass/**/custom_style.scss`).on('change', () => {
+    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo.\n\n');
   });
 
   gulp.watch(paths.javascripts.src, {  
