@@ -1,196 +1,262 @@
-const { exec } = require('child_process');
-const path = require('path');
-const https = require('https');
-const fs = require('fs');
-const gulp = require('gulp');
-const del = require('del');
-const using = require('gulp-using');
+const { exec } = require("child_process");
+const path = require("path");
+const https = require("https");
+const fs = require("fs");
+const gulp = require("gulp");
+const del = require("del");
+const using = require("gulp-using");
 
-const inlinesource = require('gulp-inline-source');
+const inlinesource = require("gulp-inline-source");
 
-const TerserPlugin = require('terser-webpack-plugin');
-const webpack = require('webpack-stream');
-const compiler = require('webpack');
-const named = require('vinyl-named');
+const TerserPlugin = require("terser-webpack-plugin");
+const webpack = require("webpack-stream");
+const compiler = require("webpack");
+const named = require("vinyl-named");
 
-const sass = require('gulp-sass')(require('sass'));
-const postcss = require('gulp-postcss');
-const autoprefixer = require('autoprefixer');
-const cssnano = require('cssnano');
-const removeSourcemaps = require('gulp-remove-sourcemaps');
+const sass = require("gulp-sass")(require("sass"));
+const postcss = require("gulp-postcss");
+const autoprefixer = require("autoprefixer");
+const cssnano = require("cssnano");
+const removeSourcemaps = require("gulp-remove-sourcemaps");
 
-const sync = require('./src/sync');
-const syncDependencies = require('./src/syncDependencies');
-const replaceInlineSource = require('./src/replaceInlineSource');
-const maxFileSize = require('./src/maxFileSize');
-const stagingUrl = require('./src/getStagingUrl');
+const sync = require("./src/sync");
+const syncDependencies = require("./src/syncDependencies");
+const replaceInlineSource = require("./src/replaceInlineSource");
+const maxFileSize = require("./src/maxFileSize");
+const stagingUrl = require("./src/getStagingUrl");
 
-const argv = require('yargs').argv;
+const argv = require("yargs").argv;
 const storeHost = argv.store;
 const noCompressMode = Boolean(argv.nocompressmode) || false;
 
 const s3DistPath = stagingUrl;
-const outputFolder = path.resolve(`../${ storeHost }/dist`);
+const outputFolder = path.resolve(`../${storeHost}/dist`);
 
 const paths = {
   dependencies: {
-    src: `../${ storeHost }/dependencies.js`
+    src: `../${storeHost}/dependencies.js`,
   },
   stylesheets: {
-    src: `../${ storeHost }/assets/sass/**/!(custom_style).scss`,
-    dist: `${ outputFolder }/public/stylesheets`
+    src: `../${storeHost}/assets/sass/**/!(custom_style).scss`,
+    dist: `${outputFolder}/public/stylesheets`,
   },
   javascripts: {
-    src: `../${ storeHost }/assets/javascripts/**/*.js`,
-    dist: `${ outputFolder }/public/javascripts`,
+    src: `../${storeHost}/assets/javascripts/**/*.js`,
+    dist: `${outputFolder}/public/javascripts`,
     entryPoints: [
-      `../${ storeHost }/assets/javascripts/!(*.min).js`,
-      `../${ storeHost }/assets/javascripts/pages/!(*.min).js`
-    ]
+      `../${storeHost}/assets/javascripts/!(*.min).js`,
+      `../${storeHost}/assets/javascripts/pages/!(*.min).js`,
+    ],
   },
   images: {
     src: [
-      `../${ storeHost }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
-      `!../${ storeHost }/assets/images/prints/*.png`
+      `../${storeHost}/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
+      `!../${storeHost}/assets/images/prints/*.png`,
     ],
-    dist: `${ outputFolder }/public/images`
+    dist: `${outputFolder}/public/images`,
   },
   fonts: {
-    src: `../${ storeHost }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
-    dist: `${ outputFolder }/public/fonts`
+    src: `../${storeHost}/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
+    dist: `${outputFolder}/public/fonts`,
   },
   json: {
-    src: `../${ storeHost }/assets/*.json`,
-    dist: `${ outputFolder }/public`
+    src: `../${storeHost}/assets/*.json`,
+    dist: `${outputFolder}/public`,
   },
   favicon: {
-    src: `../${ storeHost }/assets/*.ico`,
-    dist: `${ outputFolder }/public`
+    src: `../${storeHost}/assets/*.ico`,
+    dist: `${outputFolder}/public`,
   },
   liquids: {
-    src: `../${ storeHost }/liquids/**/*.liquid`,
-    dist: `${ outputFolder }`
+    src: `../${storeHost}/liquids/**/*.liquid`,
+    dist: `${outputFolder}`,
   },
   html: {
-    src: `../${ storeHost }/liquids/**/*.html`,
-    dist: `${ outputFolder }`
-  }
+    src: `../${storeHost}/liquids/**/*.html`,
+    dist: `${outputFolder}`,
+  },
 };
 
-if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
-  throw new Error('Ops! Algo deu errado com as variáveis...');
+if (!s3DistPath || s3DistPath == "" || s3DistPath == " ") {
+  throw new Error("Ops! Algo deu errado com as variáveis...");
 }
 
 const liquidOptions = {
   rootpath: paths.stylesheets.dist,
-  ignore: [
-    'script'
-  ]
+  ignore: ["script"],
 };
 
 function liquids(file, stats) {
-  return gulp.src(file, { base: `../${ storeHost }/liquids` })
+  return gulp
+    .src(file, { base: `../${storeHost}/liquids` })
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
-      .on('error', function(err) {
-        console.error('Error in inlineCss task', err.toString());
-      })
+    .on("error", function (err) {
+      console.error("Error in inlineCss task", err.toString());
+    })
     .pipe(gulp.dest(paths.liquids.dist))
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function liquidsInline() {
-  return gulp.src(paths.liquids.src)
+  return gulp
+    .src(paths.liquids.src)
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
-      .on('error', function(err) {
-        console.error('Error in inlineCss task', err.toString());
-      })
+    .on("error", function (err) {
+      console.error("Error in inlineCss task", err.toString());
+    })
     .pipe(gulp.dest(paths.liquids.dist))
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function compileAllLiquids() {
-  return gulp.src(paths.liquids.src)
+  return gulp
+    .src(paths.liquids.src)
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
-      .on('error', function(err) {
-        console.error('Error in inlineCss task', err.toString());
-      })
-    .pipe(gulp.dest(paths.liquids.dist))
+    .on("error", function (err) {
+      console.error("Error in inlineCss task", err.toString());
+    })
+    .pipe(gulp.dest(paths.liquids.dist));
 }
 
 function compileAllHtml() {
-  return gulp.src(paths.html.src)
-    .pipe(gulp.dest(paths.html.dist))
+  return gulp.src(paths.html.src).pipe(gulp.dest(paths.html.dist));
 }
 
 function html(file, stats) {
-  return gulp.src(file)
-    .pipe(gulp.dest(paths.html.dist))
-    .pipe(sync())
+  return gulp.src(file).pipe(gulp.dest(paths.html.dist)).pipe(sync());
 }
 
 function stylesheets(cb) {
-  return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
-    .pipe(sass({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
-    .pipe(postcss([cssnano(), autoprefixer()]))
-      .on('error', function(err) {
-        console.error('Error in compileSass task', err.toString())
+  return (
+    gulp
+      .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`])
+      .pipe(
+        sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
+          "error",
+          sass.logError
+        )
+      )
+      .pipe(postcss([cssnano(), autoprefixer()]))
+      .on("error", function (err) {
+        console.error("Error in compileSass task", err.toString());
       })
-    .pipe(gulp.dest(paths.stylesheets.dist))
-    // .pipe(using())
-    .pipe(sync())
-    .on('end', cb)
+      .pipe(gulp.dest(paths.stylesheets.dist))
+      // .pipe(using())
+      .pipe(sync())
+      .on("end", cb)
+  );
 }
 
 function stylesheetsNoCompress(cb) {
-  return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
-    .pipe(sass({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
-    .pipe(gulp.dest(paths.stylesheets.dist))
-    // .pipe(using())
-    .pipe(sync())
-    .on('end', cb)
+  return (
+    gulp
+      .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`])
+      .pipe(
+        sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
+          "error",
+          sass.logError
+        )
+      )
+      .pipe(gulp.dest(paths.stylesheets.dist))
+      // .pipe(using())
+      .pipe(sync())
+      .on("end", cb)
+  );
 }
 
 function compileAllStylesheets() {
-  return gulp.src(paths.stylesheets.src)
-    .pipe(sass().on('error', sass.logError))
+  return gulp
+    .src(paths.stylesheets.src)
+    .pipe(sass().on("error", sass.logError))
     .pipe(postcss([cssnano(), autoprefixer()]))
-      .on('error', function(err) {
-        console.error('Error in compileSass task', err.toString())
-      })
-    .pipe(gulp.dest(paths.stylesheets.dist))
+    .on("error", function (err) {
+      console.error("Error in compileSass task", err.toString());
+    })
+    .pipe(gulp.dest(paths.stylesheets.dist));
 }
 
 function compileAllStylesheetsNoCompress() {
-  return gulp.src(paths.stylesheets.src)
-    .pipe(sass().on('error', sass.logError))
-    .pipe(gulp.dest(paths.stylesheets.dist))
+  return gulp
+    .src(paths.stylesheets.src)
+    .pipe(sass().on("error", sass.logError))
+    .pipe(gulp.dest(paths.stylesheets.dist));
 }
 
 function compileAllMinifiedStylesheets() {
-  return gulp.src(`../${ storeHost }/assets/stylesheets/**/!(custom_style).css`)
-    .pipe(gulp.dest(paths.stylesheets.dist))
+  return gulp
+    .src(`../${storeHost}/assets/stylesheets/**/*.css`)
+    .pipe(gulp.dest(paths.stylesheets.dist));
 }
 
 function javascripts(file) {
   let filename = path.basename(file);
 
-  if (filename.includes('.min.js')) {
-    return gulp.src(file)
-      .pipe(gulp.dest(paths.javascripts.dist))
-      .pipe(sync())
+  if (filename.includes(".min.js")) {
+    return gulp.src(file).pipe(gulp.dest(paths.javascripts.dist)).pipe(sync());
   } else {
-    return gulp.src(paths.javascripts.entryPoints)
-    .pipe(named())
-    .pipe(webpack({
-        mode: noCompressMode ? 'production' : 'development',
+    return (
+      gulp
+        .src(paths.javascripts.entryPoints)
+        .pipe(named())
+        .pipe(
+          webpack(
+            {
+              mode: noCompressMode ? "production" : "development",
+              output: {
+                filename: "[name].js",
+              },
+              devtool: false,
+              stats: "minimal",
+              optimization: {
+                minimize: noCompressMode ? false : true,
+                minimizer: [
+                  new TerserPlugin({
+                    parallel: true,
+                    extractComments: false,
+                    terserOptions: {
+                      ecma: 5,
+                      safari10: true,
+                      mangle: noCompressMode ? true : false,
+                      compress: noCompressMode ? false : true,
+                      format: {
+                        comments: false,
+                      },
+                    },
+                  }),
+                ],
+              },
+            },
+            compiler,
+            function (err, stats) {
+              // console.log(stats);
+            }
+          )
+        )
+        .pipe(gulp.dest(paths.javascripts.dist))
+        // .pipe(using())
+        .pipe(sync())
+    );
+  }
+}
+
+function javascriptsIndex() {
+  return gulp
+    .src(paths.javascripts.src)
+    .pipe(
+      webpack({
+        mode: noCompressMode ? "production" : "development",
+        entry: {
+          index: `../${storeHost}/assets/javascripts/index.js`,
+        },
         output: {
-          filename: '[name].js',
+          filename: "[name].js",
+          path: path.resolve(__dirname, paths.javascripts.dist),
         },
         devtool: false,
-        stats: 'minimal',
+        stats: "minimal",
         optimization: {
           minimize: noCompressMode ? false : true,
           minimizer: [
@@ -208,157 +274,135 @@ function javascripts(file) {
               },
             }),
           ],
-        }
-      }, compiler, function(err, stats) {
-        // console.log(stats);
-      }))
-      .pipe(gulp.dest(paths.javascripts.dist))
-      // .pipe(using())
-      .pipe(sync())
-  }
-}
-
-function javascriptsIndex() {
-  return gulp.src(paths.javascripts.src)
-    .pipe(webpack({
-      mode: noCompressMode ? 'production' : 'development',
-      entry: {
-        index: `../${ storeHost }/assets/javascripts/index.js`,
-      },
-      output: {
-        filename: '[name].js',
-        path: path.resolve(__dirname, paths.javascripts.dist),
-      },
-      devtool: false,
-      stats: 'minimal',
-      optimization: {
-        minimize: noCompressMode ? false : true,
-        minimizer: [
-          new TerserPlugin({
-            parallel: true,
-            extractComments: false,
-            terserOptions: {
-              ecma: 5,
-              safari10: true,
-              mangle: noCompressMode ? true : false,
-              compress: noCompressMode ? false : true,
-              format: {
-                comments: false,
-              },
-            },
-          }),
-        ],
-      }
-    }))
+        },
+      })
+    )
     .pipe(gulp.dest(paths.javascripts.dist))
     .pipe(using())
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function compileAllMinifiedJavascripts() {
-  return gulp.src(`../${ storeHost }/assets/javascripts/**/*.min.js`)
-    .pipe(gulp.dest(paths.javascripts.dist))
+  return gulp
+    .src(`../${storeHost}/assets/javascripts/**/*.min.js`)
+    .pipe(gulp.dest(paths.javascripts.dist));
 }
 
 function compileAllJavascripts() {
-  return gulp.src([
-    `../${ storeHost }/assets/javascripts/!(*.min).js`,
-    `../${ storeHost }/assets/javascripts/pages/!(*.min).js`
-  ])
+  return gulp
+    .src([
+      `../${storeHost}/assets/javascripts/!(*.min).js`,
+      `../${storeHost}/assets/javascripts/pages/!(*.min).js`,
+    ])
     .pipe(named())
-    .pipe(webpack({
-      mode: noCompressMode ? 'production' : 'development',
-      devtool: false,
-      stats: 'minimal',
-      optimization: {
-        minimize: noCompressMode ? false : true,
-        minimizer: [
-          new TerserPlugin({
-            parallel: true,
-            extractComments: false,
-            terserOptions: {
-              ecma: 5,
-              safari10: true,
-              mangle: noCompressMode ? true : false,
-              compress: noCompressMode ? false : true,
-              format: {
-                comments: false,
+    .pipe(
+      webpack({
+        mode: noCompressMode ? "production" : "development",
+        devtool: false,
+        stats: "minimal",
+        optimization: {
+          minimize: noCompressMode ? false : true,
+          minimizer: [
+            new TerserPlugin({
+              parallel: true,
+              extractComments: false,
+              terserOptions: {
+                ecma: 5,
+                safari10: true,
+                mangle: noCompressMode ? true : false,
+                compress: noCompressMode ? false : true,
+                format: {
+                  comments: false,
+                },
               },
-            },
-          }),
-        ],
-      },
-    }))
-    .pipe(gulp.dest(paths.javascripts.dist))
+            }),
+          ],
+        },
+      })
+    )
+    .pipe(gulp.dest(paths.javascripts.dist));
 }
 
 function compileAllFonts() {
-  return gulp.src(`../${ storeHost }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`)
-    //.pipe(maxFileSize())
-    .pipe(gulp.dest(paths.fonts.dist))
+  return (
+    gulp
+      .src(`../${storeHost}/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`)
+      //.pipe(maxFileSize())
+      .pipe(gulp.dest(paths.fonts.dist))
+  );
 }
 
 function fonts(file, stats) {
-  return gulp.src(file)
+  return gulp
+    .src(file)
     .pipe(maxFileSize(stats))
     .pipe(gulp.dest(paths.fonts.dist))
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function images(file, stats) {
-  return gulp.src(file, { base: `../${ storeHost }/assets/images` })
-    // .pipe(using())
-    .pipe(maxFileSize(stats))
-    .pipe(gulp.dest(paths.images.dist))
-    .pipe(sync())
+  return (
+    gulp
+      .src(file, { base: `../${storeHost}/assets/images` })
+      // .pipe(using())
+      .pipe(maxFileSize(stats))
+      .pipe(gulp.dest(paths.images.dist))
+      .pipe(sync())
+  );
 }
 
 function compileAllImages() {
-  return gulp.src(paths.images.src)
-    // .pipe(using())
-    //.pipe(maxFileSize())
-    .pipe(gulp.dest(paths.images.dist))
+  return (
+    gulp
+      .src(paths.images.src)
+      // .pipe(using())
+      //.pipe(maxFileSize())
+      .pipe(gulp.dest(paths.images.dist))
+  );
 }
 
 function json(file) {
-  return gulp.src(file, { base: `../${ storeHost }/assets` })
+  return gulp
+    .src(file, { base: `../${storeHost}/assets` })
     .pipe(gulp.dest(paths.json.dist))
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function compileAllJson() {
-  return gulp.src(paths.json.src)
-    .pipe(gulp.dest(paths.json.dist))
+  return gulp.src(paths.json.src).pipe(gulp.dest(paths.json.dist));
 }
 
 function favicon(file) {
-  return gulp.src(file, { base: `../${ storeHost }/assets` })
+  return gulp
+    .src(file, { base: `../${storeHost}/assets` })
     .pipe(gulp.dest(paths.favicon.dist))
-    .pipe(sync())
+    .pipe(sync());
 }
 
 function compileAllFavicon() {
-  return gulp.src(paths.favicon.src)
-    .pipe(gulp.dest(paths.favicon.dist))
+  return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
 }
 
 function syncEnvironment(cb) {
-  exec(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`, (error, stdout, stderr) => {
-    if (error) {
-      console.error(`exec error: ${error}`);
-      return;
+  exec(
+    `aws s3 sync ${outputFolder}/ s3://vnda-liquid/${s3DistPath} --delete --exclude "public/images/prints/*"`,
+    (error, stdout, stderr) => {
+      if (error) {
+        console.error(`exec error: ${error}`);
+        return;
+      }
+      console.log(stdout);
+      console.error(stderr);
     }
-    console.log(stdout);
-    console.error(stderr);
-  })
-  if (typeof cb == 'function') {
-    cb()
+  );
+  if (typeof cb == "function") {
+    cb();
   }
 }
 
 function clearDist(cb) {
-  del.sync(`${ outputFolder }`, { force: true })
-  cb()
+  del.sync(`${outputFolder}`, { force: true });
+  cb();
 }
 
 const parallelAll = gulp.parallel(
@@ -371,7 +415,7 @@ const parallelAll = gulp.parallel(
   compileAllFavicon,
   compileAllLiquids,
   compileAllHtml,
-  syncDependencies,
+  syncDependencies
 );
 
 const seriesAll = gulp.series(
@@ -381,24 +425,17 @@ const seriesAll = gulp.series(
   vndaJs
 );
 
-const syncAll = gulp.series(
-  clearDist,
-  seriesAll
-);
+const syncAll = gulp.series(clearDist, seriesAll);
 
-const build = gulp.series(
-  compileAllStylesheets,
-  parallelAll
-);
+const build = gulp.series(compileAllStylesheets, parallelAll);
 
 function watchFiles() {
+  console.log(`Sincronizando o staging: https://${stagingUrl}`);
 
-  console.log(`Sincronizando o staging: https://${ stagingUrl }`);
+  gulp.watch(paths.liquids.src).on("change", liquids);
+  gulp.watch(paths.html.src).on("change", html);
 
-  gulp.watch(paths.liquids.src).on('change', liquids);
-  gulp.watch(paths.html.src).on('change', html);
-
-  gulp.watch(paths.stylesheets.src).on('change', () => {
+  gulp.watch(paths.stylesheets.src).on("change", () => {
     if (noCompressMode) {
       stylesheetsNoCompress(liquidsInline);
     } else {
@@ -406,55 +443,62 @@ function watchFiles() {
     }
   });
 
-  gulp.watch(`../${ storeHost }/assets/sass/**/custom_style.scss`).on('change', () => {
-    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo.\n\n');
-  });
+  gulp
+    .watch(`../${storeHost}/assets/sass/**/custom_style.scss`)
+    .on("change", () => {
+      console.warn(
+        "\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/stylesheets/custom_style.css.\n\n"
+      );
+    });
 
-  gulp.watch(paths.javascripts.src, {  
-    awaitWriteFinish: {
-      stabilityThreshold: 300,
-      pollInterval: 100
-    }
-  }).on('change', javascripts);
+  gulp
+    .watch(paths.javascripts.src, {
+      awaitWriteFinish: {
+        stabilityThreshold: 300,
+        pollInterval: 100,
+      },
+    })
+    .on("change", javascripts);
   // gulp.watch(paths.javascripts.src).on('change', javascriptsIndex);
 
-  gulp.watch(paths.fonts.src).on('change', fonts);
-  gulp.watch(paths.images.src).on('change', images);
-  gulp.watch(paths.json.src).on('change', json);
-  gulp.watch(paths.favicon.src).on('change', favicon);
+  gulp.watch(paths.fonts.src).on("change", fonts);
+  gulp.watch(paths.images.src).on("change", images);
+  gulp.watch(paths.json.src).on("change", json);
+  gulp.watch(paths.favicon.src).on("change", favicon);
 
-  gulp.watch(paths.dependencies.src).on('change', () => {
-    syncDependencies()
-    syncEnvironment()
+  gulp.watch(paths.dependencies.src).on("change", () => {
+    syncDependencies();
+    syncEnvironment();
   });
-  
-  gulp.watch(paths.fonts.src).on('add', fonts);
-  gulp.watch(paths.images.src).on('add', images);
-  gulp.watch(paths.favicon.src).on('add', favicon);
+
+  gulp.watch(paths.fonts.src).on("add", fonts);
+  gulp.watch(paths.images.src).on("add", images);
+  gulp.watch(paths.favicon.src).on("add", favicon);
 }
 
 function vndaJs(cb) {
-  let url = 'https://d26jr4bexhgh39.cloudfront.net/common/javascripts/vnda.min.js';
+  let url =
+    "https://d26jr4bexhgh39.cloudfront.net/common/javascripts/vnda.min.js";
 
-  let download = function(url, dest, cb) {
+  let download = function (url, dest, cb) {
     let file = fs.createWriteStream(dest);
-    https.get(url, function(response) {
-      response
-      .pipe(file)
-      
-      gulp.src(dest)
+    https.get(url, function (response) {
+      response.pipe(file);
+
+      gulp
+        .src(dest)
         .pipe(removeSourcemaps())
         .pipe(gulp.dest(paths.javascripts.dist))
-        .pipe(sync())
+        .pipe(sync());
 
-      file.on('finish', function() {
+      file.on("finish", function () {
         file.close(cb);
       });
     });
-  }
+  };
 
-  download(url, paths.javascripts.dist + '/vnda.min.js')
-  cb()
+  download(url, paths.javascripts.dist + "/vnda.min.js");
+  cb();
 }
 
 exports.getVndaJs = vndaJs;
