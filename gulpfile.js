@@ -170,7 +170,7 @@ function compileAllStylesheetsNoCompress() {
 }
 
 function compileAllMinifiedStylesheets() {
-  return gulp.src(`../${ storeHost }/assets/stylesheets/**/!(custom_style).css`)
+  return gulp.src(`../${ storeHost }/assets/stylesheets/**/*.css`)
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
@@ -407,7 +407,7 @@ function watchFiles() {
   });
 
   gulp.watch(`../${ storeHost }/assets/sass/**/custom_style.scss`).on('change', () => {
-    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo.\n\n');
+    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/stylesheets/custom_style.css.\n\n');
   });
 
   gulp.watch(paths.javascripts.src, {  
