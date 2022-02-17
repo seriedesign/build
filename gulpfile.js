@@ -40,6 +40,10 @@ const paths = {
     src: `../${ storeHost }/assets/sass/**/!(custom_style).scss`,
     dist: `${ outputFolder }/public/stylesheets`
   },
+  customStylesheets: {
+    src: `../${ storeHost }/assets/custom-stylesheets/**/*.css`,
+    dist: `${ outputFolder }/public/stylesheets`
+  },
   javascripts: {
     src: `../${ storeHost }/assets/javascripts/**/*.js`,
     dist: `${ outputFolder }/public/javascripts`,
@@ -144,6 +148,18 @@ function stylesheets(cb) {
     .on('end', cb)
 }
 
+function customStylesheets(cb) {
+  return gulp.src([paths.customStylesheets.src])
+    .pipe(postcss([cssnano(), autoprefixer()]))
+      .on('error', function(err) {
+        console.error('Error in compileCss task', err.toString())
+      })
+    .pipe(gulp.dest(paths.customStylesheets.dist))
+    // .pipe(using())
+    .pipe(sync())
+    .on('end', cb)
+}
+
 function stylesheetsNoCompress(cb) {
   return gulp.src([paths.stylesheets.src, `!../${ storeHost }/assets/sass/**/_*.scss`])
     .pipe(sass({ includePaths: [`../${ storeHost }/assets/sass`] }).on('error', sass.logError))
@@ -155,12 +171,21 @@ function stylesheetsNoCompress(cb) {
 
 function compileAllStylesheets() {
   return gulp.src(paths.stylesheets.src)
-    .pipe(sass().on('error', sass.logError))
+    .pipe(sass().on('error', sass.logError)) 
     .pipe(postcss([cssnano(), autoprefixer()]))
       .on('error', function(err) {
         console.error('Error in compileSass task', err.toString())
       })
     .pipe(gulp.dest(paths.stylesheets.dist))
+}
+
+function compileAllCustomStylesheets() {
+  return gulp.src(paths.customStylesheets.src)
+    .pipe(postcss([cssnano(), autoprefixer()]))
+      .on('error', function(err) {
+        console.error('Error in compileCss task', err.toString())
+      })
+    .pipe(gulp.dest(paths.customStylesheets.dist))
 }
 
 function compileAllStylesheetsNoCompress() {
@@ -170,7 +195,7 @@ function compileAllStylesheetsNoCompress() {
 }
 
 function compileAllMinifiedStylesheets() {
-  return gulp.src(`../${ storeHost }/assets/stylesheets/**/*.css`)
+  return gulp.src(`../${ storeHost }/assets/stylesheets/**/!(custom_style).css`)
     .pipe(gulp.dest(paths.stylesheets.dist))
 }
 
@@ -363,6 +388,7 @@ function clearDist(cb) {
 
 const parallelAll = gulp.parallel(
   compileAllMinifiedStylesheets,
+  compileAllCustomStylesheets,
   compileAllJavascripts,
   compileAllMinifiedJavascripts,
   compileAllImages,
@@ -388,6 +414,7 @@ const syncAll = gulp.series(
 
 const build = gulp.series(
   compileAllStylesheets,
+  compileAllCustomStylesheets,
   parallelAll
 );
 
@@ -406,8 +433,12 @@ function watchFiles() {
     }
   });
 
+  gulp.watch(paths.customStylesheets.src).on('change', () => {
+    customStylesheets(liquidsInline);
+  });
+
   gulp.watch(`../${ storeHost }/assets/sass/**/custom_style.scss`).on('change', () => {
-    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/stylesheets/custom_style.css.\n\n');
+    console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/custom-stylesheets/custom_style.css.\n\n');
   });
 
   gulp.watch(paths.javascripts.src, {  

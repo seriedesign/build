@@ -11,6 +11,7 @@ const stagingUrl = require('./getStagingUrl');
 const s3DistPath = stagingUrl;
 
 const AWS = require('aws-sdk');
+// AWS.config.loadFromPath('./config.example.json');
 const s3 = new AWS.S3();
 
 module.exports = function () {
