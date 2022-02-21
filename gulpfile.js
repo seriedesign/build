@@ -27,7 +27,7 @@ const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const noCompressMode = Boolean(argv.nocompressmode) || false;
+const noCompressMode = argv.nocompressmode.toLowerCase() == 'true';
 
 const s3DistPath = stagingUrl;
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
