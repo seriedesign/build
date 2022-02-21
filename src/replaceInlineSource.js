@@ -1,7 +1,7 @@
 const through = require('through2');
 const argv = require('yargs').argv;
 const noCompressMode = Boolean(argv.nocompressmode) || false;
-const regexInline = /(<link\s.*href\=\")\/(.*\.css)(\".*)(\s?inline)\s?(.*>)/gm;
+const regexInline = /(<link\s.*href\=\")\/?(.*\.css)(\".*)(\s?inline)\s?(.*>)/gm;
 
 module.exports = function (stats) {
   return through.obj(function (file, encoding, callback) {
