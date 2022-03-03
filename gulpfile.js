@@ -205,7 +205,6 @@ function compileAllMinifiedStylesheets() {
 
 function javascripts(file) {
   let filename = path.basename(file);
-  let timestamp = Math.floor(Date.now() / 1000);
 
   if (filename.includes('.min.js')) {
     return gulp.src(file)
