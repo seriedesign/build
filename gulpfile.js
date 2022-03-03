@@ -5,6 +5,8 @@ const fs = require('fs');
 const gulp = require('gulp');
 const del = require('del');
 const using = require('gulp-using');
+const util = require('util');
+const execPromise = util.promisify(require('child_process').exec);
 
 const inlinesource = require('gulp-inline-source');
 
@@ -27,6 +29,8 @@ const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
+const s3ProdBucket = argv.name_prod;
+const liquidVersion = argv.liquid;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 
 const s3DistPath = stagingUrl;
@@ -213,6 +217,7 @@ function javascripts(file) {
         mode: noCompressMode ? 'production' : 'development',
         output: {
           filename: '[name].js',
+          chunkFilename: '[name]-[contenthash].js'
         },
         devtool: false,
         stats: 'minimal',
@@ -252,6 +257,7 @@ function javascriptsIndex() {
       },
       output: {
         filename: '[name].js',
+        chunkFilename: '[name]-[contenthash].js',
         path: path.resolve(__dirname, paths.javascripts.dist),
       },
       devtool: false,
@@ -295,6 +301,10 @@ function compileAllJavascripts() {
       mode: noCompressMode ? 'production' : 'development',
       devtool: false,
       stats: 'minimal',
+      output: {
+        filename: '[name].js',
+        chunkFilename: '[name]-[contenthash].js',
+      },
       optimization: {
         minimize: noCompressMode ? false : true,
         minimizer: [
@@ -367,17 +377,59 @@ function compileAllFavicon() {
     .pipe(gulp.dest(paths.favicon.dist))
 }
 
-function syncEnvironment(cb) {
-  exec(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`, (error, stdout, stderr) => {
-    if (error) {
-      console.error(`exec error: ${error}`);
-      return;
-    }
-    console.log(stdout);
-    console.error(stderr);
+async function syncEnvironment(cb) {
+
+  const promise = execPromise(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`);
+  const child = promise.child;
+
+  child.stdout.on('data', data => {
+    if (data.includes('upload')) console.log(data)
   })
+
+  child.stderr.on('data', data => {
+    console.log('stderr', data)
+  })
+
+  const { stdout, stderr } = await promise;
+
   if (typeof cb == 'function') {
     cb()
+  }
+
+  return console.log('syncEnvironment finalizado.');
+}
+
+async function syncProduction(cb) {
+  if(s3ProdBucket == null) {
+    console.error('Sem diretório de produção. Defina "config/name_prod" no package.json com o nome correto em produção')
+  } else {
+
+    console.log('liquid version:', liquidVersion);
+    let promise = ''
+
+    if (liquidVersion == '4.0.3') {
+      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/${ s3ProdBucket }/ --delete`)
+    } else if (liquidVersion == '2.6.3') {
+      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/vnda_prod_${ s3DistPath } && aws s3 sync s3://vnda-liquid/vnda_stg_${ s3DistPath }public/ s3://vnda-assets-us/${ s3DistPath }`)
+    }
+
+    const child = promise.child;
+
+    child.stdout.on('data', data => {
+      if (data.includes('upload')) console.log(data)
+    })
+
+    child.stderr.on('data', data => {
+      console.log('stderr', data)
+    })
+
+    const { stdout, stderr } = await promise;
+    
+    if (typeof cb == 'function') {
+      cb()
+    }
+
+    return console.log('syncProduction finalizado.');
   }
 }
 
@@ -416,6 +468,14 @@ const build = gulp.series(
   compileAllStylesheets,
   compileAllCustomStylesheets,
   parallelAll
+);
+
+const deploy = gulp.series(
+  clearDist,
+  noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
+  parallelAll,
+  syncEnvironment,
+  syncProduction
 );
 
 function watchFiles() {
@@ -492,3 +552,4 @@ exports.getVndaJs = vndaJs;
 exports.default = watchFiles;
 exports.sync = syncAll;
 exports.build = build;
+exports.deploy = deploy;
