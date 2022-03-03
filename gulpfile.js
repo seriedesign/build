@@ -410,7 +410,7 @@ async function syncProduction(cb) {
     if (liquidVersion == '4.0.3') {
       promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/${ s3ProdBucket }/ --delete`)
     } else if (liquidVersion == '2.6.3') {
-      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/vnda_prod_${ s3DistPath } && aws s3 sync s3://vnda-liquid/vnda_stg_${ s3DistPath }public/ s3://vnda-assets-us/${ s3DistPath } --delete`)
+      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/vnda_prod_${ s3DistPath } && aws s3 sync s3://vnda-liquid/vnda_stg_${ s3DistPath }public/ s3://vnda-assets-us/${ s3DistPath }`)
     }
 
     const child = promise.child;
