@@ -423,7 +423,7 @@ async function syncProduction(cb) {
       console.log('stderr', data)
     })
 
-    //const { stdout, stderr } = await promise;
+    const { stdout, stderr } = await promise;
     
     if (typeof cb == 'function') {
       cb()
