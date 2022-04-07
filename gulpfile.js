@@ -29,11 +29,20 @@ const stagingUrl = require('./src/getStagingUrl');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const s3ProdBucket = argv.name_prod;
 const liquidVersion = argv.liquid;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 
+// bucket de stg para o s3
 const s3DistPath = stagingUrl;
+
+// bucket de prod para o s3
+let s3ProdPath = argv.name_prod;
+if (liquidVersion.includes('2')) {
+  const name = s3ProdPath;
+  s3ProdPath = name.split('.')[0];
+  if (s3ProdPath === 'www') s3ProdPath = name.split('.')[1];
+}
+
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
 
 const paths = {
@@ -400,17 +409,19 @@ async function syncEnvironment(cb) {
 }
 
 async function syncProduction(cb) {
-  if(s3ProdBucket == null) {
-    console.error('Sem diretório de produção. Defina "config/name_prod" no package.json com o nome correto em produção')
+  if(s3ProdPath == null) {
+    console.error('Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção')
   } else {
 
-    console.log('liquid version:', liquidVersion);
+    console.log(`Versão do Liquid: ${liquidVersion}`);
+    console.log(`Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`);
+
     let promise = ''
 
     if (liquidVersion == '4.0.3') {
-      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/${ s3ProdBucket }/ --delete`)
+      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/${ s3ProdPath }/ --delete`)
     } else if (liquidVersion == '2.6.3') {
-      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/vnda_prod_${ s3DistPath } && aws s3 sync s3://vnda-liquid/vnda_stg_${ s3DistPath }public/ s3://vnda-assets-us/${ s3DistPath }`)
+      promise = execPromise(`aws s3 sync s3://vnda-liquid/${ s3DistPath } s3://vnda-liquid/vnda_prod_${ s3ProdPath }/ && aws s3 sync s3://vnda-liquid/${ s3DistPath }public/ s3://vnda-assets-us/${ s3ProdPath }/`)
     }
 
     const child = promise.child;
