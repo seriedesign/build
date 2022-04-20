@@ -37,7 +37,7 @@ const s3DistPath = stagingUrl;
 
 // bucket de prod para o s3
 let s3ProdPath = argv.name_prod;
-if (liquidVersion.includes('2')) {
+if (argv.name_prod != undefined && liquidVersion.includes('2')) {
   const name = s3ProdPath;
   s3ProdPath = name.split('.')[0];
   if (s3ProdPath === 'www') s3ProdPath = name.split('.')[1];
