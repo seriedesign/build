@@ -1,6 +1,7 @@
 const argv = require('yargs').argv;
 const current_project = argv.store;
 const output_folder = `../../${ current_project }/dist`;
+const noMinifiedFolder = `../../${ current_project }/dist/noMinifiedFolder`;
 
 const path = require('path');
 const gulp = require('gulp');
@@ -42,8 +43,9 @@ module.exports = function dependencies(cb) {
         case '.eot':
           pathDestiny = 'fonts';
       }
-
+    
       let dest_path = path.resolve(__dirname, `${ output_folder }/public/${ pathDestiny }`);
+      let dest_path_noMinifiedFolder = path.resolve(__dirname, `${ noMinifiedFolder }/assets/${ pathDestiny }`);
       //console.log('destiny:', dest_path)
       let isJavascripts = () => {
         if (pathDestiny == 'javascripts') {
@@ -51,9 +53,11 @@ module.exports = function dependencies(cb) {
         }
       }
   
+  
       return gulp.src(filePath)
         .pipe(gulpif(isJavascripts, removeSourcemaps()))
         .pipe(gulp.dest(dest_path))
+        .pipe(gulp.dest(dest_path_noMinifiedFolder))
     });
 
     // Função para cada dependencia
