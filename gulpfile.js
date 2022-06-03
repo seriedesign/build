@@ -26,11 +26,17 @@ const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
 const maxFileSize = require('./src/maxFileSize');
 const stagingUrl = require('./src/getStagingUrl');
+const {stylesheetsPath, customStylesheetsPath, javascriptsPath, imagesPath, fontsPath, jsonPath, liquidsPath, htmlPath, faviconPath} = require('./src/paths.js');
+const {noMinifyJavascriptsFiles, noMinifyCustomStylesheetsFiles, noMinifyStylesheetsFiles, noMinifyLiquidsFiles, noMinifyFonts, noMinifyImages, noMinifyJson, noMinifyFavicon, noMinifyHtml, packageJson, dependencies, screenshots, readme} = require('./src/noMinifiedFunctions.js');
+const {pathsNoMinified} = require('./src/pathsNoMinified.js');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const liquidVersion = argv.liquid;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
+
+const outputFolder = path.resolve(`../${ storeHost }/dist`);
+const noMinifiedFolder = path.resolve(`../${ storeHost }/dist/noMinifiedFolder`);
 
 // bucket de stg para o s3
 const s3DistPath = stagingUrl;
@@ -43,55 +49,19 @@ if (argv.name_prod != undefined && liquidVersion.includes('2')) {
   if (s3ProdPath === 'www') s3ProdPath = name.split('.')[1];
 }
 
-const outputFolder = path.resolve(`../${ storeHost }/dist`);
-
 const paths = {
   dependencies: {
     src: `../${ storeHost }/dependencies.js`
   },
-  stylesheets: {
-    src: `../${ storeHost }/assets/sass/**/!(custom_style).scss`,
-    dist: `${ outputFolder }/public/stylesheets`
-  },
-  customStylesheets: {
-    src: `../${ storeHost }/assets/custom-stylesheets/**/*.css`,
-    dist: `${ outputFolder }/public/stylesheets`
-  },
-  javascripts: {
-    src: `../${ storeHost }/assets/javascripts/**/*.js`,
-    dist: `${ outputFolder }/public/javascripts`,
-    entryPoints: [
-      `../${ storeHost }/assets/javascripts/!(*.min).js`,
-      `../${ storeHost }/assets/javascripts/pages/!(*.min).js`
-    ]
-  },
-  images: {
-    src: [
-      `../${ storeHost }/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
-      `!../${ storeHost }/assets/images/prints/*.png`
-    ],
-    dist: `${ outputFolder }/public/images`
-  },
-  fonts: {
-    src: `../${ storeHost }/assets/fonts/**/*.{woff2,woff,ttf,otf,eot,svg}`,
-    dist: `${ outputFolder }/public/fonts`
-  },
-  json: {
-    src: `../${ storeHost }/assets/*.json`,
-    dist: `${ outputFolder }/public`
-  },
-  favicon: {
-    src: `../${ storeHost }/assets/*.ico`,
-    dist: `${ outputFolder }/public`
-  },
-  liquids: {
-    src: `../${ storeHost }/liquids/**/*.liquid`,
-    dist: `${ outputFolder }`
-  },
-  html: {
-    src: `../${ storeHost }/liquids/**/*.html`,
-    dist: `${ outputFolder }`
-  }
+  stylesheets: stylesheetsPath(outputFolder),
+  customStylesheets: customStylesheetsPath(outputFolder),
+  javascripts: javascriptsPath(outputFolder),
+  images: imagesPath(outputFolder),
+  fonts: fontsPath(outputFolder),
+  json: jsonPath(outputFolder),
+  favicon: faviconPath(outputFolder),
+  liquids: liquidsPath(outputFolder), 
+  html: htmlPath(outputFolder)
 };
 
 if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
@@ -118,13 +88,13 @@ function liquids(file, stats) {
 
 function liquidsInline() {
   return gulp.src(paths.liquids.src)
-    .pipe(replaceInlineSource())
-    .pipe(inlinesource(liquidOptions))
-      .on('error', function(err) {
-        console.error('Error in inlineCss task', err.toString());
-      })
-    .pipe(gulp.dest(paths.liquids.dist))
-    .pipe(sync())
+  .pipe(replaceInlineSource())
+  .pipe(inlinesource(liquidOptions))
+  .on('error', function(err) {
+    console.error('Error in inlineCss task', err.toString());
+  })
+  .pipe(gulp.dest(paths.liquids.dist))
+  .pipe(sync())
 }
 
 function compileAllLiquids() {
@@ -389,6 +359,8 @@ function compileAllFavicon() {
 async function syncEnvironment(cb) {
 
   const promise = execPromise(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`);
+  const promiseNoMinifiedFiles = execPromise(`aws s3 sync ${ noMinifiedFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`);
+  
   const child = promise.child;
 
   child.stdout.on('data', data => {
@@ -399,7 +371,7 @@ async function syncEnvironment(cb) {
     console.log('stderr', data)
   })
 
-  const { stdout, stderr } = await promise;
+  const { stdout, stderr } =  [await promise, promiseNoMinifiedFiles];
 
   if (typeof cb == 'function') {
     cb()
@@ -413,8 +385,8 @@ async function syncProduction(cb) {
     console.error('Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção')
   } else {
 
-    console.log(`Versão do Liquid: ${liquidVersion}`);
-    console.log(`Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`);
+    console.log(`Versão do Liquid: ${ liquidVersion }`);
+    console.log(`Bucket staging: ${ s3DistPath } - Bucket production: ${ s3ProdPath }`);
 
     let promise = ''
 
@@ -495,7 +467,6 @@ function watchFiles() {
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
-
   gulp.watch(paths.stylesheets.src).on('change', () => {
     if (noCompressMode) {
       stylesheetsNoCompress(liquidsInline);
@@ -503,15 +474,12 @@ function watchFiles() {
       stylesheets(liquidsInline);
     }
   });
-
   gulp.watch(paths.customStylesheets.src).on('change', () => {
     customStylesheets(liquidsInline);
   });
-
   gulp.watch(`../${ storeHost }/assets/sass/**/custom_style.scss`).on('change', () => {
     console.warn('\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/custom-stylesheets/custom_style.css.\n\n');
   });
-
   gulp.watch(paths.javascripts.src, {  
     awaitWriteFinish: {
       stabilityThreshold: 300,
@@ -533,6 +501,33 @@ function watchFiles() {
   gulp.watch(paths.fonts.src).on('add', fonts);
   gulp.watch(paths.images.src).on('add', images);
   gulp.watch(paths.favicon.src).on('add', favicon);
+
+  /**
+   * No minified files:
+   */
+  gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
+  gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
+  gulp.watch(pathsNoMinified.json.src).on('change', noMinifyJson);
+  gulp.watch(pathsNoMinified.favicon.src).on('change', noMinifyFavicon);
+  gulp.watch(pathsNoMinified.html.src).on('change', noMinifyHtml);
+  gulp.watch(`../${ storeHost }/package.json`).on('change', packageJson);
+  gulp.watch(`../${ storeHost }/dependencies.js`).on('change', dependencies);
+  gulp.watch(`../${ storeHost }/screenshots.js`).on('change', screenshots);
+  gulp.watch(`../${ storeHost }/README.md`).on('change', readme);
+
+  gulp.watch(pathsNoMinified.liquids.src).on('change', noMinifyLiquidsFiles);
+  gulp.watch(pathsNoMinified.stylesheets.src).on('change', noMinifyStylesheetsFiles);
+  gulp.watch(pathsNoMinified.customStylesheets.src).on('change', noMinifyCustomStylesheetsFiles);
+  gulp.watch(pathsNoMinified.javascripts.src, {  
+    awaitWriteFinish: {
+      stabilityThreshold: 300,
+      pollInterval: 100
+    }
+  }).on('change', noMinifyJavascriptsFiles);
+
+  gulp.watch(pathsNoMinified.fonts.src).on('add', noMinifyFonts);
+  gulp.watch(pathsNoMinified.images.src).on('add', noMinifyImages);
+  gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
 function vndaJs(cb) {
