@@ -1,25 +1,22 @@
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const liquidVersion = argv.liquid?.toString() || '4';
-const currentBranch = argv.branch?.replace('/', '-') || 'main';
-const defaultBranchs = ['master', 'main', 'develop'];
-const isNewBranch = !defaultBranchs.some(branch => currentBranch.includes(branch));
+const preview = argv.preview;
 
-let url = '';
+let s3DistPath = '';
+let stagingUrl = '';
 
 if (liquidVersion.includes('2')) {
-  url = `vnda_stg_${ storeHost }/`;
-
-  if (isNewBranch) {
-    url = url.replace('/', '') + `_${ currentBranch }/`;
-  }
-
+  s3DistPath = `vnda_stg_${ storeHost }/`;
+  stagingUrl = `https://${ storeHost }.vnda.com.br`;
 } else {
-  url = `${ storeHost }.vnda.dev/`;
-
-  if (isNewBranch) {
-    url = currentBranch + `.${ url }`;
-  }
+  s3DistPath = `${ storeHost }.vnda.dev/`;
+  stagingUrl = `https://${ storeHost }.vnda.dev`;
 }
 
-module.exports = url;
+if (preview) {
+  s3DistPath = `${ s3DistPath }previews/${ preview }/`;
+  stagingUrl = `${ stagingUrl }?preview=${ preview }`;
+}
+
+module.exports = { s3DistPath, stagingUrl };
