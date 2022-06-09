@@ -25,7 +25,7 @@ const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
 const maxFileSize = require('./src/maxFileSize');
-const stagingUrl = require('./src/getStagingUrl');
+const {s3DistPath, stagingUrl} = require('./src/getStagingUrl');
 const {stylesheetsPath, customStylesheetsPath, javascriptsPath, imagesPath, fontsPath, jsonPath, liquidsPath, htmlPath, faviconPath} = require('./src/paths.js');
 const {noMinifyJavascriptsFiles, noMinifyCustomStylesheetsFiles, noMinifyStylesheetsFiles, noMinifyLiquidsFiles, noMinifyFonts, noMinifyImages, noMinifyJson, noMinifyFavicon, noMinifyHtml, packageJson, dependencies, screenshots, readme} = require('./src/noMinifiedFunctions.js');
 const {pathsNoMinified} = require('./src/pathsNoMinified.js');
@@ -37,9 +37,6 @@ const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
 const noMinifiedFolder = path.resolve(`../${ storeHost }/dist/noMinifiedFolder`);
-
-// bucket de stg para o s3
-const s3DistPath = stagingUrl;
 
 // bucket de prod para o s3
 let s3ProdPath = argv.name_prod;
@@ -358,8 +355,7 @@ function compileAllFavicon() {
 
 async function syncEnvironment(cb) {
 
-  const promise = execPromise(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`);
-  const promiseNoMinifiedFiles = execPromise(`aws s3 sync ${ noMinifiedFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*"`);
+  const promise = execPromise(`aws s3 sync ${ outputFolder }/ s3://vnda-liquid/${ s3DistPath } --delete --exclude "public/images/prints/*" --exclude "previews/*" --exclude "noMinifiedFolder/*"`);
   
   const child = promise.child;
 
@@ -371,7 +367,7 @@ async function syncEnvironment(cb) {
     console.log('stderr', data)
   })
 
-  const { stdout, stderr } =  [await promise, promiseNoMinifiedFiles];
+  const { stdout, stderr } =  await promise
 
   if (typeof cb == 'function') {
     cb()
@@ -463,7 +459,7 @@ const deploy = gulp.series(
 
 function watchFiles() {
 
-  console.log(`Sincronizando o staging: https://${ stagingUrl }`);
+  console.log(`Sincronizando o staging: ${ stagingUrl }`);
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
