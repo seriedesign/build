@@ -6,9 +6,7 @@ const argv = require('yargs').argv;
 const storeHost = argv.store;
 const debug = Boolean(argv.debug) || false;
 
-const stagingUrl = require('./getStagingUrl');
-
-const s3DistPath = stagingUrl;
+const {s3DistPath} = require('./getStagingUrl');
 
 const AWS = require('aws-sdk');
 // AWS.config.loadFromPath('./config.example.json');
