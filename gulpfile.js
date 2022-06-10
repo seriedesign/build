@@ -503,36 +503,35 @@ function watchFiles() {
   gulp.watch(paths.favicon.src).on('add', favicon);
 
 
-  console.log("noCompressMode", noCompressMode)
-      if(noCompressMode){
-      /**
-       * No minified files:
-       */
-      gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
-      gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
-      gulp.watch(pathsNoMinified.json.src).on('change', noMinifyJson);
-      gulp.watch(pathsNoMinified.favicon.src).on('change', noMinifyFavicon);
-      gulp.watch(pathsNoMinified.html.src).on('change', noMinifyHtml);
-      gulp.watch(`../${ storeHost }/package.json`).on('change', packageJson);
-      gulp.watch(`../${ storeHost }/dependencies.js`).on('change', dependencies);
-      gulp.watch(`../${ storeHost }/screenshots.js`).on('change', screenshots);
-      gulp.watch(`../${ storeHost }/README.md`).on('change', readme);
-    
-      gulp.watch(pathsNoMinified.liquids.src).on('change', noMinifyLiquidsFiles);
-      gulp.watch(pathsNoMinified.stylesheets.src).on('change', noMinifyStylesheetsFiles);
-      gulp.watch(pathsNoMinified.customStylesheets.src).on('change', noMinifyCustomStylesheetsFiles);
-      gulp.watch(pathsNoMinified.javascripts.src, {  
-        awaitWriteFinish: {
-          stabilityThreshold: 300,
-          pollInterval: 100
-        }
-      }).on('change', noMinifyJavascriptsFiles);
-    
-      gulp.watch(pathsNoMinified.fonts.src).on('add', noMinifyFonts);
-      gulp.watch(pathsNoMinified.images.src).on('add', noMinifyImages);
-      gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
-    }  
-  }
+  if(noCompressMode){
+  /**
+   * No minified files:
+   */
+    gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
+    gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
+    gulp.watch(pathsNoMinified.json.src).on('change', noMinifyJson);
+    gulp.watch(pathsNoMinified.favicon.src).on('change', noMinifyFavicon);
+    gulp.watch(pathsNoMinified.html.src).on('change', noMinifyHtml);
+    gulp.watch(`../${ storeHost }/package.json`).on('change', packageJson);
+    gulp.watch(`../${ storeHost }/dependencies.js`).on('change', dependencies);
+    gulp.watch(`../${ storeHost }/screenshots.js`).on('change', screenshots);
+    gulp.watch(`../${ storeHost }/README.md`).on('change', readme);
+  
+    gulp.watch(pathsNoMinified.liquids.src).on('change', noMinifyLiquidsFiles);
+    gulp.watch(pathsNoMinified.stylesheets.src).on('change', noMinifyStylesheetsFiles);
+    gulp.watch(pathsNoMinified.customStylesheets.src).on('change', noMinifyCustomStylesheetsFiles);
+    gulp.watch(pathsNoMinified.javascripts.src, {  
+      awaitWriteFinish: {
+        stabilityThreshold: 300,
+        pollInterval: 100
+      }
+    }).on('change', noMinifyJavascriptsFiles);
+  
+    gulp.watch(pathsNoMinified.fonts.src).on('add', noMinifyFonts);
+    gulp.watch(pathsNoMinified.images.src).on('add', noMinifyImages);
+    gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
+  }  
+}
 
 function vndaJs(cb) {
   let url = 'https://d26jr4bexhgh39.cloudfront.net/common/javascripts/vnda.min.js';
