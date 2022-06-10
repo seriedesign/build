@@ -61,6 +61,10 @@ const paths = {
   html: htmlPath(outputFolder)
 };
 
+if(argv.preview == 'true'){
+  throw new Error('É necessário indicar um nome para o preview. Exemplo: --preview=nome_do_preview');
+}
+
 if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
   throw new Error('Ops! Algo deu errado com as variáveis...');
 }
