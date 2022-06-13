@@ -483,7 +483,6 @@ const deploy = gulp.series(
 );
 
 function watchFiles() {
-
   console.log(`Sincronizando o staging: ${ stagingUrl }`);
 
   gulp.watch(paths.liquids.src).on('change', liquids);
@@ -590,8 +589,15 @@ async function listPreviewsTask(cb) {
   cb();
 }
 
+
+const dev = gulp.series(
+  validatePreview,
+  watchFiles
+);
+ 
+
 exports.getVndaJs = vndaJs;
-exports.default = watchFiles;
+exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;

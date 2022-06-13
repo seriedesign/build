@@ -1,7 +1,7 @@
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const liquidVersion = argv.liquid?.toString() || '4';
-const preview = argv.preview;
+const preview = argv.preview.toLowerCase();
 
 let s3DistPath = '';
 let stagingUrl = '';
