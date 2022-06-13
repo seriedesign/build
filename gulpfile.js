@@ -30,7 +30,7 @@ const {s3DistPath, stagingUrl} = require('./src/getStagingUrl');
 const {stylesheetsPath, customStylesheetsPath, javascriptsPath, imagesPath, fontsPath, jsonPath, liquidsPath, htmlPath, faviconPath} = require('./src/paths.js');
 const {noMinifyJavascriptsFiles, noMinifyCustomStylesheetsFiles, noMinifyStylesheetsFiles, noMinifyLiquidsFiles, noMinifyFonts, noMinifyImages, noMinifyJson, noMinifyFavicon, noMinifyHtml, packageJson, dependencies, screenshots, readme} = require('./src/noMinifiedFunctions.js');
 const {pathsNoMinified} = require('./src/pathsNoMinified.js');
-const {listPreviews} = require('./src/previews');
+const { listPreviews, hasPreview } = require('./src/previews');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
@@ -444,6 +444,24 @@ const seriesAll = gulp.series(
   vndaJs
 );
 
+async function validatePreview(cb) {
+  const previewAlreadyExist = await hasPreview(s3DistPath);
+
+  if (previewAlreadyExist) {
+    const isOk = readlineSync.keyInYN(
+      `O nome deste preview "${argv.preview}" já existe. Você tem certeza que deseja sobrescrever suas alterações?`
+    );
+
+    if (!isOk) {
+      console.log(`Preview "${argv.preview}" não sincronizado.`);
+
+      process.exit(1);
+    } else {
+      cb();
+    }
+  }
+}
+
 const syncAll = gulp.series(
   validatePreview,
   clearDist,
@@ -455,18 +473,6 @@ const build = gulp.series(
   compileAllCustomStylesheets,
   parallelAll
 );
-
-function validatePreview(cb) {
-  //TODO: substituir o "chuchu" pela listagem de objetos de preview no S3
-  if (argv.preview === "chuchu" && readlineSync.keyInYN('O nome deste preview já existe. Você tem certeza que deseja sobrescrever suas alterações?')){    
-    return cb()      
-  } else if(argv.preview === "chuchu"){
-    console.log(`Preview "${argv.preview}" não sincronizado.`);
-    process.exit(1);
-  } else {
-    return cb()
-  }
-}
 
 const deploy = gulp.series(
   clearDist,

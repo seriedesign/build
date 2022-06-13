@@ -1,11 +1,14 @@
 const AWS = require('aws-sdk');
+const { argv } = require('yargs');
 // AWS.config.loadFromPath('./config.example.json');
 const s3 = new AWS.S3();
 
 async function listPreviews(s3DistPath) {
   const params = {
     Bucket: 'vnda-liquid',
-    Prefix: `${s3DistPath}previews/`,
+    Prefix: argv.preview
+      ? `${s3DistPath.replace(`${argv.preview.toLowerCase()}/`, '')}`
+      : `${s3DistPath}previews/`,
     Delimiter: '/',
   };
 
@@ -20,11 +23,11 @@ async function listPreviews(s3DistPath) {
   }
 }
 
-async function hasPreview(s3DistPath, previewName) {
+async function hasPreview(s3DistPath) {
   const previews = await listPreviews(s3DistPath);
 
   const previewIndex = previews.findIndex(
-    (preview) => preview.toLowerCase() === previewName.toLowerCase()
+    (preview) => preview.toLowerCase() === argv.preview.toLowerCase()
   );
 
   return previewIndex > -1;
