@@ -3,6 +3,7 @@ const path = require('path');
 const https = require('https');
 const fs = require('fs');
 const gulp = require('gulp');
+const readlineSync = require('readline-sync');
 const del = require('del');
 const using = require('gulp-using');
 const util = require('util');
@@ -444,6 +445,7 @@ const seriesAll = gulp.series(
 );
 
 const syncAll = gulp.series(
+  validatePreview,
   clearDist,
   seriesAll
 );
@@ -453,6 +455,18 @@ const build = gulp.series(
   compileAllCustomStylesheets,
   parallelAll
 );
+
+function validatePreview(cb) {
+  //TODO: substituir o "chuchu" pela listagem de objetos de preview no S3
+  if (argv.preview === "chuchu" && readlineSync.keyInYN('O nome deste preview já existe. Você tem certeza que deseja sobrescrever suas alterações?')){    
+    return cb()      
+  } else if(argv.preview === "chuchu"){
+    console.log(`Preview "${argv.preview}" não sincronizado.`);
+    process.exit(1);
+  } else {
+    return cb()
+  }
+}
 
 const deploy = gulp.series(
   clearDist,
