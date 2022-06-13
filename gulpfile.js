@@ -29,6 +29,7 @@ const {s3DistPath, stagingUrl} = require('./src/getStagingUrl');
 const {stylesheetsPath, customStylesheetsPath, javascriptsPath, imagesPath, fontsPath, jsonPath, liquidsPath, htmlPath, faviconPath} = require('./src/paths.js');
 const {noMinifyJavascriptsFiles, noMinifyCustomStylesheetsFiles, noMinifyStylesheetsFiles, noMinifyLiquidsFiles, noMinifyFonts, noMinifyImages, noMinifyJson, noMinifyFavicon, noMinifyHtml, packageJson, dependencies, screenshots, readme} = require('./src/noMinifiedFunctions.js');
 const {pathsNoMinified} = require('./src/pathsNoMinified.js');
+const {listPreviews} = require('./src/previews');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
@@ -554,8 +555,24 @@ function vndaJs(cb) {
   cb()
 }
 
+async function listPreviewsTask(cb) {
+  const previews = await listPreviews(s3DistPath);
+
+  if (previews.length > 0) {
+    console.log('Previews encontrados:');
+    previews.forEach((preview) => {
+      console.log(`-> "${preview}"`);
+    });
+  } else {
+    console.log('Nenhum preview encontrado!');
+  }
+
+  cb();
+}
+
 exports.getVndaJs = vndaJs;
 exports.default = watchFiles;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
+exports.listPreviews = listPreviewsTask;
