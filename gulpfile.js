@@ -62,7 +62,6 @@ const liquidVersion = argv.liquid;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 
 const outputFolder = path.resolve(`../${storeHost}/dist`);
-const noMinifiedFolder = path.resolve(`../${storeHost}/dist/noMinifiedFolder`);
 
 // bucket de prod para o s3
 let s3ProdPath = argv.name_prod;
