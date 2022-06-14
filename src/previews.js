@@ -3,7 +3,7 @@ const { argv } = require('yargs');
 // AWS.config.loadFromPath('./config.example.json');
 const s3 = new AWS.S3();
 
-const preview = argv.preview.toLowerCase();
+const preview = argv.preview && argv.preview.toLowerCase();
 
 async function listPreviews(s3DistPath) {
   const params = {
