@@ -15,7 +15,6 @@ if (liquidVersion.includes('2')) {
   stagingUrl = `https://${storeHost}.vnda.dev`;
 }
 
-
 if (preview) {
   s3DistPath = `${s3DistPath}previews/${preview}/`;
   stagingUrl = `${stagingUrl}?preview=${preview}`;
