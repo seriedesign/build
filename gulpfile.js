@@ -3,6 +3,7 @@ const path = require('path');
 const https = require('https');
 const fs = require('fs');
 const gulp = require('gulp');
+const readlineSync = require('readline-sync');
 const del = require('del');
 const using = require('gulp-using');
 const util = require('util');
@@ -29,7 +30,7 @@ const {s3DistPath, stagingUrl} = require('./src/getStagingUrl');
 const {stylesheetsPath, customStylesheetsPath, javascriptsPath, imagesPath, fontsPath, jsonPath, liquidsPath, htmlPath, faviconPath} = require('./src/paths.js');
 const {noMinifyJavascriptsFiles, noMinifyCustomStylesheetsFiles, noMinifyStylesheetsFiles, noMinifyLiquidsFiles, noMinifyFonts, noMinifyImages, noMinifyJson, noMinifyFavicon, noMinifyHtml, packageJson, dependencies, screenshots, readme} = require('./src/noMinifiedFunctions.js');
 const {pathsNoMinified} = require('./src/pathsNoMinified.js');
-const {listPreviews} = require('./src/previews');
+const { listPreviews, hasPreview } = require('./src/previews');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
@@ -443,7 +444,26 @@ const seriesAll = gulp.series(
   vndaJs
 );
 
+async function validatePreview(cb) {
+  const previewAlreadyExist = await hasPreview(s3DistPath);
+
+  if (previewAlreadyExist) {
+    const isOk = readlineSync.keyInYN(
+      `O nome deste preview "${argv.preview}" já existe. Você tem certeza que deseja sobrescrever suas alterações?`
+    );
+
+    if (!isOk) {
+      console.log(`Preview "${argv.preview}" não sincronizado.`);
+
+      process.exit(1);
+    } else {
+      cb();
+    }
+  }
+}
+
 const syncAll = gulp.series(
+  validatePreview,
   clearDist,
   seriesAll
 );
@@ -463,7 +483,6 @@ const deploy = gulp.series(
 );
 
 function watchFiles() {
-
   console.log(`Sincronizando o staging: ${ stagingUrl }`);
 
   gulp.watch(paths.liquids.src).on('change', liquids);
@@ -570,8 +589,15 @@ async function listPreviewsTask(cb) {
   cb();
 }
 
+
+const dev = gulp.series(
+  validatePreview,
+  watchFiles
+);
+ 
+
 exports.getVndaJs = vndaJs;
-exports.default = watchFiles;
+exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
