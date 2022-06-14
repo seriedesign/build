@@ -9,7 +9,7 @@ async function listPreviews(s3DistPath) {
   const params = {
     Bucket: 'vnda-liquid',
     Prefix: preview
-      ? `${s3DistPath.replace(`${preview}/`, '')}`
+      ? s3DistPath.replace(`${preview}/`, '')
       : `${s3DistPath}previews/`,
     Delimiter: '/',
   };
