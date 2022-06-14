@@ -33,7 +33,7 @@ const {pathsNoMinified} = require('./src/pathsNoMinified.js');
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const liquidVersion = argv.liquid;
-const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true' || !argv.preview;
+const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true' 
 
 const outputFolder = path.resolve(`../${ storeHost }/dist`);
 const noMinifiedFolder = path.resolve(`../${ storeHost }/dist/noMinifiedFolder`);
@@ -503,9 +503,9 @@ function watchFiles() {
   gulp.watch(paths.favicon.src).on('add', favicon);
 
 
-  if(noCompressMode){
+  if(!argv.preview){
   /**
-   * No minified files:
+   * No minified files (noMinifiedFolder):
    */
     gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
     gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
