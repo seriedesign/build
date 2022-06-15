@@ -10,7 +10,7 @@ deploy-to-staging:
   only:
     - develop
   variables:
-    CI_DEBUG_TRACE: "true"
+    CI_DEBUG_TRACE: 'true'
   stage: staging
   script:
     - export MR_BRANCH_NAME=$(echo $CI_COMMIT_TITLE | sed -n 's/.*branch '\''\(.*\)'\'' into.*$/\1/p' | sed -e 's/\//\-/g')
@@ -26,7 +26,7 @@ deploy-to-production:
     refs:
       - master
   stage: production
-  script: 
+  script:
     - export LIQUID_VERSION=$(cat package.json | grep liquid | head -1 | awk -F= "{ print $2 }" | sed 's/[liquid:,\",]//g' | tr -d '[[:space:]]')
     - if [ "$LIQUID_VERSION" == "2" ]; then STG_PATH=vnda_stg_$STORE_HOST; else STG_PATH=$STORE_HOST.vnda.dev; fi
     - export PRODUCTION_URL=$(cat package.json | grep url | head -1 | awk -F= "{ print $2 }" | sed 's/[url:,\",]//g' | tr -d '[[:space:]]')

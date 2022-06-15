@@ -20,6 +20,7 @@
     "gulp-sass": "^5.0.0",
     "gulp-using": "^0.1.1",
     "postcss": "^8.3.11",
+    "readline-sync": "^1.4.10",
     "sass": "^1.43.4",
     "terser-webpack-plugin": "^5.2.5",
     "vinyl-named": "^1.1.0",
