@@ -21,6 +21,7 @@ const postcss = require('gulp-postcss');
 const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const removeSourcemaps = require('gulp-remove-sourcemaps');
+const unzipper = require('unzipper');
 
 const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
@@ -60,6 +61,8 @@ const argv = require('yargs').argv;
 const storeHost = argv.store;
 const liquidVersion = argv.liquid;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
+const projectFolderPath = 'basictemplate-main';
+const projectFolderName = argv.projectfoldername;
 
 const outputFolder = path.resolve(`../${storeHost}/dist`);
 
@@ -678,9 +681,26 @@ async function listPreviewsTask(cb) {
 
 const dev = gulp.series(validatePreview, watchFiles);
 
+const unzipTask = (cb) => {
+  fs.createReadStream(path.resolve(`../${projectFolderPath}.zip`))
+    .pipe(unzipper.Extract({ path: path.resolve(`../`) }))
+    .on('close', () => {
+      fs.rename(
+        path.resolve(`../${projectFolderPath}`),
+        path.resolve(`../${projectFolderName}`),
+        (error) => {
+          if (error) console.log(`Ocorreu um erro: ${error}`);
+        }
+      );
+    });
+
+  cb();
+};
+
 exports.getVndaJs = vndaJs;
 exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
 exports.listPreviews = listPreviewsTask;
+exports.create = unzipTask;
