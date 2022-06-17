@@ -23,6 +23,7 @@
     "readline-sync": "^1.4.10",
     "sass": "^1.43.4",
     "terser-webpack-plugin": "^5.2.5",
+    "unzipper": "^0.10.11",
     "vinyl-named": "^1.1.0",
     "webpack": "^5.63.0",
     "webpack-stream": "^7.0.0",

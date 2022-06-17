@@ -55,6 +55,7 @@ const {
 } = require('./src/noMinifiedFunctions.js');
 const { pathsNoMinified } = require('./src/pathsNoMinified.js');
 const { listPreviews, hasPreview } = require('./src/previews');
+const { unzipTask } = require('./src/unzip');
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
@@ -684,3 +685,4 @@ exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
 exports.listPreviews = listPreviewsTask;
+exports.create = unzipTask;
