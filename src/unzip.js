@@ -8,7 +8,7 @@ const projectFolderName = argv.projectfoldername;
 
 const unzipTask = (cb) => {
   fs.createReadStream(path.resolve(`../${projectFolderPath}.zip`))
-    .pipe(unzipper.Extract({ path: path.resolve(`../`) }))
+    .pipe(unzipper.Extract({ path: path.resolve('../') }))
     .on('close', () => {
       fs.rename(
         path.resolve(`../${projectFolderPath}`),
