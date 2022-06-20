@@ -17,10 +17,8 @@ async function createProject(subdomain, host, template) {
 
   // @TODO (VNC-805) call "download template file zip" method
 
-  // @TODO (VNC-807) call "unzip template file" method
   const fn = unzip(template, subdomain);
 
-  // @TODO (VNC-815) call "setup package.json" method
   fn.on('close', () => rename(subdomain, host));
 
   createProjectSpinner.success({
