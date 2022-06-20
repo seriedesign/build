@@ -2,8 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const unzipper = require('unzipper');
 
-const unzip = (template, subdomain) => {
-  return fs
+const unzip = async (template, subdomain) =>
+  fs
     .createReadStream(path.resolve(`../${template}-main.zip`))
     .pipe(unzipper.Extract({ path: path.resolve('../') }))
     .on('close', () => {
@@ -14,7 +14,7 @@ const unzip = (template, subdomain) => {
           if (error) console.log(`Ocorreu um erro: ${error}`);
         }
       );
-    });
-};
+    })
+    .promise();
 
 module.exports = { unzip };
