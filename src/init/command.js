@@ -24,8 +24,7 @@ async function createProject(subdomain, host, template) {
   rename(subdomain, host);
 
   createProjectSpinner.success({
-    text: `Projeto "${subdomain}" criado com sucesso!`,
-    text: `Download concluído. Verifique na pasta ${unzipTemplateFolder}`,
+    text: `Projeto "${subdomain}" criado com sucesso! Verifique na pasta ${unzipTemplateFolder}`,
   });
 }
 
