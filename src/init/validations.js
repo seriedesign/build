@@ -30,4 +30,15 @@ function projectAlreadyExists(subdomain) {
   return fs.existsSync(`../${subdomain}`);
 }
 
-module.exports = { validateSubdomain, validateHost, projectAlreadyExists };
+function templateFolderAlreadyExists(dir) {
+  if (!fs.existsSync(dir)) {
+    return fs.mkdirSync(dir);
+  }
+}
+
+module.exports = {
+  validateSubdomain,
+  validateHost,
+  projectAlreadyExists,
+  templateFolderAlreadyExists,
+};
