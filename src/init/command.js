@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-
 const inquirer = require('inquirer');
 const { createSpinner } = require('nanospinner');
 
@@ -11,11 +10,13 @@ const {
   promptTemplate,
   promptConfirmation,
 } = require('./prompts');
+const { downloadTemplate } = require('./downloadTemplate');
 
 async function createProject(subdomain, host, template) {
   const createProjectSpinner = createSpinner('Criando projeto...').start();
+  const baseUrl = `https://gitlab.com/vnda/templates/${template}/-/archive/main/${template}-main.zip`;
 
-  // @TODO (VNC-805) call "download template file zip" method
+  await downloadTemplate(baseUrl);
 
   await unzip(template, subdomain);
 
