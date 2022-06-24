@@ -5,9 +5,14 @@
   "engines": {
     "node": "16"
   },
+  "scripts": {
+    "init": "node ./src/init/command.js"
+  },
   "devDependencies": {
     "autoprefixer": "^9.8.8",
     "aws-sdk": "^2.1026.0",
+    "axios": "^0.27.2",
+    "chalk": "^4.1.2",
     "crypto": "^1.0.1",
     "cssnano": "^5.0.10",
     "del": "^5.1.0",
@@ -19,10 +24,13 @@
     "gulp-remove-sourcemaps": "^1.0.1",
     "gulp-sass": "^5.0.0",
     "gulp-using": "^0.1.1",
+    "inquirer": "^8.2.4",
+    "nanospinner": "^1.1.0",
     "postcss": "^8.3.11",
     "readline-sync": "^1.4.10",
     "sass": "^1.43.4",
     "terser-webpack-plugin": "^5.2.5",
+    "unzipper": "^0.10.11",
     "vinyl-named": "^1.1.0",
     "webpack": "^5.63.0",
     "webpack-stream": "^7.0.0",
