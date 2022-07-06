@@ -17,7 +17,8 @@ if (liquidVersion.includes('2')) {
 
 if (preview && !/%.+%/.test(preview)) {
   s3DistPath = `${s3DistPath}previews/${preview}/`;
-  stagingUrl = `${stagingUrl}?preview=${preview}`;
+  const previewStagingUrl = stagingUrl.replace(/^(http|https):\/\//, "")
+  stagingUrl = `https://${preview}--${previewStagingUrl}`;
 }
 
 module.exports = { s3DistPath, stagingUrl };
