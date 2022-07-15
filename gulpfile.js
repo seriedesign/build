@@ -517,6 +517,7 @@ const parallelAll = gulp.parallel(
 
 const seriesAll = gulp.series(
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
+  liquidsInline,
   parallelAll,
   syncEnvironment,
   vndaJs
