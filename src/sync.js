@@ -50,6 +50,9 @@ module.exports = function () {
       case '.svg':
         ContentTypeFile = 'image/svg+xml';
         break;
+      case '.html':
+        ContentTypeFile = 'text/html';
+        break;
       case '.ico':
         ContentTypeFile = 'image/x-icon';
         break;
@@ -76,9 +79,9 @@ module.exports = function () {
     ];
     var testRegex = arrayTestRegex.some((regex) => regex.test(pathFile));
 
-    // console.log(pathFile, hasString, !hasString)
-    // console.log(isEqual, !isEqual)
-    // console.log(testRegex)
+    console.log(pathFile)
+    console.log("isEqual", isEqual, !isEqual)
+    console.log("testRegex", testRegex)
     // console.log(pathFile)
 
     if (!isEqual && !testRegex) {

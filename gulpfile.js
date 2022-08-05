@@ -10,6 +10,8 @@ const util = require('util');
 const execPromise = util.promisify(require('child_process').exec);
 
 const inlinesource = require('gulp-inline-source');
+const inject = require('gulp-inject-string');
+var concat = require('gulp-concat');
 
 const TerserPlugin = require('terser-webpack-plugin');
 const webpack = require('webpack-stream');
@@ -37,6 +39,7 @@ const {
   liquidsPath,
   htmlPath,
   faviconPath,
+  documentationsPath,
 } = require('./src/paths.js');
 const {
   noMinifyJavascriptsFiles,
@@ -82,6 +85,7 @@ const paths = {
   fonts: fontsPath(outputFolder),
   json: jsonPath(outputFolder),
   favicon: faviconPath(outputFolder),
+  documentations: documentationsPath(outputFolder),
   liquids: liquidsPath(outputFolder),
   html: htmlPath(outputFolder),
 };
@@ -425,6 +429,35 @@ function favicon(file) {
     .pipe(sync());
 }
 
+async function mdToHtml() {
+  console.log("mdToHtml")
+  const markdown = await import('gulp-markdown')
+  gulp
+    .src(file, { base: `../${storeHost}/docs` })
+    .pipe(markdown.default())
+    .pipe(gulp.dest(paths.documentations.dist))
+}
+ 
+function concatDocs() {
+  console.log("concatDocs")
+  gulp
+    .src([`${paths.documentations.dist}/*.html`, `!${paths.documentations.dist}/index.html`])
+    .pipe(concat('index.html'))
+    .pipe(gulp.dest(paths.documentations.dist))
+}
+
+function syncDocIndex(){
+  console.log("syncDocIndex")
+  gulp
+    .src(`${paths.documentations.dist}/index.html`)
+    .pipe(sync());
+}
+
+function documentations() {
+  console.log("documentations")
+  return gulp.series(mdToHtml, concatDocs, syncDocIndex)
+}
+
 function compileAllFavicon() {
   return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
 }
@@ -593,6 +626,7 @@ function watchFiles() {
   gulp.watch(paths.images.src).on('change', images);
   gulp.watch(paths.json.src).on('change', json);
   gulp.watch(paths.favicon.src).on('change', favicon);
+  gulp.watch(paths.documentations.src).on('change', documentations);
 
   gulp.watch(paths.dependencies.src).on('change', () => {
     syncDependencies();
