@@ -79,9 +79,9 @@ module.exports = function () {
     ];
     var testRegex = arrayTestRegex.some((regex) => regex.test(pathFile));
 
-    console.log(pathFile)
-    console.log("isEqual", isEqual, !isEqual)
-    console.log("testRegex", testRegex)
+    // console.log(pathFile)
+    // console.log("isEqual", isEqual, !isEqual)
+    // console.log("testRegex", testRegex)
     // console.log(pathFile)
 
     if (!isEqual && !testRegex) {

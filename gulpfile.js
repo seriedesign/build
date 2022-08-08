@@ -429,34 +429,34 @@ function favicon(file) {
     .pipe(sync());
 }
 
-async function mdToHtml() {
+async function mdToHtml(cb) {
   console.log("mdToHtml")
   const markdown = await import('gulp-markdown')
   gulp
-    .src(file, { base: `../${storeHost}/docs` })
+    .src(paths.documentations.src)
     .pipe(markdown.default())
     .pipe(gulp.dest(paths.documentations.dist))
+  cb()
 }
  
-function concatDocs() {
+function concatDocs(cb) {
   console.log("concatDocs")
   gulp
     .src([`${paths.documentations.dist}/*.html`, `!${paths.documentations.dist}/index.html`])
     .pipe(concat('index.html'))
     .pipe(gulp.dest(paths.documentations.dist))
+  cb()
 }
 
-function syncDocIndex(){
+function syncDocIndex(cb){
   console.log("syncDocIndex")
   gulp
     .src(`${paths.documentations.dist}/index.html`)
     .pipe(sync());
+  cb()
 }
 
-function documentations() {
-  console.log("documentations")
-  return gulp.series(mdToHtml, concatDocs, syncDocIndex)
-}
+const documentations = gulp.series(mdToHtml, concatDocs, syncDocIndex)
 
 function compileAllFavicon() {
   return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
