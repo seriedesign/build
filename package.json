@@ -18,8 +18,10 @@
     "del": "^5.1.0",
     "event-stream": "^4.0.1",
     "gulp": "^4.0.2",
+    "gulp-concat": "^2.6.1",
     "gulp-if": "^3.0.0",
     "gulp-inline-source": "^4.0.0",
+    "gulp-markdown": "^7.0.0",
     "gulp-postcss": "^9.0.1",
     "gulp-remove-sourcemaps": "^1.0.1",
     "gulp-sass": "^5.0.0",
@@ -41,6 +43,16 @@
   ],
   "dependencies": {
     "-": "^0.0.1",
-    "D": "^1.0.0"
+    "D": "^1.0.0",
+    "gulp-changed": "^4.0.3",
+    "gulp-html-replace": "^1.6.2",
+    "gulp-inject-string": "^1.1.2",
+    "gulp-jade": "^1.1.0",
+    "gulp-marked": "^1.0.0",
+    "gulp-rename": "^2.0.0",
+    "gulp-tap": "^2.0.0",
+    "jade": "^1.11.0",
+    "markdown-it": "^13.0.1",
+    "replace-ext": "^2.0.0"
   }
 }

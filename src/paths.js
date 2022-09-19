@@ -136,4 +136,17 @@ module.exports = {
       };
     }
   },
+  documentationsPath: function (folder) {
+    if (folder === outputFolder) {
+      return {
+        src: `../${storeHost}/docs/*.md`,
+        dist: `${folder}/public/docs`
+      };
+    } else if (folder === noMinifiedFolder) {
+      return {
+        src: `../${storeHost}/docs/*.md`,
+        dist: `${folder}/assets/docs`
+      };
+    }
+  },
 };
