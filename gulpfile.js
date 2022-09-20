@@ -673,7 +673,7 @@ function watchFiles() {
 
 function vndaJs(cb) {
   let url =
-    'https://vnda-liquid.s3.amazonaws.com/vndajs/staging/vnda.min.js';
+    'https://d1cge10r817zif.cloudfront.net/vndajs/staging/vnda.min.js';
 
   let download = function (url, dest, cb) {
     let file = fs.createWriteStream(dest);
