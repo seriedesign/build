@@ -552,8 +552,6 @@ const seriesAll = gulp.series(
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   liquidsInline,
   parallelAll,
-  syncEnvironment,
-  vndaJs
 );
 
 async function validatePreview(cb) {
@@ -574,7 +572,13 @@ async function validatePreview(cb) {
   }
 }
 
-const syncAll = gulp.series(validatePreview, clearDist, seriesAll);
+const syncAll = gulp.series(
+  validatePreview,
+  clearDist,
+  seriesAll,
+  vndaJs,
+  syncEnvironment
+);
 
 const build = gulp.series(
   compileAllStylesheets,
@@ -586,6 +590,7 @@ const deploy = gulp.series(
   clearDist,
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   parallelAll,
+  vndaJs,
   syncEnvironment,
   syncProduction
 );
