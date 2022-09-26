@@ -575,8 +575,8 @@ async function validatePreview(cb) {
 const syncAll = gulp.series(
   validatePreview,
   clearDist,
-  seriesAll,
   vndaJs,
+  seriesAll,
   syncEnvironment
 );
 
@@ -589,8 +589,8 @@ const build = gulp.series(
 const deploy = gulp.series(
   clearDist,
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
-  parallelAll,
   vndaJs,
+  parallelAll,
   syncEnvironment,
   syncProduction
 );
@@ -676,29 +676,39 @@ function watchFiles() {
   gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
-function vndaJs(cb) {
-  let url =
-    'https://d1cge10r817zif.cloudfront.net/vndajs/staging/vnda.min.js';
+async function vndaJs(cb) {
+  
+  // Baixa o arquivo vnda.min.js
+  const promise_file = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js ${paths.javascripts.dist}/vnda.min.js`);
 
-  let download = function (url, dest, cb) {
-    let file = fs.createWriteStream(dest);
-    https.get(url, function (response) {
-      response.pipe(file);
+  const child_file = promise_file.child;
 
-      gulp
-        .src(dest)
-        .pipe(removeSourcemaps())
-        .pipe(gulp.dest(paths.javascripts.dist))
-        .pipe(sync());
+  child_file.stdout.on('data', data => {
+    if (data.includes('download')) console.log(data);
+  });
 
-      file.on('finish', function () {
-        file.close(cb);
-      });
-    });
-  };
+  child_file.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
 
-  download(url, paths.javascripts.dist + '/vnda.min.js');
-  cb();
+  const { stdout_file, stderr_file } = await promise_file;
+
+  // Baixa o arquivo vnda.min.js.map
+  const promise_map = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js.map ${paths.javascripts.dist}/vnda.min.js.map`);
+
+  const child_map = promise_map.child;
+
+  child_map.stdout.on('data', data => {
+    if (data.includes('download')) console.log(data);
+  });
+
+  child_map.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout_map, stderr_map } = await promise_map;
+
+  if (typeof cb == 'function') cb()
 }
 
 async function listPreviewsTask(cb) {
