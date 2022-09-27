@@ -149,4 +149,17 @@ module.exports = {
       };
     }
   },
+  robotsPath: function (folder) {
+    if (folder === outputFolder) {
+      return {
+        src: `../${storeHost}/assets/robots.txt`,
+        dist: `${folder}/public`,
+      };
+    } else if (folder === noMinifiedFolder) {
+      return {
+        src: `../${storeHost}/assets/robots.txt`,
+        dist: `${folder}/assets`,
+      };
+    }
+  }
 };
