@@ -493,9 +493,7 @@ async function syncProduction(cb) {
     );
   } else {
     console.log(`Versão do Liquid: ${liquidVersion}`);
-    console.log(
-      `Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`
-    );
+    console.log(`Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`);
 
     let promise = '';
 
@@ -575,9 +573,10 @@ async function validatePreview(cb) {
 const syncAll = gulp.series(
   validatePreview,
   clearDist,
-  vndaJs,
+  downloadVndaJs,
   seriesAll,
-  syncEnvironment
+  syncEnvironment,
+  uploadVndaJs
 );
 
 const build = gulp.series(
@@ -589,9 +588,10 @@ const build = gulp.series(
 const deploy = gulp.series(
   clearDist,
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
-  vndaJs,
+  downloadVndaJs,
   parallelAll,
   syncEnvironment,
+  uploadVndaJs,
   syncProduction
 );
 
@@ -676,7 +676,7 @@ function watchFiles() {
   gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
-async function vndaJs(cb) {
+async function downloadVndaJs(cb) {
   
   // Baixa o arquivo vnda.min.js
   const promise_file = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js ${paths.javascripts.dist}/vnda.min.js`);
@@ -711,6 +711,31 @@ async function vndaJs(cb) {
   if (typeof cb == 'function') cb()
 }
 
+async function uploadVndaJs(cb) {
+  // Força o upload do arquivo vndaJs
+  let promise = '';
+
+  if (liquidVersion == '4.0.3') {
+    promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
+  } else if (liquidVersion == '2.6.3') {
+    promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
+  }
+
+  const child = promise.child;
+
+  child.stdout.on('data', data => {
+    console.log(data);
+  });
+
+  child.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout_file, stderr_file } = await promise;
+
+  if (typeof cb == 'function') cb()
+}
+
 async function listPreviewsTask(cb) {
   const previews = await listPreviews(s3DistPath);
 
@@ -728,7 +753,7 @@ async function listPreviewsTask(cb) {
 
 const dev = gulp.series(validatePreview, watchFiles);
 
-exports.getVndaJs = vndaJs;
+exports.getVndaJs = downloadVndaJs;
 exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
