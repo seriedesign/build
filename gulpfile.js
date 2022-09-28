@@ -713,13 +713,7 @@ async function downloadVndaJs(cb) {
 
 async function uploadVndaJs(cb) {
   // Força o upload do arquivo vndaJs
-  let promise = '';
-
-  if (liquidVersion == '4.0.3') {
-    promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
-  } else if (liquidVersion == '2.6.3') {
-    promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
-  }
+  const promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
 
   const child = promise.child;
 
@@ -731,7 +725,7 @@ async function uploadVndaJs(cb) {
     console.log('stderr', data);
   });
 
-  const { stdout_file, stderr_file } = await promise;
+  const { stdout, stderr } = await promise;
 
   if (typeof cb == 'function') cb()
 }
