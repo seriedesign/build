@@ -499,9 +499,7 @@ async function syncProduction(cb) {
     );
   } else {
     console.log(`Versão do Liquid: ${liquidVersion}`);
-    console.log(
-      `Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`
-    );
+    console.log(`Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`);
 
     let promise = '';
 
@@ -582,9 +580,10 @@ async function validatePreview(cb) {
 const syncAll = gulp.series(
   validatePreview,
   clearDist,
+  downloadVndaJs,
   seriesAll,
-  vndaJs,
-  syncEnvironment
+  syncEnvironment,
+  uploadVndaJs
 );
 
 const build = gulp.series(
@@ -596,9 +595,10 @@ const build = gulp.series(
 const deploy = gulp.series(
   clearDist,
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
+  downloadVndaJs,
   parallelAll,
-  vndaJs,
   syncEnvironment,
+  uploadVndaJs,
   syncProduction
 );
 
@@ -683,29 +683,58 @@ function watchFiles() {
   gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
-function vndaJs(cb) {
-  let url =
-    'https://d1cge10r817zif.cloudfront.net/vndajs/staging/vnda.min.js';
+async function downloadVndaJs(cb) {
+  
+  // Baixa o arquivo vnda.min.js
+  const promise_file = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js ${paths.javascripts.dist}/vnda.min.js`);
 
-  let download = function (url, dest, cb) {
-    let file = fs.createWriteStream(dest);
-    https.get(url, function (response) {
-      response.pipe(file);
+  const child_file = promise_file.child;
 
-      gulp
-        .src(dest)
-        .pipe(removeSourcemaps())
-        .pipe(gulp.dest(paths.javascripts.dist))
-        .pipe(sync());
+  child_file.stdout.on('data', data => {
+    if (data.includes('download')) console.log(data);
+  });
 
-      file.on('finish', function () {
-        file.close(cb);
-      });
-    });
-  };
+  child_file.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
 
-  download(url, paths.javascripts.dist + '/vnda.min.js');
-  cb();
+  const { stdout_file, stderr_file } = await promise_file;
+
+  // Baixa o arquivo vnda.min.js.map
+  const promise_map = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js.map ${paths.javascripts.dist}/vnda.min.js.map`);
+
+  const child_map = promise_map.child;
+
+  child_map.stdout.on('data', data => {
+    if (data.includes('download')) console.log(data);
+  });
+
+  child_map.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout_map, stderr_map } = await promise_map;
+
+  if (typeof cb == 'function') cb()
+}
+
+async function uploadVndaJs(cb) {
+  // Força o upload do arquivo vndaJs
+  const promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
+
+  const child = promise.child;
+
+  child.stdout.on('data', data => {
+    console.log(data);
+  });
+
+  child.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout, stderr } = await promise;
+
+  if (typeof cb == 'function') cb()
 }
 
 async function listPreviewsTask(cb) {
@@ -725,7 +754,7 @@ async function listPreviewsTask(cb) {
 
 const dev = gulp.series(validatePreview, watchFiles);
 
-exports.getVndaJs = vndaJs;
+exports.getVndaJs = downloadVndaJs;
 exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
