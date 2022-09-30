@@ -40,6 +40,7 @@ const {
   htmlPath,
   faviconPath,
   robotsPath,
+  sitemapPath,
   documentationsPath,
 } = require('./src/paths.js');
 const {
@@ -89,7 +90,8 @@ const paths = {
   documentations: documentationsPath(outputFolder),
   liquids: liquidsPath(outputFolder),
   html: htmlPath(outputFolder),
-  robots: robotsPath(outputFolder)
+  robots: robotsPath(outputFolder),
+  sitemap: sitemapPath(outputFolder)
 };
 
 if (argv.preview == 'true') {
@@ -428,6 +430,10 @@ function compileRobots() {
   return gulp.src(paths.robots.src, { allowEmpty: true }).pipe(gulp.dest(paths.robots.dist));
 }
 
+function compileSitemap() {
+  return gulp.src(paths.sitemap.src, { allowEmpty: true }).pipe(gulp.dest(paths.sitemap.dist));
+}
+
 function favicon(file) {
   return gulp
     .src(file, { base: `../${storeHost}/assets` })
@@ -550,6 +556,7 @@ const parallelAll = gulp.parallel(
   compileAllLiquids,
   compileAllHtml,
   compileRobots,
+  compileSitemap,
   syncDependencies
 );
 
