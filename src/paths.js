@@ -161,5 +161,18 @@ module.exports = {
         dist: `${folder}/assets`,
       };
     }
+  },
+  sitemapPath: function (folder) {
+    if (folder === outputFolder) {
+      return {
+        src: `../${storeHost}/assets/sitemap.xml`,
+        dist: `${folder}/public`,
+      };
+    } else if (folder === noMinifiedFolder) {
+      return {
+        src: `../${storeHost}/assets/sitemap.xml`,
+        dist: `${folder}/assets`,
+      };
+    }
   }
 };
