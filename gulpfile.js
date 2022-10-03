@@ -442,7 +442,7 @@ function favicon(file) {
     .pipe(sync());
 }
 
-async function generateTable() {
+async function generateTable(cb) {
   newfile('TABLE.md', '')
     .pipe(gulp.dest(`../${storeHost}`));
   exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
