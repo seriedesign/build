@@ -6,6 +6,7 @@ const gulp = require('gulp');
 const readlineSync = require('readline-sync');
 const del = require('del');
 const using = require('gulp-using');
+const newfile = require('gulp-file');
 const util = require('util');
 const execPromise = util.promisify(require('child_process').exec);
 
@@ -441,6 +442,16 @@ function favicon(file) {
     .pipe(sync());
 }
 
+async function generateTable() {
+  newfile('TABLE.md', '')
+    .pipe(gulp.dest(`../${storeHost}`));
+  exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
+    console.log(stdout);
+    console.log(stderr);
+    cb(err);
+  });
+}
+
 async function mdToHtml(cb) {
   console.log("mdToHtml")
   const markdown = await import('gulp-markdown')
@@ -468,7 +479,7 @@ function syncDocIndex(cb){
   cb()
 }
 
-const documentations = gulp.series(mdToHtml, concatDocs, syncDocIndex)
+const documentations = gulp.series(generateTable, mdToHtml, concatDocs, syncDocIndex)
 
 function compileAllFavicon() {
   return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
@@ -511,11 +522,11 @@ async function syncProduction(cb) {
 
     if (liquidVersion == '4.0.3') {
       promise = execPromise(
-        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/${s3ProdPath}/ --delete`
+        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/${s3ProdPath}/ --delete --exclude "public/docs/*"`
       );
     } else if (liquidVersion == '2.6.3') {
       promise = execPromise(
-        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/vnda_prod_${s3ProdPath}/ && aws s3 sync s3://vnda-liquid/${s3DistPath}public/ s3://vnda-assets-us/${s3ProdPath}/`
+        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/vnda_prod_${s3ProdPath}/ --exclude "public/docs/*" && aws s3 sync s3://vnda-liquid/${s3DistPath}public/ s3://vnda-assets-us/${s3ProdPath}/ --exclude "public/docs/*"`
       );
     }
 

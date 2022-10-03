@@ -45,6 +45,7 @@
     "-": "^0.0.1",
     "D": "^1.0.0",
     "gulp-changed": "^4.0.3",
+    "gulp-file": "^0.4.0",
     "gulp-html-replace": "^1.6.2",
     "gulp-inject-string": "^1.1.2",
     "gulp-jade": "^1.1.0",
