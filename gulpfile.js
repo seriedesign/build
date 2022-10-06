@@ -1,4 +1,5 @@
 const { exec } = require('child_process');
+var spawn = require('child_process').spawn;
 const path = require('path');
 const https = require('https');
 const fs = require('fs');
@@ -7,8 +8,10 @@ const readlineSync = require('readline-sync');
 const del = require('del');
 const using = require('gulp-using');
 const newfile = require('gulp-file');
+const replace = require('gulp-replace');
 const util = require('util');
 const execPromise = util.promisify(require('child_process').exec);
+const { Marpit } = require('@marp-team/marpit')
 
 const inlinesource = require('gulp-inline-source');
 const inject = require('gulp-inject-string');
@@ -443,8 +446,6 @@ function favicon(file) {
 }
 
 async function generateTable(cb) {
-  newfile('TABLE.md', '')
-    .pipe(gulp.dest(`../${storeHost}`));
   exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
     console.log(stdout);
     console.log(stderr);
@@ -453,7 +454,6 @@ async function generateTable(cb) {
 }
 
 async function mdToHtml(cb) {
-  console.log("mdToHtml")
   const markdown = await import('gulp-markdown')
   gulp
     .src(paths.documentations.src)
@@ -463,23 +463,37 @@ async function mdToHtml(cb) {
 }
  
 function concatDocs(cb) {
-  console.log("concatDocs")
   gulp
-    .src([`${paths.documentations.dist}/*.html`, `!${paths.documentations.dist}/index.html`])
-    .pipe(concat('index.html'))
+    .src([`${paths.documentations.src}`])
+    .pipe(concat(`index.md`))
     .pipe(gulp.dest(paths.documentations.dist))
   cb()
 }
 
-function syncDocIndex(cb){
-  console.log("syncDocIndex")
-  gulp
-    .src(`${paths.documentations.dist}/index.html`)
-    .pipe(sync());
-  cb()
+async function syncDocIndex(cb){
+  var marp = spawn('npx', ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
+  marp.on('close', function (code) {    
+    cb(code);
+    gulp
+      .src(`../${storeHost}/dist/public/docs/index.html`)
+      .pipe(replace('<body', '<body style="background:#f9f8f8;"'))
+      .pipe(replace('/body>', 'script src="../docs/documentation.js"></script></body>'))
+      .pipe(gulp.dest(paths.documentations.dist))
+
+    gulp
+      .src(`../${storeHost}/docs/documentation.css`)
+      .pipe(gulp.dest(paths.documentations.dist))
+
+    gulp
+      .src(`../${storeHost}/docs/documentation.js`)
+      .pipe(gulp.dest(paths.documentations.dist))
+  });  
 }
 
-const documentations = gulp.series(generateTable, mdToHtml, concatDocs, syncDocIndex)
+const documentations = gulp.series(
+  generateTable, 
+  concatDocs,
+)
 
 function compileAllFavicon() {
   return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
@@ -487,7 +501,7 @@ function compileAllFavicon() {
 
 async function syncEnvironment(cb) {
   const promise = execPromise(
-    `aws s3 sync ${outputFolder}/ s3://vnda-liquid/${s3DistPath} --delete --exclude "public/images/prints/*" --exclude "previews/*" --exclude "noMinifiedFolder/*"`
+    `aws s3 sync ${outputFolder}/ s3://vnda-liquid/${s3DistPath} --delete --exclude "previews/*" --exclude "noMinifiedFolder/*"`
   );
 
   const child = promise.child;
@@ -568,13 +582,14 @@ const parallelAll = gulp.parallel(
   compileAllHtml,
   compileRobots,
   compileSitemap,
-  syncDependencies
+  documentations, 
+  syncDependencies,
 );
 
 const seriesAll = gulp.series(
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   liquidsInline,
-  parallelAll,
+  parallelAll
 );
 
 async function validatePreview(cb) {
@@ -600,6 +615,7 @@ const syncAll = gulp.series(
   clearDist,
   downloadVndaJs,
   seriesAll,
+  syncDocIndex,
   syncEnvironment,
   uploadVndaJs
 );
@@ -656,7 +672,7 @@ function watchFiles() {
   gulp.watch(paths.images.src).on('change', images);
   gulp.watch(paths.json.src).on('change', json);
   gulp.watch(paths.favicon.src).on('change', favicon);
-  gulp.watch(paths.documentations.src).on('change', documentations);
+  //gulp.watch(paths.documentations.src).on('change', documentations);
 
   gulp.watch(paths.dependencies.src).on('change', () => {
     syncDependencies();
