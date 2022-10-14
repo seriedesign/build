@@ -446,11 +446,13 @@ function favicon(file) {
 }
 
 async function generateTable(cb) {
-  exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
-    console.log(stdout);
-    console.log(stderr);
-    cb(err);
-  });
+  if (fs.existsSync(`../${storeHost}/generateTable.js`)){
+    exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
+      console.log(stdout);
+      console.log(stderr);
+      cb(err);
+    });
+  }
 }
 
 async function mdToHtml(cb) {
@@ -471,23 +473,25 @@ function concatDocs(cb) {
 }
 
 async function syncDocIndex(cb){
-  var marp = spawn('npx', ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
-  marp.on('close', function (code) {    
-    cb(code);
-    gulp
-      .src(`../${storeHost}/dist/public/docs/index.html`)
-      .pipe(replace('<body', '<body style="background:#f9f8f8;"'))
-      .pipe(replace('/body>', 'script src="../docs/documentation.js"></script></body>'))
-      .pipe(gulp.dest(paths.documentations.dist))
+  if (fs.existsSync(`../${storeHost}/.marprc.json`)){
+    var marp = spawn('npx', ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
+    marp.on('close', function (code) {    
+      cb(code);
+      gulp
+        .src(`../${storeHost}/dist/public/docs/index.html`)
+        .pipe(replace('<body', '<body style="background:#f9f8f8;"'))
+        .pipe(replace('/body>', 'script src="../docs/documentation.js"></script></body>'))
+        .pipe(gulp.dest(paths.documentations.dist))
 
-    gulp
-      .src(`../${storeHost}/docs/documentation.css`)
-      .pipe(gulp.dest(paths.documentations.dist))
+      gulp
+        .src(`../${storeHost}/docs/documentation.css`)
+        .pipe(gulp.dest(paths.documentations.dist))
 
-    gulp
-      .src(`../${storeHost}/docs/documentation.js`)
-      .pipe(gulp.dest(paths.documentations.dist))
-  });  
+      gulp
+        .src(`../${storeHost}/docs/documentation.js`)
+        .pipe(gulp.dest(paths.documentations.dist))
+    }); 
+  } 
 }
 
 const documentations = gulp.series(
