@@ -721,43 +721,39 @@ function watchFiles() {
   gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
-async function downloadVndaJs(cb) {
-  
-  // Baixa o arquivo vnda.min.js
-  const promise_file = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js ${paths.javascripts.dist}/vnda.min.js`);
+async function downloadVndaJs(cb) {  
+  let url =
+  'https://d1cge10r817zif.cloudfront.net/vndajs/staging/vnda.min.js';
 
-  const child_file = promise_file.child;
+  let download = function (url, dest, cb) {
+    let file = fs.createWriteStream(dest);
+    https.get(url, function (response) {
+      response.pipe(file);
 
-  child_file.stdout.on('data', data => {
-    if (data.includes('download')) console.log(data);
-  });
+      gulp
+        .src(dest)
+        .pipe(removeSourcemaps())
+        .pipe(gulp.dest(paths.javascripts.dist))
+        .pipe(sync());
 
-  child_file.stderr.on('data', (data) => {
-    console.log('stderr', data);
-  });
+      file.on('finish', function () {
+        file.close(cb);
+      });
+    });
+  };
 
-  const { stdout_file, stderr_file } = await promise_file;
+  download(url, `../${storeHost}/assets/javascripts/vnda.min.js`);
+  cb();
 
-  // Baixa o arquivo vnda.min.js.map
-  const promise_map = execPromise(`aws s3 cp s3://vnda-liquid/vndajs/staging/vnda.min.js.map ${paths.javascripts.dist}/vnda.min.js.map`);
-
-  const child_map = promise_map.child;
-
-  child_map.stdout.on('data', data => {
-    if (data.includes('download')) console.log(data);
-  });
-
-  child_map.stderr.on('data', (data) => {
-    console.log('stderr', data);
-  });
-
-  const { stdout_map, stderr_map } = await promise_map;
-
-  if (typeof cb == 'function') cb()
 }
 
 async function uploadVndaJs(cb) {
   // Força o upload do arquivo vndaJs
+
+  if (!fs.existsSync(`../${storeHost}/assets/javascripts/vnda.min.js`)){
+    downloadVndaJs();
+  }
+
   const promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
 
   const child = promise.child;
