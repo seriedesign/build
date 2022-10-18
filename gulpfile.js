@@ -632,9 +632,8 @@ const build = gulp.series(
 
 const deploy = gulp.series(
   clearDist,
-  noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   downloadVndaJs,
-  parallelAll,
+  seriesAll,
   syncEnvironment,
   uploadVndaJs,
   syncProduction
@@ -743,6 +742,8 @@ async function downloadVndaJs(cb) {
   };
 
   download(url, `../${storeHost}/assets/javascripts/vnda.min.js`);
+
+  download('https://d1cge10r817zif.cloudfront.net/vndajs/staging/vnda.min.js.map', `../${storeHost}/assets/javascripts/vnda.min.js.map`)
   cb();
 
 }
@@ -754,7 +755,7 @@ async function uploadVndaJs(cb) {
     downloadVndaJs();
   }
 
-  const promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js`);
+  const promise = execPromise(`aws s3 cp ${paths.javascripts.dist}/vnda.min.js s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js && aws s3 cp ${paths.javascripts.dist}/vnda.min.js.map s3://vnda-liquid/${s3DistPath}public/javascripts/vnda.min.js.map`);
 
   const child = promise.child;
 
