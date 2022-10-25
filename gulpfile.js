@@ -474,7 +474,9 @@ function concatDocs(cb) {
 
 async function syncDocIndex(cb){
   if (fs.existsSync(`../${storeHost}/.marprc.json`)){
-    var marp = spawn('npx', ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
+    const cmd = process.platform === 'win32'? 'npx.cmd' : 'npx';
+
+    var marp = spawn(cmd, ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
     marp.on('close', function (code) {    
       cb(code);
       gulp
