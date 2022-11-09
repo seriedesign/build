@@ -56,16 +56,14 @@ module.exports = {
     if (folder === outputFolder) {
       return {
         src: [
-          `../${storeHost}/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
-          `!../${storeHost}/assets/images/prints/*.png`,
+          `../${storeHost}/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`
         ],
         dist: `${folder}/public/images`,
       };
     } else if (folder === noMinifiedFolder) {
       return {
         src: [
-          `../${storeHost}/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`,
-          `!../${storeHost}/assets/images/prints/*.png`,
+          `../${storeHost}/assets/images/**/*.{png,jpg,jpeg,gif,svg,ico,xml,json}`
         ],
         dist: `${folder}/assets/images`,
       };
