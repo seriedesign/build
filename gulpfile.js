@@ -499,6 +499,7 @@ async function syncDocIndex(cb){
 const documentations = gulp.series(
   generateTable, 
   concatDocs,
+  syncDocIndex
 )
 
 function compileAllFavicon() {
@@ -621,7 +622,6 @@ const syncAll = gulp.series(
   clearDist,
   downloadVndaJs,
   seriesAll,
-  syncDocIndex,
   syncEnvironment,
   uploadVndaJs
 );
