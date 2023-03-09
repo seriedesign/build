@@ -571,6 +571,41 @@ async function syncProduction(cb) {
   }
 }
 
+async function syncCDN(cb) {
+
+  const name = s3DistPath.split('.')[0];
+  const cdn = `${name}.cdn.vnda.com.br`
+
+  console.log(`Versão do Liquid: ${liquidVersion}`);
+  console.log(`Bucket staging: ${s3DistPath} - Bucket CDN: ${cdn}`);
+
+  let promise = '';
+
+  if (liquidVersion == '4.0.3') {
+    promise = execPromise(`aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/${cdn}/ --delete --exclude "public/docs/*"`);
+  } else if (liquidVersion == '2.6.3') {
+    return console.error(`Versão do Liquid: ${liquidVersion} - Sem CDN!`)
+  }
+
+  const child = promise.child;
+
+  child.stdout.on('data', (data) => {
+    if (data.includes('upload')) console.log(data);
+  });
+
+  child.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout, stderr } = await promise;
+
+  if (typeof cb == 'function') {
+    cb();
+  }
+
+  return console.log('synCDN finalizado.');
+}
+
 function clearDist(cb) {
   del.sync(`${outputFolder}`, { force: true });
   cb();
@@ -638,8 +673,18 @@ const deploy = gulp.series(
   seriesAll,
   syncEnvironment,
   uploadVndaJs,
+  syncCDN,
   syncProduction
 );
+
+const cdn = gulp.series(
+  clearDist,
+  downloadVndaJs,
+  seriesAll,
+  syncEnvironment,
+  uploadVndaJs,
+  syncCDN
+)
 
 function watchFiles() {
   console.log(`Sincronizando o staging: ${stagingUrl}`);
@@ -796,4 +841,5 @@ exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
+exports.cdn = cdn;
 exports.listPreviews = listPreviewsTask;
