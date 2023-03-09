@@ -447,11 +447,24 @@ function favicon(file) {
 
 async function generateTable(cb) {
   if (fs.existsSync(`../${storeHost}/generateTable.js`)){
-    exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
-      console.log(stdout);
-      console.log(stderr);
-      cb(err);
+
+    const promise = execPromise(`node ../${storeHost}/generateTable.js`)
+
+    const child = promise.child;
+
+    child.stdout.on('data', (data) => {
+      console.log('stdout', data);
     });
+
+    child.stderr.on('data', (data) => {
+      console.log('stderr', data);
+    });
+
+    const { stdout, stderr } = await promise;
+
+    if (typeof cb == 'function') {
+      cb();
+    }
   }
 }
 
