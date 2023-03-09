@@ -603,7 +603,7 @@ async function syncCDN(cb) {
     cb();
   }
 
-  return console.log('synCDN finalizado.');
+  return console.log('syncCDN finalizado.');
 }
 
 function clearDist(cb) {
