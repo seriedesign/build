@@ -637,14 +637,14 @@ const parallelAll = gulp.parallel(
   compileAllHtml,
   compileRobots,
   compileSitemap,
-  documentations, 
-  syncDependencies,
 );
 
 const seriesAll = gulp.series(
   noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
   liquidsInline,
-  parallelAll
+  documentations,
+  parallelAll,
+  syncDependencies
 );
 
 async function validatePreview(cb) {
