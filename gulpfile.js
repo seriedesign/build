@@ -256,15 +256,15 @@ function javascripts(file) {
         .pipe(
           webpack(
             {
-              mode: noCompressMode ? 'production' : 'development',
+              mode: 'production',
               output: {
                 filename: '[name].js',
-                chunkFilename: '[name]-[contenthash].js',
+                chunkFilename: '[name].js',
               },
-              devtool: false,
+              devtool: "source-map",
               stats: 'minimal',
               optimization: {
-                minimize: noCompressMode ? false : true,
+                minimize: true,
                 minimizer: [
                   new TerserPlugin({
                     parallel: true,
@@ -295,47 +295,6 @@ function javascripts(file) {
   }
 }
 
-function javascriptsIndex() {
-  return gulp
-    .src(paths.javascripts.src)
-    .pipe(
-      webpack({
-        mode: noCompressMode ? 'production' : 'development',
-        entry: {
-          index: `../${storeHost}/assets/javascripts/index.js`,
-        },
-        output: {
-          filename: '[name].js',
-          chunkFilename: '[name]-[contenthash].js',
-          path: path.resolve(__dirname, paths.javascripts.dist),
-        },
-        devtool: false,
-        stats: 'minimal',
-        optimization: {
-          minimize: noCompressMode ? false : true,
-          minimizer: [
-            new TerserPlugin({
-              parallel: true,
-              extractComments: false,
-              terserOptions: {
-                ecma: 5,
-                safari10: true,
-                mangle: noCompressMode ? true : false,
-                compress: noCompressMode ? false : true,
-                format: {
-                  comments: false,
-                },
-              },
-            }),
-          ],
-        },
-      })
-    )
-    .pipe(gulp.dest(paths.javascripts.dist))
-    .pipe(using())
-    .pipe(sync());
-}
-
 function compileAllMinifiedJavascripts() {
   return gulp
     .src(`../${storeHost}/assets/javascripts/**/*.min.js`)
@@ -351,15 +310,15 @@ function compileAllJavascripts() {
     .pipe(named())
     .pipe(
       webpack({
-        mode: noCompressMode ? 'production' : 'development',
-        devtool: false,
+        mode: 'production',
+        devtool: "source-map",
         stats: 'minimal',
         output: {
           filename: '[name].js',
-          chunkFilename: '[name]-[contenthash].js',
+          chunkFilename: '[name].js',
         },
         optimization: {
-          minimize: noCompressMode ? false : true,
+          minimize: true,
           minimizer: [
             new TerserPlugin({
               parallel: true,
@@ -367,8 +326,8 @@ function compileAllJavascripts() {
               terserOptions: {
                 ecma: 5,
                 safari10: true,
-                mangle: noCompressMode ? true : false,
-                compress: noCompressMode ? false : true,
+                mangle: true,
+                compress:  true,
                 format: {
                   comments: false,
                 },
@@ -571,6 +530,41 @@ async function syncProduction(cb) {
   }
 }
 
+async function syncCDN(cb) {
+
+  const name = s3DistPath.split('.')[0];
+  const cdn = `${name}.cdn.vnda.com.br`
+
+  console.log(`Versão do Liquid: ${liquidVersion}`);
+  console.log(`Bucket staging: ${s3DistPath} - Bucket CDN: ${cdn}`);
+
+  let promise = '';
+
+  if (liquidVersion == '4.0.3') {
+    promise = execPromise(`aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/${cdn}/ --delete --exclude "public/docs/*"`);
+  } else if (liquidVersion == '2.6.3') {
+    return console.error(`Versão do Liquid: ${liquidVersion} - Sem CDN!`)
+  }
+
+  const child = promise.child;
+
+  child.stdout.on('data', (data) => {
+    if (data.includes('upload')) console.log(data);
+  });
+
+  child.stderr.on('data', (data) => {
+    console.log('stderr', data);
+  });
+
+  const { stdout, stderr } = await promise;
+
+  if (typeof cb == 'function') {
+    cb();
+  }
+
+  return console.log('syncCDN finalizado.');
+}
+
 function clearDist(cb) {
   del.sync(`${outputFolder}`, { force: true });
   cb();
@@ -638,8 +632,18 @@ const deploy = gulp.series(
   seriesAll,
   syncEnvironment,
   uploadVndaJs,
+  syncCDN,
   syncProduction
 );
+
+const cdn = gulp.series(
+  clearDist,
+  downloadVndaJs,
+  seriesAll,
+  syncEnvironment,
+  uploadVndaJs,
+  syncCDN
+)
 
 function watchFiles() {
   console.log(`Sincronizando o staging: ${stagingUrl}`);
@@ -796,4 +800,5 @@ exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
+exports.cdn = cdn;
 exports.listPreviews = listPreviewsTask;
