@@ -660,15 +660,7 @@ function watchFiles() {
   gulp.watch(paths.customStylesheets.src).on('change', () => {
     customStylesheets(liquidsInline);
   });
-  gulp
-    .watch(`../${storeHost}/assets/sass/**/custom_style.scss`)
-    .on('change', () => {
-      console.warn(
-        '\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/custom-stylesheets/custom_style.css.\n\n'
-      );
-    });
-  gulp
-    .watch(paths.javascripts.src, {
+  gulp.watch(paths.javascripts.src, {
       awaitWriteFinish: {
         stabilityThreshold: 300,
         pollInterval: 100,

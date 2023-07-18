@@ -9,10 +9,17 @@ async function getTemplates() {
     sort: 'asc',
   };
 
-  const response = await axios.get(
+  let response = await axios.get(
     `https://gitlab.com/api/v4/groups/${group}/projects`,
     { params }
   );
+
+  let responseArray = response.data.filter((resp)=> {
+    return !resp.name.includes('basic');
+  })
+
+  response.data = null;
+  response.data = responseArray;
 
   return response.data.map((repository) => {
     return repository.path;
