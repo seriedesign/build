@@ -3,6 +3,7 @@ var spawn = require('child_process').spawn;
 const path = require('path');
 const https = require('https');
 const fs = require('fs');
+const fetch = require("node-fetch");
 const gulp = require('gulp');
 const readlineSync = require('readline-sync');
 const del = require('del');
@@ -134,7 +135,7 @@ function liquidsInline() {
       console.error('Error in inlineCss task', err.toString());
     })
     .pipe(gulp.dest(paths.liquids.dist))
-    .pipe(sync());
+    //.pipe(sync());
 }
 
 function compileAllLiquids() {
@@ -506,25 +507,68 @@ function compileAllFavicon() {
   return gulp.src(paths.favicon.src).pipe(gulp.dest(paths.favicon.dist));
 }
 
+function getFileList(dir) {
+  let files = []
+  const items = fs.readdirSync(dir, { withFileTypes: true })
+  for (const item of items) {
+    if (item.isDirectory()) {
+      files = [...files, ...getFileList(`${dir}/${item.name}`)]
+    } else {
+      files.push(`${dir}/${item.name}`)
+    }
+  }
+
+  return files
+}
+
 async function syncEnvironment(cb) {
-  const promise = execPromise(
-    `aws s3 sync ${outputFolder}/ s3://vnda-liquid/${s3DistPath} --delete --exclude "previews/*" --exclude "noMinifiedFolder/*"`
-  );
 
-  const child = promise.child;
+  // Arquivos
+  let counter = 0;
+  const files = await getFileList(outputFolder)
+  console.log(`Total de arquivos: ${files.length}`)
 
-  child.stdout.on('data', (data) => {
-    if (data.includes('upload')) console.log(data);
-  });
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index];
+    if (file.includes('.liquid')) {
+      counter++
 
-  child.stderr.on('data', (data) => {
-    console.log('stderr', data);
-  });
+      if (counter > 5) break
 
-  const { stdout, stderr } = await promise;
+      const filePath = file.replace(`${outputFolder}/`, '')
+      const content = fs.readFileSync(file, {encoding: 'utf-8' })
 
-  if (typeof cb == 'function') {
-    cb();
+      try {
+        const response = await fetch('https://api.sandbox.vnda.com.br/api/v2/templates/upsert', {
+          method: 'POST',
+          headers: {
+            "Authorization": 'Token v6r82KAErR3riNxbn7dY3Zb3', 
+            "Content-Type": "application/json", 
+            "X-Shop-Host": `${argv.store}.vnda.dev`
+          },
+          body: {
+            path: filePath,
+            body: content
+          }
+        })
+
+        const data = response.data
+
+        if (response.ok) {
+          console.log(`Upload do arquivo ${filePath} realizado com sucesso.`)
+        } else {
+          console.log(`${filePath}: envio ocorreu, porém não aceito no servidor.`)
+          console.log(response)
+        }
+
+        console.log(data)
+
+      } catch (error) {
+        console.log(`Erro no upload do arquivo: ${filePath}`)
+        console.log(error)
+      }
+    }
+    
   }
 
   return console.log('syncEnvironment finalizado.');

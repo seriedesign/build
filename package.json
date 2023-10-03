@@ -57,6 +57,7 @@
     "gulp-tap": "^2.0.0",
     "jade": "^1.11.0",
     "markdown-it": "^13.0.1",
+    "node-fetch": "^2.7.0",
     "replace-ext": "^2.0.0"
   }
 }
