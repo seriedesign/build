@@ -531,40 +531,42 @@ async function syncEnvironment(cb) {
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
     if (file.includes('.liquid')) {
-      counter++
+      
+      // counter++
+      // if (counter > 1) break
 
-      if (counter > 5) break
+      const file_data = {
+        path: file.replace(`${outputFolder}/`, ''),
+        body: fs.readFileSync(file, {encoding: 'utf-8' })
+      }
 
-      const filePath = file.replace(`${outputFolder}/`, '')
-      const content = fs.readFileSync(file, {encoding: 'utf-8' })
+      const json_data = JSON.stringify(file_data)
 
       try {
-        const response = await fetch('https://api.sandbox.vnda.com.br/api/v2/templates/upsert', {
+        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates `, {
           method: 'POST',
           headers: {
-            "Authorization": 'Token v6r82KAErR3riNxbn7dY3Zb3', 
-            "Content-Type": "application/json", 
+            "accept": "application/json",
+            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+            "content-type": "application/json",
             "X-Shop-Host": `${argv.store}.vnda.dev`
           },
-          body: {
-            path: filePath,
-            body: content
-          }
+          body: json_data
         })
 
-        const data = response.data
+        const data = await response.text()
 
         if (response.ok) {
-          console.log(`Upload do arquivo ${filePath} realizado com sucesso.`)
+          console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
         } else {
-          console.log(`${filePath}: envio ocorreu, porém não aceito no servidor.`)
+          console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
           console.log(response)
         }
 
-        console.log(data)
+        //console.log(data)
 
       } catch (error) {
-        console.log(`Erro no upload do arquivo: ${filePath}`)
+        console.log(`Erro no upload do arquivo: ${file_data.path}`)
         console.log(error)
       }
     }
