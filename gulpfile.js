@@ -524,26 +524,55 @@ function getFileList(dir) {
 async function syncEnvironment(cb) {
 
   // Arquivos
-  let counter = 0;
   const files = await getFileList(outputFolder)
   console.log(`Total de arquivos: ${files.length}`)
 
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
+
+    if (file.includes('noMinifiedFolder')) continue
+
+    const file_data = {
+      path: file.replace(`${outputFolder}/`, ''),
+      body: fs.readFileSync(file, {encoding: 'utf-8' })
+    }
+
+    const json_data = JSON.stringify(file_data)
+
     if (file.includes('.liquid')) {
-      
-      // counter++
-      // if (counter > 1) break
 
-      const file_data = {
-        path: file.replace(`${outputFolder}/`, ''),
-        body: fs.readFileSync(file, {encoding: 'utf-8' })
-      }
+      // try {
+      //   const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates/upsert`, {
+      //     method: 'POST',
+      //     headers: {
+      //       "accept": "application/json",
+      //       "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+      //       "content-type": "application/json",
+      //       "X-Shop-Host": `${argv.store}.vnda.dev`
+      //     },
+      //     body: json_data
+      //   })
 
-      const json_data = JSON.stringify(file_data)
+      //   if (response.ok) {
+      //     console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
+      //   } else {
+      //     console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
+      //     const data = await response.text()
+      //     console.log(data)
+      //   }
+
+      //   //console.log(data)
+
+      // } catch (error) {
+      //   console.log(`Erro no upload do arquivo: ${file_data.path}`)
+      //   console.log(error)
+      // }
+    } else {
+
+      console.log(file_data)
 
       try {
-        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates `, {
+        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert `, {
           method: 'POST',
           headers: {
             "accept": "application/json",
@@ -554,13 +583,12 @@ async function syncEnvironment(cb) {
           body: json_data
         })
 
-        const data = await response.text()
-
         if (response.ok) {
           console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
         } else {
           console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
-          console.log(response)
+          const data = await response.text()
+          console.log(data)
         }
 
         //console.log(data)
@@ -569,6 +597,7 @@ async function syncEnvironment(cb) {
         console.log(`Erro no upload do arquivo: ${file_data.path}`)
         console.log(error)
       }
+
     }
     
   }
