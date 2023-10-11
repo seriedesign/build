@@ -532,9 +532,15 @@ async function syncEnvironment(cb) {
 
     if (file.includes('noMinifiedFolder')) continue
 
-    const file_data = {
+    let file_data = {
       path: file.replace(`${outputFolder}/`, ''),
-      body: fs.readFileSync(file, {encoding: 'utf-8' })
+      body: ''
+    }
+
+    if (file.includes('.liquid')) {
+      file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+    } else {
+      file_data.body = fs.readFileSync(file, {encoding: 'base64' })
     }
 
     const json_data = JSON.stringify(file_data)
@@ -569,33 +575,32 @@ async function syncEnvironment(cb) {
       // }
     } else {
 
-      console.log(file_data)
+      if (file.includes('.jpg') || file.includes('.png')) {
 
-      try {
-        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert `, {
-          method: 'POST',
-          headers: {
-            "accept": "application/json",
-            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
-            "content-type": "application/json",
-            "X-Shop-Host": `${argv.store}.vnda.dev`
-          },
-          body: json_data
-        })
-
-        if (response.ok) {
-          console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
-        } else {
-          console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
-          const data = await response.text()
-          console.log(data)
+        try {
+          const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert`, {
+            method: 'POST',
+            headers: {
+              "accept": "application/json",
+              "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+              "content-type": "application/json",
+              "X-Shop-Host": `${argv.store}.vnda.dev`
+            },
+            body: json_data
+          })
+  
+          if (response.ok) {
+            console.log(`${file_data.path}: upload realizado.`)
+          } else {
+            const data = await response.text()
+            console.log(`--> Erro no envio: ${file_data.path}`, data)
+          }
+  
+          //console.log(data)
+  
+        } catch (error) {
+          console.log(`--> Erro na requisição: ${file_data.path}`, error)
         }
-
-        //console.log(data)
-
-      } catch (error) {
-        console.log(`Erro no upload do arquivo: ${file_data.path}`)
-        console.log(error)
       }
 
     }
