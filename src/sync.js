@@ -1,10 +1,11 @@
 const es = require('event-stream');
 const path = require('path');
 const crypto = require('crypto');
-
+const fs = require('fs');
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const debug = Boolean(argv.debug) || false;
+const upload = require('./api/liquid')
 
 const { s3DistPath } = require('./getStagingUrl');
 
@@ -13,20 +14,23 @@ const AWS = require('aws-sdk');
 const s3 = new AWS.S3();
 
 module.exports = function () {
-  return es.map(function (file, callback) {
-    var normalizePath = path
+  return es.map(async function (file, callback) {
+
+    const normalizePath = path
       .resolve(__dirname, `../../${storeHost}`)
       .split(path.sep)
       .join('/');
-    var pathFile = file.path
+
+    const pathFile = file.path
       .split(path.sep)
       .join('/')
       .replace(`${normalizePath}/dist/`, s3DistPath);
-    var buffer = file.contents;
 
-    var fileType = path.extname(file.path);
+    const buffer = file.contents;
 
-    var ContentTypeFile = 'text/plain';
+    const fileType = path.extname(file.path);
+
+    let ContentTypeFile = 'text/plain';
 
     switch (fileType) {
       case '.js':
@@ -58,18 +62,10 @@ module.exports = function () {
         break;
     }
 
-    var params = {
-      Body: buffer,
-      Bucket: 'vnda-liquid',
-      Key: pathFile,
-      ETag: crypto.createHash('md5').update(buffer).digest('hex'),
-      ContentType: ContentTypeFile,
-    };
+    const arrayIsEqual = ['', '.', ' '];
+    const isEqual = arrayIsEqual.some((string) => pathFile == string);
 
-    var arrayIsEqual = ['', '.', ' '];
-    var isEqual = arrayIsEqual.some((string) => pathFile == string);
-
-    var arrayTestRegex = [
+    const arrayTestRegex = [
       /^\/home\//,
       /^\/Users\//,
       /^\C:\//,
@@ -77,7 +73,7 @@ module.exports = function () {
       /^\/mnt\/c\/Users\//,
       /^\/c\/Users\//,
     ];
-    var testRegex = arrayTestRegex.some((regex) => regex.test(pathFile));
+    const testRegex = arrayTestRegex.some((regex) => regex.test(pathFile));
 
     // console.log(pathFile)
     // console.log("isEqual", isEqual, !isEqual)
@@ -85,12 +81,18 @@ module.exports = function () {
     // console.log(pathFile)
 
     if (!isEqual && !testRegex) {
-      s3.upload(params, function (err, data) {
-        if (err) console.log(err, err.stack);
-        else if (debug)
-          console.log(`Arquivo atualizado com sucesso em ${data.Location}`);
-        //else     console.log(data, `File uploaded successfully at ${ data.Location }`)
-      });
+
+      const outputFolder = path.resolve(`../${storeHost}/dist`);
+      
+      console.log(pathFile)
+
+      let file_data = {
+        path: pathFile.replace(`${outputFolder}/`, ''),
+        body: fs.readFileSync(file, { encoding: 'utf-8' })
+      }
+
+      const json_data = JSON.stringify(file_data)
+      await upload(json_data)
     }
 
     callback(null, file);

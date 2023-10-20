@@ -525,7 +525,6 @@ async function syncEnvironment(cb) {
 
   // Arquivos
   const files = await getFileList(outputFolder)
-  console.log(`Total de arquivos: ${files.length}`)
 
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
@@ -547,60 +546,57 @@ async function syncEnvironment(cb) {
 
     if (file.includes('.liquid')) {
 
-      // try {
-      //   const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates/upsert`, {
-      //     method: 'POST',
-      //     headers: {
-      //       "accept": "application/json",
-      //       "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
-      //       "content-type": "application/json",
-      //       "X-Shop-Host": `${argv.store}.vnda.dev`
-      //     },
-      //     body: json_data
-      //   })
+      try {
+        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates/upsert`, {
+          method: 'POST',
+          headers: {
+            "accept": "application/json",
+            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+            "content-type": "application/json",
+            "X-Shop-Host": `${argv.store}.vnda.dev`
+          },
+          body: json_data
+        })
 
-      //   if (response.ok) {
-      //     console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
-      //   } else {
-      //     console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
-      //     const data = await response.text()
-      //     console.log(data)
-      //   }
+        if (response.ok) {
+          console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
+        } else {
+          console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
+          const data = await response.text()
+          console.log(data)
+        }
 
-      //   //console.log(data)
+        //console.log(data)
 
-      // } catch (error) {
-      //   console.log(`Erro no upload do arquivo: ${file_data.path}`)
-      //   console.log(error)
-      // }
+      } catch (error) {
+        console.log(`Erro no upload do arquivo: ${file_data.path}`)
+        console.log(error)
+      }
     } else {
 
-      if (file.includes('.jpg') || file.includes('.png')) {
+      try {
+        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert`, {
+          method: 'POST',
+          headers: {
+            "accept": "application/json",
+            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+            "content-type": "application/json",
+            "X-Shop-Host": `${argv.store}.vnda.dev`
+          },
+          body: json_data
+        })
 
-        try {
-          const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert`, {
-            method: 'POST',
-            headers: {
-              "accept": "application/json",
-              "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
-              "content-type": "application/json",
-              "X-Shop-Host": `${argv.store}.vnda.dev`
-            },
-            body: json_data
-          })
-  
-          if (response.ok) {
-            console.log(`${file_data.path}: upload realizado.`)
-          } else {
-            const data = await response.text()
-            console.log(`--> Erro no envio: ${file_data.path}`, data)
-          }
-  
-          //console.log(data)
-  
-        } catch (error) {
-          console.log(`--> Erro na requisição: ${file_data.path}`, error)
+        if (response.ok) {
+          console.log(`${file_data.path}: upload realizado.`)
+        } else {
+          const data = await response.text()
+          console.log(`--> Erro no envio: ${file_data.path}`, data)
         }
+
+        //console.log(data)
+
+      } catch (error) {
+        console.log(`--> Erro na requisição: ${file_data.path}`, error)
       }
 
     }
