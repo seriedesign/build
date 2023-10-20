@@ -256,15 +256,15 @@ function javascripts(file) {
         .pipe(
           webpack(
             {
-              mode: noCompressMode ? 'production' : 'development',
+              mode: 'production',
               output: {
                 filename: '[name].js',
-                chunkFilename: '[name]-[contenthash].js',
+                chunkFilename: '[name].js',
               },
-              devtool: false,
+              devtool: "source-map",
               stats: 'minimal',
               optimization: {
-                minimize: noCompressMode ? false : true,
+                minimize: true,
                 minimizer: [
                   new TerserPlugin({
                     parallel: true,
@@ -295,47 +295,6 @@ function javascripts(file) {
   }
 }
 
-function javascriptsIndex() {
-  return gulp
-    .src(paths.javascripts.src)
-    .pipe(
-      webpack({
-        mode: noCompressMode ? 'production' : 'development',
-        entry: {
-          index: `../${storeHost}/assets/javascripts/index.js`,
-        },
-        output: {
-          filename: '[name].js',
-          chunkFilename: '[name]-[contenthash].js',
-          path: path.resolve(__dirname, paths.javascripts.dist),
-        },
-        devtool: false,
-        stats: 'minimal',
-        optimization: {
-          minimize: noCompressMode ? false : true,
-          minimizer: [
-            new TerserPlugin({
-              parallel: true,
-              extractComments: false,
-              terserOptions: {
-                ecma: 5,
-                safari10: true,
-                mangle: noCompressMode ? true : false,
-                compress: noCompressMode ? false : true,
-                format: {
-                  comments: false,
-                },
-              },
-            }),
-          ],
-        },
-      })
-    )
-    .pipe(gulp.dest(paths.javascripts.dist))
-    .pipe(using())
-    .pipe(sync());
-}
-
 function compileAllMinifiedJavascripts() {
   return gulp
     .src(`../${storeHost}/assets/javascripts/**/*.min.js`)
@@ -351,15 +310,15 @@ function compileAllJavascripts() {
     .pipe(named())
     .pipe(
       webpack({
-        mode: noCompressMode ? 'production' : 'development',
-        devtool: false,
+        mode: 'production',
+        devtool: "source-map",
         stats: 'minimal',
         output: {
           filename: '[name].js',
-          chunkFilename: '[name]-[contenthash].js',
+          chunkFilename: '[name].js',
         },
         optimization: {
-          minimize: noCompressMode ? false : true,
+          minimize: true,
           minimizer: [
             new TerserPlugin({
               parallel: true,
@@ -367,8 +326,8 @@ function compileAllJavascripts() {
               terserOptions: {
                 ecma: 5,
                 safari10: true,
-                mangle: noCompressMode ? true : false,
-                compress: noCompressMode ? false : true,
+                mangle: true,
+                compress:  true,
                 format: {
                   comments: false,
                 },
@@ -656,15 +615,7 @@ function watchFiles() {
   gulp.watch(paths.customStylesheets.src).on('change', () => {
     customStylesheets(liquidsInline);
   });
-  gulp
-    .watch(`../${storeHost}/assets/sass/**/custom_style.scss`)
-    .on('change', () => {
-      console.warn(
-        '\n\n> Esse arquivo não é editável! Acesse a interface administrativa da loja para editá-lo ou edite o arquivo assets/custom-stylesheets/custom_style.css.\n\n'
-      );
-    });
-  gulp
-    .watch(paths.javascripts.src, {
+  gulp.watch(paths.javascripts.src, {
       awaitWriteFinish: {
         stabilityThreshold: 300,
         pollInterval: 100,
