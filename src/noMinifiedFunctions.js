@@ -31,7 +31,7 @@ module.exports = {
     return gulp
       .src(pathsNoMinified.liquids.src)
       .pipe(gulp.dest(pathsNoMinified.liquids.dist))
-      .pipe(sync());
+      //.pipe(sync());
   },
 
   noMinifyFonts: function (file, stats) {

@@ -135,7 +135,7 @@ function liquidsInline() {
       console.error('Error in inlineCss task', err.toString());
     })
     .pipe(gulp.dest(paths.liquids.dist))
-    //.pipe(sync());
+    .pipe(sync());
 }
 
 function compileAllLiquids() {

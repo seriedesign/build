@@ -1,3 +1,6 @@
+const fetch = require("node-fetch");
+const argv = require('yargs').argv;
+
 module.exports = async function(file_data) {
 
   const file = JSON.parse(file_data)
@@ -16,17 +19,15 @@ module.exports = async function(file_data) {
     })
 
     if (response.ok) {
-      console.log(`Upload do arquivo ${file.path} realizado com sucesso.`)
+      return console.log(`Upload do arquivo ${file.path} realizado com sucesso.`)
     } else {
-      console.log(`${file.path}: envio ocorreu, porém não aceito no servidor.`)
-      // const data = await response.text()
-      // console.log(data)
+      const data = await response.text()
+      console.log(data)
+      return console.log(`${file.path}: envio ocorreu, porém não aceito no servidor.`)
     }
-
-    //console.log(data)
 
   } catch (error) {
     console.log(`Erro no upload do arquivo: ${file.path}`)
-    console.log(error)
+    return console.log(error)
   }
 }
