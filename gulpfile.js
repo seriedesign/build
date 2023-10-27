@@ -8,14 +8,14 @@ const gulp = require('gulp');
 const readlineSync = require('readline-sync');
 const del = require('del');
 const using = require('gulp-using');
-const newfile = require('gulp-file');
+// const newfile = require('gulp-file');
 const replace = require('gulp-replace');
 const util = require('util');
 const execPromise = util.promisify(require('child_process').exec);
-const { Marpit } = require('@marp-team/marpit')
+// const { Marpit } = require('@marp-team/marpit')
 
 const inlinesource = require('gulp-inline-source');
-const inject = require('gulp-inject-string');
+// const inject = require('gulp-inject-string');
 var concat = require('gulp-concat');
 
 const TerserPlugin = require('terser-webpack-plugin');
@@ -48,22 +48,22 @@ const {
   sitemapPath,
   documentationsPath,
 } = require('./src/paths.js');
-const {
-  noMinifyJavascriptsFiles,
-  noMinifyCustomStylesheetsFiles,
-  noMinifyStylesheetsFiles,
-  noMinifyLiquidsFiles,
-  noMinifyFonts,
-  noMinifyImages,
-  noMinifyJson,
-  noMinifyFavicon,
-  noMinifyHtml,
-  packageJson,
-  dependencies,
-  screenshots,
-  readme,
-} = require('./src/noMinifiedFunctions.js');
-const { pathsNoMinified } = require('./src/pathsNoMinified.js');
+// const {
+//   noMinifyJavascriptsFiles,
+//   noMinifyCustomStylesheetsFiles,
+//   noMinifyStylesheetsFiles,
+//   noMinifyLiquidsFiles,
+//   noMinifyFonts,
+//   noMinifyImages,
+//   noMinifyJson,
+//   noMinifyFavicon,
+//   noMinifyHtml,
+//   packageJson,
+//   dependencies,
+//   screenshots,
+//   readme,
+// } = require('./src/noMinifiedFunctions.js');
+// const { pathsNoMinified } = require('./src/pathsNoMinified.js');
 const { listPreviews, hasPreview } = require('./src/previews');
 
 const argv = require('yargs').argv;
