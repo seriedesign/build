@@ -5,9 +5,7 @@
   "engines": {
     "node": "16"
   },
-  "scripts": {
-    "init": "node ./src/init/command.js"
-  },
+  "scripts": {},
   "devDependencies": {
     "autoprefixer": "^9.8.8",
     "aws-sdk": "^2.1026.0",
