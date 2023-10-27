@@ -19,15 +19,15 @@ module.exports = async function(file_data) {
     })
 
     if (response.ok) {
-      return console.log(`Upload do arquivo ${file.path} realizado com sucesso.`)
+      return console.log(`Upload realizado com sucesso: ${file.path}`)
     } else {
       const data = await response.text()
-      console.log(data)
-      return console.log(`${file.path}: envio ocorreu, porém não aceito no servidor.`)
+      console.log(`ERRO no upload o arquivo: ${file.path}`)
+      return console.log(data)
     }
 
   } catch (error) {
-    console.log(`Erro no upload do arquivo: ${file.path}`)
+    console.log(`Erro no envio do arquivo: ${file.path}`)
     return console.log(error)
   }
 }

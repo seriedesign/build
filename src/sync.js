@@ -4,16 +4,25 @@ const fs = require('fs');
 const argv = require('yargs').argv;
 const storeHost = argv.store;
 const uploadLiquid = require('./api/liquid')
+const uploadAsset = require('./api/asset')
 const outputFolder = path.resolve(`../${storeHost}/dist`).replace(/\\/g, '/');
 
 module.exports = function() {
 
   return es.map(async (data, callback) => {
 
+    // Monta o pathname correto para envio
     const distFile = data.path.replace(/\\/g, '/')
+    let pathName = `${distFile.replace(`${outputFolder}/`, '')}`
 
+    if (pathName.includes('sass')) {
+      pathName = `public/stylesheets/${pathName.split('sass/')[1]}`
+    }
+
+    // Obj de envio do arquivo conforme API
+    // body com diferentes encodings com base no arquivo
     let file_data = {
-      path: `${distFile.replace(`${outputFolder}/`, '')}`,
+      path: pathName,
       body: ''
     }
 
@@ -22,6 +31,7 @@ module.exports = function() {
       uploadLiquid(JSON.stringify(file_data))
     } else {
       file_data.body = fs.readFileSync(distFile, {encoding: 'base64' })
+      uploadAsset(JSON.stringify(file_data))
     }
 
     callback(null, data)

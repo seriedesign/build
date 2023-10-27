@@ -128,7 +128,7 @@ function liquids(file, stats) {
 
 function liquidsInline() {
   return gulp
-    .src(paths.liquids.src)
+    .src([paths.liquids.src, ...paths.liquids.excludes])
     .pipe(replaceInlineSource())
     .pipe(inlinesource(liquidOptions))
     .on('error', function (err) {
@@ -157,9 +157,10 @@ function html(file, stats) {
   return gulp.src(file).pipe(gulp.dest(paths.html.dist)).pipe(sync());
 }
 
-function stylesheets(cb) {
-  return (
-    gulp
+function stylesheets(file, cb) {
+  if (file.includes('_above') || file.includes('main.scss')) {
+    // Arquivo inline vai compilar tudo
+    return gulp
       .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`])
       .pipe(
         sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
@@ -172,10 +173,28 @@ function stylesheets(cb) {
         console.error('Error in compileSass task', err.toString());
       })
       .pipe(gulp.dest(paths.stylesheets.dist))
-      // .pipe(using())
-      .pipe(sync())
       .on('end', cb)
-  );
+
+  } else {
+    // envia somente o arquivo atualizado
+    return (
+      gulp
+        .src(file)
+        .pipe(
+          sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
+            'error',
+            sass.logError
+          )
+        )
+        .pipe(postcss([cssnano(), autoprefixer()]))
+        .on('error', function (err) {
+          console.error('Error in compileSass task', err.toString());
+        })
+        .pipe(gulp.dest(paths.stylesheets.dist))
+        // .pipe(using())
+        .pipe(sync())
+    ); 
+  }
 }
 
 function customStylesheets(cb) {
@@ -722,11 +741,11 @@ function watchFiles() {
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
-  gulp.watch(paths.stylesheets.src).on('change', () => {
+  gulp.watch(paths.stylesheets.src).on('change', (file) => {
     if (noCompressMode) {
       stylesheetsNoCompress(liquidsInline);
     } else {
-      stylesheets(liquidsInline);
+      stylesheets(file, liquidsInline);
     }
   });
   gulp.watch(paths.customStylesheets.src).on('change', () => {
@@ -767,35 +786,35 @@ function watchFiles() {
   /**
    * No minified files:
    */
-  gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
-  gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
-  gulp.watch(pathsNoMinified.json.src).on('change', noMinifyJson);
-  gulp.watch(pathsNoMinified.favicon.src).on('change', noMinifyFavicon);
-  gulp.watch(pathsNoMinified.html.src).on('change', noMinifyHtml);
-  gulp.watch(`../${storeHost}/package.json`).on('change', packageJson);
-  gulp.watch(`../${storeHost}/dependencies.js`).on('change', dependencies);
-  gulp.watch(`../${storeHost}/screenshots.js`).on('change', screenshots);
-  gulp.watch(`../${storeHost}/README.md`).on('change', readme);
+  // gulp.watch(pathsNoMinified.fonts.src).on('change', noMinifyFonts);
+  // gulp.watch(pathsNoMinified.images.src).on('change', noMinifyImages);
+  // gulp.watch(pathsNoMinified.json.src).on('change', noMinifyJson);
+  // gulp.watch(pathsNoMinified.favicon.src).on('change', noMinifyFavicon);
+  // gulp.watch(pathsNoMinified.html.src).on('change', noMinifyHtml);
+  // gulp.watch(`../${storeHost}/package.json`).on('change', packageJson);
+  // gulp.watch(`../${storeHost}/dependencies.js`).on('change', dependencies);
+  // gulp.watch(`../${storeHost}/screenshots.js`).on('change', screenshots);
+  // gulp.watch(`../${storeHost}/README.md`).on('change', readme);
 
-  gulp.watch(pathsNoMinified.liquids.src).on('change', noMinifyLiquidsFiles);
-  gulp
-    .watch(pathsNoMinified.stylesheets.src)
-    .on('change', noMinifyStylesheetsFiles);
-  gulp
-    .watch(pathsNoMinified.customStylesheets.src)
-    .on('change', noMinifyCustomStylesheetsFiles);
-  gulp
-    .watch(pathsNoMinified.javascripts.src, {
-      awaitWriteFinish: {
-        stabilityThreshold: 300,
-        pollInterval: 100,
-      },
-    })
-    .on('change', noMinifyJavascriptsFiles);
+  // gulp.watch(pathsNoMinified.liquids.src).on('change', noMinifyLiquidsFiles);
+  // gulp
+  //   .watch(pathsNoMinified.stylesheets.src)
+  //   .on('change', noMinifyStylesheetsFiles);
+  // gulp
+  //   .watch(pathsNoMinified.customStylesheets.src)
+  //   .on('change', noMinifyCustomStylesheetsFiles);
+  // gulp
+  //   .watch(pathsNoMinified.javascripts.src, {
+  //     awaitWriteFinish: {
+  //       stabilityThreshold: 300,
+  //       pollInterval: 100,
+  //     },
+  //   })
+  //   .on('change', noMinifyJavascriptsFiles);
 
-  gulp.watch(pathsNoMinified.fonts.src).on('add', noMinifyFonts);
-  gulp.watch(pathsNoMinified.images.src).on('add', noMinifyImages);
-  gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
+  // gulp.watch(pathsNoMinified.fonts.src).on('add', noMinifyFonts);
+  // gulp.watch(pathsNoMinified.images.src).on('add', noMinifyImages);
+  // gulp.watch(pathsNoMinified.favicon.src).on('add', noMinifyFavicon);
 }
 
 async function downloadVndaJs(cb) {  
