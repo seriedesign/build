@@ -565,8 +565,8 @@ async function syncEnvironment(cb) {
     const json_data = JSON.stringify(file_data)
 
     file.includes('.liquid') ?
-      await uploadLiquid(json_data, `${argv.store}.vnda.dev`, argv.stgtoken) :
-      await uploadAsset(json_data, `${argv.store}.vnda.dev`, argv.stgtoken)
+      await uploadLiquid(json_data, `${argv.store}.vnda.dev`) :
+      await uploadAsset(json_data, `${argv.store}.vnda.dev`)
   }
 
   return console.log('syncEnvironment finalizado.');
@@ -577,6 +577,8 @@ async function syncProduction(cb) {
     console.error('Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção' );
   } else {
     console.log(`--> Versão do Liquid: ${liquidVersion} | Production: ${s3ProdPath}`);
+
+    const isProd = true
 
     // Arquivos
     const files = await getFileList(outputFolder)
@@ -600,8 +602,8 @@ async function syncProduction(cb) {
       const json_data = JSON.stringify(file_data)
   
       file.includes('.liquid') ?
-        await uploadLiquid(json_data, s3ProdPath, argv.prodtoken) :
-        await uploadAsset(json_data, s3ProdPath, argv.prodtoken)
+        await uploadLiquid(json_data, s3ProdPath, isProd) :
+        await uploadAsset(json_data, s3ProdPath, isProd)
     }
 
     return console.log('syncProduction finalizado.');
