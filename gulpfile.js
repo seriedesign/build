@@ -13,7 +13,8 @@ const replace = require('gulp-replace');
 const util = require('util');
 const execPromise = util.promisify(require('child_process').exec);
 // const { Marpit } = require('@marp-team/marpit')
-
+const uploadAsset = require('./src/api/asset');
+const uploadLiquid = require('./src/api/liquid');
 const inlinesource = require('gulp-inline-source');
 // const inject = require('gulp-inject-string');
 var concat = require('gulp-concat');
@@ -563,63 +564,9 @@ async function syncEnvironment(cb) {
 
     const json_data = JSON.stringify(file_data)
 
-    if (file.includes('.liquid')) {
-
-      try {
-        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/templates/upsert`, {
-          method: 'POST',
-          headers: {
-            "accept": "application/json",
-            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
-            "content-type": "application/json",
-            "X-Shop-Host": `${argv.store}.vnda.dev`
-          },
-          body: json_data
-        })
-
-        if (response.ok) {
-          console.log(`Upload do arquivo ${file_data.path} realizado com sucesso.`)
-        } else {
-          console.log(`${file_data.path}: envio ocorreu, porém não aceito no servidor.`)
-          const data = await response.text()
-          console.log(data)
-        }
-
-        //console.log(data)
-
-      } catch (error) {
-        console.log(`Erro no upload do arquivo: ${file_data.path}`)
-        console.log(error)
-      }
-    } else {
-
-      try {
-        const response = await fetch(`https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert`, {
-          method: 'POST',
-          headers: {
-            "accept": "application/json",
-            "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
-            "content-type": "application/json",
-            "X-Shop-Host": `${argv.store}.vnda.dev`
-          },
-          body: json_data
-        })
-
-        if (response.ok) {
-          console.log(`${file_data.path}: upload realizado.`)
-        } else {
-          const data = await response.text()
-          console.log(`--> Erro no envio: ${file_data.path}`, data)
-        }
-
-        //console.log(data)
-
-      } catch (error) {
-        console.log(`--> Erro na requisição: ${file_data.path}`, error)
-      }
-
-    }
-    
+    file.includes('.liquid') ?
+      await uploadLiquid(json_data, `${argv.store}.vnda.dev`, argv.stgtoken) :
+      await uploadAsset(json_data, `${argv.store}.vnda.dev`, argv.stgtoken)
   }
 
   return console.log('syncEnvironment finalizado.');
@@ -627,39 +574,34 @@ async function syncEnvironment(cb) {
 
 async function syncProduction(cb) {
   if (s3ProdPath == null) {
-    console.error(
-      'Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção'
-    );
+    console.error('Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção' );
   } else {
-    console.log(`Versão do Liquid: ${liquidVersion}`);
-    console.log(`Bucket staging: ${s3DistPath} - Bucket production: ${s3ProdPath}`);
+    console.log(`--> Versão do Liquid: ${liquidVersion} | Production: ${s3ProdPath}`);
 
-    let promise = '';
+    // Arquivos
+    const files = await getFileList(outputFolder)
 
-    if (liquidVersion == '4.0.3') {
-      promise = execPromise(
-        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/${s3ProdPath}/ --delete --exclude "public/docs/*"`
-      );
-    } else if (liquidVersion == '2.6.3') {
-      promise = execPromise(
-        `aws s3 sync s3://vnda-liquid/${s3DistPath} s3://vnda-liquid/vnda_prod_${s3ProdPath}/ --exclude "public/docs/*" && aws s3 sync s3://vnda-liquid/${s3DistPath}public/ s3://vnda-assets-us/${s3ProdPath}/ --exclude "public/docs/*"`
-      );
-    }
-
-    const child = promise.child;
-
-    child.stdout.on('data', (data) => {
-      if (data.includes('upload')) console.log(data);
-    });
-
-    child.stderr.on('data', (data) => {
-      console.log('stderr', data);
-    });
-
-    const { stdout, stderr } = await promise;
-
-    if (typeof cb == 'function') {
-      cb();
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index];
+  
+      if (file.includes('noMinifiedFolder')) continue
+  
+      let file_data = {
+        path: file.replace(`${outputFolder}/`, ''),
+        body: ''
+      }
+  
+      if (file.includes('.liquid')) {
+        file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+      } else {
+        file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+      }
+  
+      const json_data = JSON.stringify(file_data)
+  
+      file.includes('.liquid') ?
+        await uploadLiquid(json_data, s3ProdPath, argv.prodtoken) :
+        await uploadAsset(json_data, s3ProdPath, argv.prodtoken)
     }
 
     return console.log('syncProduction finalizado.');
@@ -671,7 +613,7 @@ function clearDist(cb) {
   cb();
 }
 
-const parallelAll = gulp.parallel(
+const parallelAll = gulp.series(
   compileAllMinifiedStylesheets,
   compileAllCustomStylesheets,
   compileAllJavascripts,
@@ -684,12 +626,12 @@ const parallelAll = gulp.parallel(
   compileAllHtml,
   compileRobots,
   compileSitemap,
-  documentations, 
-  syncDependencies,
+  documentations,
+  syncDependencies
 );
 
 const seriesAll = gulp.series(
-  noCompressMode ? compileAllStylesheetsNoCompress : compileAllStylesheets,
+  compileAllStylesheets,
   liquidsInline,
   parallelAll
 );
@@ -718,7 +660,6 @@ const syncAll = gulp.series(
   downloadVndaJs,
   seriesAll,
   syncEnvironment,
-  uploadVndaJs
 );
 
 const build = gulp.series(
@@ -731,8 +672,6 @@ const deploy = gulp.series(
   clearDist,
   downloadVndaJs,
   seriesAll,
-  syncEnvironment,
-  uploadVndaJs,
   syncProduction
 );
 
@@ -742,11 +681,12 @@ function watchFiles() {
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
   gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    if (noCompressMode) {
-      stylesheetsNoCompress(liquidsInline);
-    } else {
-      stylesheets(file, liquidsInline);
-    }
+    // if (noCompressMode) {
+    //   stylesheetsNoCompress(liquidsInline);
+    // } else {
+    //   stylesheets(file, liquidsInline);
+    // }
+    stylesheets(file, liquidsInline);
   });
   gulp.watch(paths.customStylesheets.src).on('change', () => {
     customStylesheets(liquidsInline);

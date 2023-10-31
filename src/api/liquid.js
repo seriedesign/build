@@ -1,8 +1,7 @@
 const fetch = require("node-fetch");
 const argv = require('yargs').argv;
 
-module.exports = async function(file_data) {
-
+module.exports = async function(file_data, shop_host, token) {
   const file = JSON.parse(file_data)
 
   try {
@@ -11,23 +10,23 @@ module.exports = async function(file_data) {
       method: 'POST',
       headers: {
         "accept": "application/json",
-        "authorization": "Token v6r82KAErR3riNxbn7dY3Zb3",
+        "authorization": `Token ${token}`,
         "content-type": "application/json",
-        "X-Shop-Host": `${argv.store}.vnda.dev`
+        "X-Shop-Host": shop_host
       },
       body: file_data
     })
 
     if (response.ok) {
-      return console.log(`Upload realizado com sucesso: ${file.path}`)
+      return console.log(`${shop_host} - Upload realizado com sucesso: ${file.path}`)
     } else {
       const data = await response.text()
-      console.log(`ERRO no upload o arquivo: ${file.path}`)
+      console.log(`${shop_host} - ERRO no upload o arquivo: ${file.path}`)
       return console.log(data)
     }
 
   } catch (error) {
-    console.log(`Erro no envio do arquivo: ${file.path}`)
+    console.log(`${shop_host} - Erro no envio do arquivo: ${file.path}`)
     return console.log(error)
   }
 }
