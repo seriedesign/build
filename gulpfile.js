@@ -160,7 +160,7 @@ function html(file, stats) {
 
 function stylesheets(file, cb) {
   if (file.includes('_above') || file.includes('main.scss')) {
-    // Arquivo inline vai compilar tudo
+    // Arquivo inline vai compilar todos os inlines e reenviar liquids
     return gulp
       .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`])
       .pipe(
@@ -177,10 +177,10 @@ function stylesheets(file, cb) {
       .on('end', cb)
 
   } else {
-    // envia somente o arquivo atualizado
+    // recompila os arquivos e envia só o que não é _above/inline
     return (
       gulp
-        .src(file)
+        .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`, `!../${storeHost}/assets/sass/**/*_above.scss`])
         .pipe(
           sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
             'error',
