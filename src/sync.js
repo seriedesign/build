@@ -11,27 +11,32 @@ module.exports = function() {
 
   return es.map(async (data, callback) => {
 
-    // Monta o pathname correto para envio
-    const distFile = data.path.replace(/\\/g, '/')
-    let pathName = `${distFile.replace(`${outputFolder}/`, '')}`
+    // arquivos css above são enviados inline no liquid, não aqui no sync
+    if (!data.path.includes('_above.css')) {
 
-    if (pathName.includes('sass')) {
-      pathName = `public/stylesheets/${pathName.split('sass/')[1]}`
-    }
+      // Monta o pathname correto para envio
+      const distFile = data.path.replace(/\\/g, '/')
+      let pathName = `${distFile.replace(`${outputFolder}/`, '')}`
 
-    // Obj de envio do arquivo conforme API
-    // body com diferentes encodings com base no arquivo
-    let file_data = {
-      path: pathName,
-      body: ''
-    }
+      if (pathName.includes('sass')) {
+        pathName = `public/stylesheets/${pathName.split('sass/')[1]}`
+      }
 
-    if (distFile.includes('.liquid')) {
-      file_data.body = fs.readFileSync(distFile, {encoding: 'utf-8' })
-      uploadLiquid(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
-    } else {
-      file_data.body = fs.readFileSync(distFile, {encoding: 'base64' })
-      uploadAsset(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      // Obj de envio do arquivo conforme API
+      // body com diferentes encodings com base no arquivo
+      let file_data = {
+        path: pathName,
+        body: ''
+      }
+
+      if (distFile.includes('.liquid')) {
+        file_data.body = fs.readFileSync(distFile, {encoding: 'utf-8' })
+        uploadLiquid(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      } else {
+        file_data.body = fs.readFileSync(distFile, {encoding: 'base64' })
+        uploadAsset(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      }
+
     }
 
     callback(null, data)

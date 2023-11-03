@@ -158,10 +158,9 @@ function html(file, stats) {
   return gulp.src(file).pipe(gulp.dest(paths.html.dist)).pipe(sync());
 }
 
-function stylesheets(file, cb) {
-  if (file.includes('_above') || file.includes('main.scss')) {
-    // Arquivo inline vai compilar todos os inlines e reenviar liquids
-    return gulp
+function stylesheets(cb) {
+  return (
+    gulp
       .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`])
       .pipe(
         sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
@@ -174,28 +173,9 @@ function stylesheets(file, cb) {
         console.error('Error in compileSass task', err.toString());
       })
       .pipe(gulp.dest(paths.stylesheets.dist))
+      .pipe(sync())
       .on('end', cb)
-
-  } else {
-    // recompila os arquivos e envia só o que não é _above/inline
-    return (
-      gulp
-        .src([paths.stylesheets.src, `!../${storeHost}/assets/sass/**/_*.scss`, `!../${storeHost}/assets/sass/**/*_above.scss`])
-        .pipe(
-          sass({ includePaths: [`../${storeHost}/assets/sass`] }).on(
-            'error',
-            sass.logError
-          )
-        )
-        .pipe(postcss([cssnano(), autoprefixer()]))
-        .on('error', function (err) {
-          console.error('Error in compileSass task', err.toString());
-        })
-        .pipe(gulp.dest(paths.stylesheets.dist))
-        // .pipe(using())
-        .pipe(sync())
-    ); 
-  }
+  ); 
 }
 
 function customStylesheets(cb) {
@@ -682,13 +662,8 @@ function watchFiles() {
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
-  gulp.watch(paths.stylesheets.src).on('change', (file) => {
-    // if (noCompressMode) {
-    //   stylesheetsNoCompress(liquidsInline);
-    // } else {
-    //   stylesheets(file, liquidsInline);
-    // }
-    stylesheets(file, liquidsInline);
+  gulp.watch(paths.stylesheets.src).on('change', () => {
+    stylesheets(liquidsInline);
   });
   gulp.watch(paths.customStylesheets.src).on('change', () => {
     customStylesheets(liquidsInline);
