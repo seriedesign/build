@@ -5,7 +5,6 @@ const https = require('https');
 const fs = require('fs');
 const gulp = require('gulp');
 const del = require('del');
-const using = require('gulp-using');
 const replace = require('gulp-replace');
 const uploadAsset = require('./src/api/asset');
 const uploadLiquid = require('./src/api/liquid');
@@ -425,7 +424,7 @@ async function syncEnvironment(cb) {
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
 
-    if (file.includes('noMinifiedFolder')) continue
+    if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
 
     // Adiciona preview, caso tenha sido informado
     let pathName = file.replace(`${outputFolder}/`, '')
@@ -465,7 +464,7 @@ async function syncProduction(cb) {
     for (let index = 0; index < files.length; index++) {
       const file = files[index];
   
-      if (file.includes('noMinifiedFolder')) continue
+      if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
   
       let file_data = {
         path: file.replace(`${outputFolder}/`, ''),
@@ -507,7 +506,6 @@ const parallelAll = gulp.series(
   compileAllHtml,
   compileRobots,
   compileSitemap,
-  documentations,
   syncDependencies
 );
 
@@ -520,6 +518,7 @@ const seriesAll = gulp.series(
 const syncAll = gulp.series(
   clearDist,
   downloadVndaJs,
+  documentations,
   seriesAll,
   syncEnvironment,
 );
