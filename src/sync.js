@@ -22,6 +22,11 @@ module.exports = function() {
         pathName = `public/stylesheets/${pathName.split('sass/')[1]}`
       }
 
+      // Adiciona preview, caso tenha sido informado
+      if (argv.preview !== '') {
+        pathName = `previews/${argv.preview}/${pathName}`
+      }
+
       // Obj de envio do arquivo conforme API
       // body com diferentes encodings com base no arquivo
       let file_data = {

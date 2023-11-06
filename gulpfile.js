@@ -34,7 +34,7 @@ const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
 const maxFileSize = require('./src/maxFileSize');
-const { s3DistPath, stagingUrl } = require('./src/getStagingUrl');
+const { s3DistPath } = require('./src/getStagingUrl');
 const {
   stylesheetsPath,
   customStylesheetsPath,
@@ -531,10 +531,13 @@ async function syncEnvironment(cb) {
 
     if (file.includes('noMinifiedFolder')) continue
 
-    let file_data = {
-      path: file.replace(`${outputFolder}/`, ''),
-      body: ''
+    // Adiciona preview, caso tenha sido informado
+    let pathName = file.replace(`${outputFolder}/`, '')
+    if (argv.preview !== '') {
+      pathName = `previews/${argv.preview}/${pathName}`
     }
+
+    let file_data = { path: pathName, body: '' }
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
@@ -618,26 +621,7 @@ const seriesAll = gulp.series(
   parallelAll
 );
 
-async function validatePreview(cb) {
-  const previewAlreadyExist = await hasPreview(s3DistPath);
-
-  if (previewAlreadyExist) {
-    const isOk = readlineSync.keyInYN(
-      `O nome deste preview "${argv.preview}" já existe. Você tem certeza que deseja sobrescrever suas alterações?`
-    );
-
-    if (!isOk) {
-      console.log(`Preview "${argv.preview}" não sincronizado.`);
-
-      process.exit(1);
-    } else {
-      cb();
-    }
-  }
-}
-
 const syncAll = gulp.series(
-  validatePreview,
   clearDist,
   downloadVndaJs,
   seriesAll,
@@ -658,7 +642,11 @@ const deploy = gulp.series(
 );
 
 function watchFiles() {
-  console.log(`Sincronizando o staging: ${stagingUrl}`);
+  console.clear()
+  console.log('================================================= \n')
+  if (argv.preview !== '') console.log(` >> Preview em uso: ${argv.preview}\n`)
+  console.log(` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev\n`)
+  console.log('================================================= \n')
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
@@ -801,7 +789,7 @@ async function listPreviewsTask(cb) {
   cb();
 }
 
-const dev = gulp.series(validatePreview, watchFiles);
+const dev = gulp.series(watchFiles);
 
 exports.getVndaJs = downloadVndaJs;
 exports.default = dev;
