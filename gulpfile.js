@@ -8,6 +8,7 @@ const del = require('del');
 const replace = require('gulp-replace');
 const uploadAsset = require('./src/api/asset');
 const uploadLiquid = require('./src/api/liquid');
+const NoMinifiedFiles = require('./src/noMinifiedFiles')
 const inlinesource = require('gulp-inline-source');
 var concat = require('gulp-concat');
 
@@ -533,7 +534,8 @@ const deploy = gulp.series(
   clearDist,
   downloadVndaJs,
   seriesAll,
-  syncProduction
+  syncProduction,
+  NoMinifiedFiles.upload
 );
 
 function watchFiles() {
