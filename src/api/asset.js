@@ -29,7 +29,7 @@ module.exports = async function(file_data, shop_host, deploy_prod) {
     } else {
       const data = await response.text()
       console.log(`${shop_host} - ERRO no upload o arquivo: ${file.path}`)
-      console.log(response)
+      // console.log(response)
       return console.log(data)
     }
 

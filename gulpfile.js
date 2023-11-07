@@ -534,8 +534,7 @@ const deploy = gulp.series(
   clearDist,
   downloadVndaJs,
   seriesAll,
-  syncProduction,
-  NoMinifiedFiles.upload
+  syncProduction
 );
 
 function watchFiles() {
