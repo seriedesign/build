@@ -8,7 +8,6 @@ const del = require('del');
 const replace = require('gulp-replace');
 const uploadAsset = require('./src/api/asset');
 const uploadLiquid = require('./src/api/liquid');
-const NoMinifiedFiles = require('./src/noMinifiedFiles')
 const inlinesource = require('gulp-inline-source');
 var concat = require('gulp-concat');
 
@@ -23,6 +22,8 @@ const autoprefixer = require('autoprefixer');
 const cssnano = require('cssnano');
 const removeSourcemaps = require('gulp-remove-sourcemaps');
 
+const warningMessage = require('./src/warningMessage');
+const gitlabSync = require('./src/gitlabSync');
 const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
@@ -45,18 +46,9 @@ const {
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const liquidVersion = argv.liquid;
+const s3ProdPath = argv.name_prod;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
-
 const outputFolder = path.resolve(`../${storeHost}/dist`);
-
-// bucket de prod para o s3
-let s3ProdPath = argv.name_prod;
-if (argv.name_prod != undefined && liquidVersion.includes('2')) {
-  const name = s3ProdPath;
-  s3ProdPath = name.split('.')[0];
-  if (s3ProdPath === 'www') s3ProdPath = name.split('.')[1];
-}
 
 const paths = {
   dependencies: {
@@ -448,15 +440,23 @@ async function syncEnvironment(cb) {
       await uploadAsset(json_data, `${argv.store}.vnda.dev`)
   }
 
-  return console.log('syncEnvironment finalizado.');
+  return warningMessage(' SyncEnvironment finalizado.')
 }
 
 async function syncProduction(cb) {
-  if (s3ProdPath == null) {
-    console.error('Sem diretório de produção. Defina "config/nameprod" no package.json com o nome correto em produção' );
-  } else {
-    console.log(`--> Versão do Liquid: ${liquidVersion} | Production: ${s3ProdPath}`);
+  if (s3ProdPath == 'undefined') {
+    return warningMessage(` 'nameprod' não definido!\n\n Adicione 'nameprod' corretamente nas configs do package.json.`)
+  }
 
+  if (argv.agent == 'undefined') {
+    return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
+  }
+
+  console.log(`\n--> Production: ${s3ProdPath} | Agent: ${argv.agent}\n`);
+
+  const gitStatus = await gitlabSync.init()
+
+  if (gitStatus) {
     const isProd = true
 
     // Arquivos
@@ -464,28 +464,31 @@ async function syncProduction(cb) {
 
     for (let index = 0; index < files.length; index++) {
       const file = files[index];
-  
+
       if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
-  
+
       let file_data = {
         path: file.replace(`${outputFolder}/`, ''),
         body: ''
       }
-  
+
       if (file.includes('.liquid')) {
         file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
       } else {
         file_data.body = fs.readFileSync(file, {encoding: 'base64' })
       }
-  
+
       const json_data = JSON.stringify(file_data)
-  
+
       file.includes('.liquid') ?
         await uploadLiquid(json_data, s3ProdPath, isProd) :
         await uploadAsset(json_data, s3ProdPath, isProd)
     }
 
-    return console.log('syncProduction finalizado.');
+    return warningMessage(' Sync Production finalizado.')
+
+  } else {
+    return warningMessage(' Ocorreu um erro no processo de deploy!\n\n Verifique os logs anteriores para identificar o problema.')
   }
 }
 
@@ -539,10 +542,9 @@ const deploy = gulp.series(
 
 function watchFiles() {
   console.clear()
-  console.log('================================================= \n')
-  if (argv.preview !== '') console.log(` >> Preview em uso: ${argv.preview}\n`)
-  console.log(` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev\n`)
-  console.log('================================================= \n')
+  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev`
+  if (argv.preview !== '') text = ` >> Preview em uso: ${argv.preview}\n\n` + text
+  warningMessage(text)
 
   gulp.watch(paths.liquids.src).on('change', liquids);
   gulp.watch(paths.html.src).on('change', html);
