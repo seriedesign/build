@@ -50,18 +50,18 @@ const GitlabSync = {
     const remotes = await git.getRemotes()
     let hasRemote = false
     remotes.forEach(remote => {
-      if (remote.name === 'origin') hasRemote = true
+      if (remote.name === AUTO_BRANCH_NAME) hasRemote = true
     })
     
     if (!hasRemote) {
       console.log('Criando remote origin...')
-      await git.addRemote('origin', repoPath)
+      await git.addRemote(AUTO_BRANCH_NAME, repoPath)
     }
 
     // Faz o push
     try {
       console.log('Realizando o push para o gitlab...')
-      execSync(`cd ../${argv.store} && git push --set-upstream origin ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
+      execSync(`cd ../${argv.store} && git push --set-upstream ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
       await git.checkout(currentBranch, {})
       console.log('\n Envio dos arquivos para o gitlab finalizado com sucesso.\n')
       return true
