@@ -347,7 +347,7 @@ function favicon(file) {
 
 async function generateTable(cb) {
   if (fs.existsSync(`../${storeHost}/generateTable.js`)){
-    exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
+    return exec(`node ../${storeHost}/generateTable.js`, function (err, stdout, stderr) {
       console.log(stdout);
       console.log(stderr);
       cb(err);
@@ -356,7 +356,7 @@ async function generateTable(cb) {
 }
  
 function concatDocs(cb) {
-  gulp
+  return gulp
     .src([`${paths.documentations.src}`])
     .pipe(concat(`index.md`))
     .pipe(gulp.dest(paths.documentations.dist))
@@ -368,7 +368,7 @@ async function syncDocIndex(cb){
     const cmd = process.platform === 'win32'? 'npx.cmd' : 'npx';
 
     var marp = spawn(cmd, ['marp', '-c', `../${storeHost}/.marprc.json`, `../${storeHost}/dist/public/docs/index.md`], {stdio: 'inherit'});
-    marp.on('close', function (code) {    
+    return marp.on('close', function (code) {    
       cb(code);
       gulp
         .src(`../${storeHost}/dist/public/docs/index.html`)
