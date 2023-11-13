@@ -6,8 +6,10 @@ module.exports = async function(file_data, shop_host, deploy_prod) {
   const file = JSON.parse(file_data)
 
   let url = 'https://api.sandbox.vnda.com.br/api/v2/templates/upsert'
+  let token = argv.stgtoken
   if (deploy_prod && deploy_prod === true) {
     url = 'https://api.vnda.com.br/api/v2/templates/upsert'
+    token = argv.prodtoken
   }
 
   try {
@@ -16,7 +18,7 @@ module.exports = async function(file_data, shop_host, deploy_prod) {
       method: 'POST',
       headers: {
         "accept": "application/json",
-        "authorization": `Token ${argv.token}`,
+        "authorization": `Token ${token}`,
         "content-type": "application/json",
         "X-Shop-Host": shop_host
       },

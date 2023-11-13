@@ -454,42 +454,41 @@ async function syncProduction(cb) {
 
   console.log(`\n--> Production: ${s3ProdPath} | Agent: ${argv.agent}\n`);
 
-  const gitStatus = await gitlabSync.init()
+  if (argv.agent !== 'vnda') {
+    const gitStatus = await gitlabSync.init()
+    if (!gitStatus)
+      return warningMessage(' Erro no upload dos arquivos para o Gitlab!\n\n Verifique os logs anteriores para identificar o problema.')
+  }
 
-  if (gitStatus) {
-    const isProd = true
+  const isProd = true
 
-    // Arquivos
-    const files = await getFileList(outputFolder)
+  // Arquivos
+  const files = await getFileList(outputFolder)
 
-    for (let index = 0; index < files.length; index++) {
-      const file = files[index];
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index];
 
-      if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
+    if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
 
-      let file_data = {
-        path: file.replace(`${outputFolder}/`, ''),
-        body: ''
-      }
-
-      if (file.includes('.liquid')) {
-        file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      } else {
-        file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      }
-
-      const json_data = JSON.stringify(file_data)
-
-      file.includes('.liquid') ?
-        await uploadLiquid(json_data, s3ProdPath, isProd) :
-        await uploadAsset(json_data, s3ProdPath, isProd)
+    let file_data = {
+      path: file.replace(`${outputFolder}/`, ''),
+      body: ''
     }
 
-    return warningMessage(' Sync Production finalizado.')
+    if (file.includes('.liquid')) {
+      file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+    } else {
+      file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+    }
 
-  } else {
-    return warningMessage(' Ocorreu um erro no processo de deploy!\n\n Verifique os logs anteriores para identificar o problema.')
+    const json_data = JSON.stringify(file_data)
+
+    file.includes('.liquid') ?
+      await uploadLiquid(json_data, s3ProdPath, isProd) :
+      await uploadAsset(json_data, s3ProdPath, isProd)
   }
+
+  return warningMessage(' Sync Production finalizado.')
 }
 
 function clearDist(cb) {
