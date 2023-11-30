@@ -1,0 +1,5 @@
+{
+  "dev": "node scripts/dev",
+  "sync": "node scripts/sync",
+  "deploy": "node scripts/deploy"
+}
