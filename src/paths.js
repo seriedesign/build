@@ -100,11 +100,13 @@ module.exports = {
       return {
         src: `../${storeHost}/liquids/**/*.liquid`,
         dist: folder,
+        excludes: [`!../${storeHost}/liquids/partials/common/**`,`!../${storeHost}/liquids/partials/components/**`, `!../${storeHost}/liquids/partials/content/**`, `!../${storeHost}/liquids/partials/pages/components/**`]
       };
     } else if (folder === noMinifiedFolder) {
       return {
         src: `../${storeHost}/liquids/**/*.liquid`,
         dist: `${folder}/liquids`,
+        excludes: [`!../${storeHost}/liquids/partials/common/**`,`!../${storeHost}/liquids/partials/components/**`, `!../${storeHost}/liquids/partials/content/**`]
       };
     }
   },
