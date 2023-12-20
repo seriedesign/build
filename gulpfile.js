@@ -407,6 +407,12 @@ function getFileList(dir) {
 }
 
 async function syncEnvironment(cb) {
+
+  const tokenStatus = checkTokens('staging')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  }
+
   const files = await getFileList(outputFolder)
 
   for (let index = 0; index < files.length; index++) {
@@ -439,6 +445,12 @@ async function syncEnvironment(cb) {
 }
 
 async function syncProduction(cb) {
+
+  const tokenStatus = checkTokens('production')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  }
+
   if (s3ProdPath == 'undefined') {
     return warningMessage(` 'nameprod' não definido!\n\n Adicione 'nameprod' corretamente nas configs do package.json.`)
   }
@@ -608,26 +620,8 @@ async function downloadVndaJs(cb) {
 
 const dev = gulp.series(watchFiles);
 
-const syncSTG = function() {
-  const tokenStatus = checkTokens('staging')
-  if (!tokenStatus.ok) {
-    return warningMessage(tokenStatus.message)
-  } else {
-    syncAll()
-  }
-}
-
-const deployPROD = function() {
-  const tokenStatus = checkTokens('production')
-  if (!tokenStatus.ok) {
-    return warningMessage(tokenStatus.message)
-  } else {
-    deploy()
-  }
-}
-
 exports.getVndaJs = downloadVndaJs;
 exports.default = dev;
-exports.sync = syncSTG;
+exports.sync = syncAll;
 exports.build = build;
-exports.deploy = deployPROD;
+exports.deploy = deploy;

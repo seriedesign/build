@@ -1,7 +1,9 @@
 const ApiResponse = async function(response, shop_host, file, token) {
 
   let result = { ok: false, message: 'ApiResponse - Retorno não tratado' }
-  const data = await response.text()
+  let data = await response.text()
+
+  if (data.includes('<body')) data = ''
 
   if (response.ok) {
     result.ok = true
