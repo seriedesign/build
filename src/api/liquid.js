@@ -25,7 +25,7 @@ module.exports = async function(file_data, shop_host, deploy_prod) {
       body: file_data
     })
 
-    ApiResponse(response, shop_host, file)
+    return ApiResponse(response, shop_host, file, token)
 
   } catch (error) {
     console.log(`${shop_host} - Erro no envio do arquivo: ${file.path}`)

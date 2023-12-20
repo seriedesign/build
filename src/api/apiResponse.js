@@ -1,15 +1,20 @@
-const ApiResponse = async function(response, shop_host, file) {
-  if (response.ok)
-    return console.log(`${shop_host} - Upload realizado com sucesso: ${file.path}`)
+const ApiResponse = async function(response, shop_host, file, token) {
 
-  if (response.status === 401) {
-    console.log(`${shop_host} - Token não autorizado. Verifique se você possui permissão para realizar o upload de arquivos para este host.`)
+  let result = { ok: false, message: 'ApiResponse - Retorno não tratado' }
+  const data = await response.text()
+
+  if (response.ok) {
+    result.ok = true
+    result.message = `${shop_host} - Upload realizado com sucesso: ${file.path}`
+  } else if (response.status === 401) {
+    result.ok = false
+    result.message = `${shop_host} - Token não autorizado. Verifique se você possui permissão para realizar o upload de arquivos para este host.\nToken utilizado: ${token.slice(0,4)}***\n${data}`
   } else {
-    console.log(`${shop_host} - ERRO no upload o arquivo: ${file.path}`)
+    result.ok = false
+    result.message = `${shop_host} - ERRO no upload o arquivo: ${file.path}.\n\n${data}`
   }
 
-  const data = await response.text()
-  console.log(data)
+  return result
 }
 
 module.exports = ApiResponse
