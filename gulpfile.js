@@ -24,6 +24,7 @@ const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const warningMessage = require('./src/warningMessage');
 const gitlabSync = require('./src/gitlabSync');
+const checkTokens = require('./src/checkTokens.js');
 const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
@@ -67,12 +68,6 @@ const paths = {
   robots: robotsPath(outputFolder),
   sitemap: sitemapPath(outputFolder)
 };
-
-if (argv.preview == 'true') {
-  throw new Error(
-    'É necessário indicar um nome para o preview. Exemplo: --preview=nome_do_preview'
-  );
-}
 
 if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
   throw new Error('Ops! Algo deu errado com as variáveis...');
@@ -541,6 +536,12 @@ const deploy = gulp.series(
 
 function watchFiles() {
   console.clear()
+
+  const tokenStatus = checkTokens('staging')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  }
+
   let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev`
   if (argv.preview !== '') text = ` >> Preview em uso: ${argv.preview}\n\n` + text
   warningMessage(text)
@@ -607,8 +608,26 @@ async function downloadVndaJs(cb) {
 
 const dev = gulp.series(watchFiles);
 
+const syncSTG = function() {
+  const tokenStatus = checkTokens('staging')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  } else {
+    syncAll()
+  }
+}
+
+const deployPROD = function() {
+  const tokenStatus = checkTokens('production')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  } else {
+    deploy()
+  }
+}
+
 exports.getVndaJs = downloadVndaJs;
 exports.default = dev;
-exports.sync = syncAll;
+exports.sync = syncSTG;
 exports.build = build;
-exports.deploy = deploy;
+exports.deploy = deployPROD;
