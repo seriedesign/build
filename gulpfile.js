@@ -424,15 +424,15 @@ async function syncEnvironment(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+      const result = await uploadLiquid(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      console.log(result.message)
+      if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+      const result = await uploadAsset(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      console.log(result.message)
+      if (!result.ok) break
     }
-
-    const json_data = JSON.stringify(file_data)
-
-    file.includes('.liquid') ?
-      await uploadLiquid(json_data, `${argv.store}.vnda.dev`) :
-      await uploadAsset(json_data, `${argv.store}.vnda.dev`)
   }
 
   return warningMessage(' SyncEnvironment finalizado.')
@@ -472,15 +472,15 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+      const result = await uploadLiquid(JSON.stringify(file_data), s3ProdPath, isProd)
+      console.log(result.message)
+      if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+      const result = await uploadAsset(JSON.stringify(file_data), s3ProdPath, isProd)
+      console.log(result.message)
+      if (!result.ok) break
     }
-
-    const json_data = JSON.stringify(file_data)
-
-    file.includes('.liquid') ?
-      await uploadLiquid(json_data, s3ProdPath, isProd) :
-      await uploadAsset(json_data, s3ProdPath, isProd)
   }
 
   return warningMessage(' Sync Production finalizado.')
