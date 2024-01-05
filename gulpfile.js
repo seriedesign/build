@@ -48,7 +48,6 @@ const {
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const s3ProdPath = argv.name_prod;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 const outputFolder = path.resolve(`../${storeHost}/dist`);
 
@@ -431,12 +430,12 @@ async function syncEnvironment(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      const result = await uploadLiquid(JSON.stringify(file_data), storeHost)
       console.log(result.message)
       if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+      const result = await uploadAsset(JSON.stringify(file_data), storeHost)
       console.log(result.message)
       if (!result.ok) break
     }
@@ -452,15 +451,11 @@ async function syncProduction(cb) {
     return warningMessage(tokenStatus.message)
   }
 
-  if (s3ProdPath == 'undefined') {
-    return warningMessage(` 'nameprod' não definido!\n\n Adicione 'nameprod' corretamente nas configs do package.json.`)
-  }
-
   if (argv.agent == 'undefined') {
     return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
   }
 
-  console.log(`\n--> Production: ${s3ProdPath} | Agent: ${argv.agent}\n`);
+  console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
 
   if (argv.agent !== 'vnda') {
     const gitStatus = await gitlabSync.init()
@@ -485,12 +480,12 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), s3ProdPath, isProd)
+      const result = await uploadLiquid(JSON.stringify(file_data), storeHost, isProd)
       console.log(result.message)
       if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), s3ProdPath, isProd)
+      const result = await uploadAsset(JSON.stringify(file_data), storeHost, isProd)
       console.log(result.message)
       if (!result.ok) break
     }
@@ -555,7 +550,7 @@ function watchFiles() {
     return warningMessage(tokenStatus.message)
   }
 
-  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev`
+  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${storeHost}.vnda.dev`
   if (argv.preview !== '') text = ` >> Preview em uso: ${argv.preview}\n\n` + text
   warningMessage(text)
 
