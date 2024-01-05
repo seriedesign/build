@@ -24,6 +24,8 @@ const removeSourcemaps = require('gulp-remove-sourcemaps');
 
 const warningMessage = require('./src/warningMessage');
 const gitlabSync = require('./src/gitlabSync');
+const checkTokens = require('./src/checkTokens.js');
+const clearPreview = require('./src/clearPreview.js');
 const sync = require('./src/sync');
 const syncDependencies = require('./src/syncDependencies');
 const replaceInlineSource = require('./src/replaceInlineSource');
@@ -46,7 +48,6 @@ const {
 
 const argv = require('yargs').argv;
 const storeHost = argv.store;
-const s3ProdPath = argv.name_prod;
 const noCompressMode = argv.nocompressmode?.toLowerCase() == 'true';
 const outputFolder = path.resolve(`../${storeHost}/dist`);
 
@@ -67,12 +68,6 @@ const paths = {
   robots: robotsPath(outputFolder),
   sitemap: sitemapPath(outputFolder)
 };
-
-if (argv.preview == 'true') {
-  throw new Error(
-    'É necessário indicar um nome para o preview. Exemplo: --preview=nome_do_preview'
-  );
-}
 
 if (!s3DistPath || s3DistPath == '' || s3DistPath == ' ') {
   throw new Error('Ops! Algo deu errado com as variáveis...');
@@ -412,6 +407,12 @@ function getFileList(dir) {
 }
 
 async function syncEnvironment(cb) {
+
+  const tokenStatus = checkTokens('staging')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  }
+
   const files = await getFileList(outputFolder)
 
   for (let index = 0; index < files.length; index++) {
@@ -429,30 +430,32 @@ async function syncEnvironment(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+      const result = await uploadLiquid(JSON.stringify(file_data), storeHost)
+      console.log(result.message)
+      if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+      const result = await uploadAsset(JSON.stringify(file_data), storeHost)
+      console.log(result.message)
+      if (!result.ok) break
     }
-
-    const json_data = JSON.stringify(file_data)
-
-    file.includes('.liquid') ?
-      await uploadLiquid(json_data, `${argv.store}.vnda.dev`) :
-      await uploadAsset(json_data, `${argv.store}.vnda.dev`)
   }
 
   return warningMessage(' SyncEnvironment finalizado.')
 }
 
 async function syncProduction(cb) {
-  if (s3ProdPath == 'undefined') {
-    return warningMessage(` 'nameprod' não definido!\n\n Adicione 'nameprod' corretamente nas configs do package.json.`)
+
+  const tokenStatus = checkTokens('production')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
   }
 
   if (argv.agent == 'undefined') {
     return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
   }
 
-  console.log(`\n--> Production: ${s3ProdPath} | Agent: ${argv.agent}\n`);
+  console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
 
   if (argv.agent !== 'vnda') {
     const gitStatus = await gitlabSync.init()
@@ -477,15 +480,15 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
+      const result = await uploadLiquid(JSON.stringify(file_data), storeHost, isProd)
+      console.log(result.message)
+      if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
+      const result = await uploadAsset(JSON.stringify(file_data), storeHost, isProd)
+      console.log(result.message)
+      if (!result.ok) break
     }
-
-    const json_data = JSON.stringify(file_data)
-
-    file.includes('.liquid') ?
-      await uploadLiquid(json_data, s3ProdPath, isProd) :
-      await uploadAsset(json_data, s3ProdPath, isProd)
   }
 
   return warningMessage(' Sync Production finalizado.')
@@ -541,7 +544,13 @@ const deploy = gulp.series(
 
 function watchFiles() {
   console.clear()
-  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${argv.store}.vnda.dev`
+
+  const tokenStatus = checkTokens('staging')
+  if (!tokenStatus.ok) {
+    return warningMessage(tokenStatus.message)
+  }
+
+  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${storeHost}.vnda.dev`
   if (argv.preview !== '') text = ` >> Preview em uso: ${argv.preview}\n\n` + text
   warningMessage(text)
 
@@ -612,3 +621,4 @@ exports.default = dev;
 exports.sync = syncAll;
 exports.build = build;
 exports.deploy = deploy;
+exports.clearpreview = clearPreview;

@@ -2,7 +2,7 @@ const fetch = require("node-fetch");
 const argv = require('yargs').argv;
 const ApiResponse = require("./apiResponse");
 
-module.exports = async function(file_data, shop_host, deploy_prod) {
+module.exports = async function(file_data, shop_code, deploy_prod) {
   const file = JSON.parse(file_data)
 
   let url = 'https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert'
@@ -20,15 +20,15 @@ module.exports = async function(file_data, shop_host, deploy_prod) {
         "accept": "application/json",
         "authorization": `Token ${token}`,
         "content-type": "application/json",
-        "X-Shop-Host": shop_host
+        "X-Shop-Code": shop_code
       },
       body: file_data
     })
 
-    ApiResponse(response, shop_host, file)
+    return ApiResponse(response, shop_code, file, token, deploy_prod)
 
   } catch (error) {
-    console.log(`${shop_host} - Erro no envio do arquivo: ${file.path}`)
+    console.log(`${deploy_prod === true ? 'PROD' : 'STG'} ${shop_code} - Erro no envio do arquivo: ${file.path}`)
     return console.log(error)
   }
 }

@@ -36,10 +36,12 @@ module.exports = function() {
 
       if (distFile.includes('.liquid')) {
         file_data.body = fs.readFileSync(distFile, {encoding: 'utf-8' })
-        uploadLiquid(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+        const result = await uploadLiquid(JSON.stringify(file_data), argv.store)
+        console.log(result.message)
       } else {
         file_data.body = fs.readFileSync(distFile, {encoding: 'base64' })
-        uploadAsset(JSON.stringify(file_data), `${argv.store}.vnda.dev`)
+        const result = await uploadAsset(JSON.stringify(file_data), argv.store)
+        console.log(result.message)
       }
 
     }

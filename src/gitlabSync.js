@@ -19,12 +19,12 @@ const GitlabSync = {
       repoPath = `git@gitlab.com:vnda/ag-ncias/${argv.agent.toLowerCase()}/${argv.store}.git`
     }
 
-    console.log(`Remote origin: ${repoPath}`)
+    console.log(`--> BUILD: Remote origin: ${repoPath}\n`)
 
     // Commita os arquivos alterados
     const status = await git.status()
     if (!status.isClean()) {
-      console.log(`Realizando o commit dos arquivos pendentes...`)
+      console.log(`--> BUILD: Realizando o commit dos arquivos pendentes...\n`)
       const date = new Date()
       await git.add(['.'])
       await git.commit(`Deploy ${date.getDay()}/${date.getMonth()}/${date.getFullYear()}`)
@@ -42,6 +42,8 @@ const GitlabSync = {
 
     if (hasAutoDeployBranch) {
       await git.checkout(AUTO_BRANCH_NAME, {})
+      console.log('--> BUILD: Atualizando branch de auto-deploy. Por favor, verifique necessidade de autenticação...\n')
+      execSync(`cd ../${argv.store} && git pull ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
     } else {
       await git.checkoutLocalBranch(AUTO_BRANCH_NAME)
     }
@@ -54,19 +56,19 @@ const GitlabSync = {
     })
     
     if (!hasRemote) {
-      console.log('Criando remote origin...')
+      console.log('--> BUILD: Criando remote origin...\n')
       await git.addRemote(AUTO_BRANCH_NAME, repoPath)
     }
 
     // Faz o push
     try {
-      console.log('Realizando o push para o gitlab...')
+      console.log('--> BUILD: Realizando o push para o gitlab...\n')
       execSync(`cd ../${argv.store} && git push --set-upstream ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
       await git.checkout(currentBranch, {})
-      console.log('\n Envio dos arquivos para o gitlab finalizado com sucesso.\n')
+      console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.\n')
       return true
     } catch (error) {
-      console.log('\n Erro no envio dos arquivos para o gitlab.\n')
+      console.log('\n--> BUILD: Erro no envio dos arquivos para o gitlab.\n')
       console.log(error.message);
       
       await git.checkout(currentBranch, {})
@@ -82,7 +84,7 @@ const GitlabSync = {
       return false
     }
 
-    console.log(`--> Iniciando o envio dos arquivos para o gitlab...\n`)
+    console.log(`--> BUILD: Iniciando o envio dos arquivos para o gitlab...\n`)
     const done = GitlabSync.handleCommitPush()
     return done
   }
