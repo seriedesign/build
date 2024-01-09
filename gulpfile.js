@@ -455,7 +455,15 @@ async function syncProduction(cb) {
     return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
   }
 
+  if (argv.codev1 == '' || argv.codev1 == ' ') {
+    return warningMessage(' Você possui codev1 definido, porém vazio!\n\n Verifique o parâmetro no package.json')
+  }
+
   console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
+
+  if (argv.codev1) {
+    console.log(`\n--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}`)
+  }
 
   if (argv.agent !== 'vnda') {
     const gitStatus = await gitlabSync.init()
@@ -480,12 +488,12 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), storeHost, isProd)
+      const result = await uploadLiquid(JSON.stringify(file_data), argv.codev1 || storeHost, isProd)
       console.log(result.message)
       if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), storeHost, isProd)
+      const result = await uploadAsset(JSON.stringify(file_data), argv.codev1 || storeHost, isProd)
       console.log(result.message)
       if (!result.ok) break
     }
