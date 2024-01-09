@@ -455,7 +455,17 @@ async function syncProduction(cb) {
     return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
   }
 
+  if (argv.codev1 == '' || argv.codev1 == ' ') {
+    return warningMessage(' Você possui codev1 definido, porém vazio!\n\n Verifique o parâmetro no package.json')
+  }
+
   console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
+
+  let prodShopCode = storeHost
+  if (argv.codev1 != '' && argv.codev1 != ' ' && argv.codev1 != 'undefined') {
+    prodShopCode = argv.codev1
+    console.log(`--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}\n`)
+  }
 
   if (argv.agent !== 'vnda') {
     const gitStatus = await gitlabSync.init()
@@ -471,7 +481,7 @@ async function syncProduction(cb) {
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
 
-    if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
+    if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints')) continue
 
     let file_data = {
       path: file.replace(`${outputFolder}/`, ''),
@@ -480,12 +490,12 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), storeHost, isProd)
+      const result = await uploadLiquid(JSON.stringify(file_data), prodShopCode, isProd)
       console.log(result.message)
       if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), storeHost, isProd)
+      const result = await uploadAsset(JSON.stringify(file_data), prodShopCode, isProd)
       console.log(result.message)
       if (!result.ok) break
     }
