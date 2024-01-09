@@ -461,8 +461,10 @@ async function syncProduction(cb) {
 
   console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
 
-  if (argv.codev1) {
-    console.log(`\n--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}`)
+  let prodShopCode = storeHost
+  if (argv.codev1 != '' && argv.codev1 != ' ' && argv.codev1 != 'undefined') {
+    prodShopCode = argv.codev1
+    console.log(`--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}\n`)
   }
 
   if (argv.agent !== 'vnda') {
@@ -479,7 +481,7 @@ async function syncProduction(cb) {
   for (let index = 0; index < files.length; index++) {
     const file = files[index];
 
-    if (file.includes('noMinifiedFolder') || file.includes('index.md')) continue
+    if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints')) continue
 
     let file_data = {
       path: file.replace(`${outputFolder}/`, ''),
@@ -488,12 +490,12 @@ async function syncProduction(cb) {
 
     if (file.includes('.liquid')) {
       file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), argv.codev1 || storeHost, isProd)
+      const result = await uploadLiquid(JSON.stringify(file_data), prodShopCode, isProd)
       console.log(result.message)
       if (!result.ok) break
     } else {
       file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), argv.codev1 || storeHost, isProd)
+      const result = await uploadAsset(JSON.stringify(file_data), prodShopCode, isProd)
       console.log(result.message)
       if (!result.ok) break
     }
