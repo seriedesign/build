@@ -15,6 +15,28 @@ Os scripts previstos na build já estão configurados no package.json de cada lo
 | `npm run deploy` | Refaz a pasta dist, recompilando todos os arquivos, e envia para o servidor no bucket de **produção** |
 | `npm run clearpreview` | _Não adicionado por padrão nas lojas_, precisa ser adicionado manualmente, seguindo o padrão dos demais. Remove os arquivos do preview especificado, mas também possui alguns comandos adicionais (ver abaixo) |
 
+&nbsp;
+
+## Lojas v2
+
+Adicionar no package.json da loja, dentro das configs, o parâmetro _codev1_. O valor dele deve ser o shop code do v1 da loja.
+
+Isto é necessário porque o novo ambiente de v2 é aberto somente em _staging_ (e, por consequência, é gerado um novo shop code para o v2), mas em _production_ continua valendo o shop code antigo. Este novo parâmetro no package.json define qual é o shop code original do v1, para que o deploy seja feito para o code correto.
+
+Exemplo:
+```
+"name": "bolovo2",
+"repository": "gitlab:vnda/setup/bolovo2",
+version": "3.0.0",
+"config": {
+  "liquid": "4.0.3",
+  "url": "https://www.bolovo.com.br/",
+  "debug": "true",
+  "codev1": "bolovo"
+},
+```
+
+&nbsp;
 
 ## Previews
 
@@ -30,14 +52,11 @@ Se o preview é novo, execute primeiro o script de `sync` para popular o ambient
 
 ### Utilizando o script clearpreview
 
-Quando tiver um preview definido no arquivo .env do store, este comando **apagará todos os arquivos deste preview**.
-
-&nbsp;
+Quando tiver um preview definido no arquivo .env do store, executar o script clearpreview **apagará todos os arquivos deste preview**.
 
 ```
 PREVIEW=list-all
 ```
-
 Ao rodar o comando clearpreview com este valor na variável, exibirá uma lista de todos os previews encontrados
 
 &nbsp;
@@ -45,5 +64,4 @@ Ao rodar o comando clearpreview com este valor na variável, exibirá uma lista 
 ```
 PREVIEW=clear-all
 ```
-
 Ao rodar o comando clearpreview com este valor na variável, apagará os arquivos de **todos os previews exitentes**
