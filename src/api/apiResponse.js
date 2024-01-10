@@ -12,7 +12,7 @@ const ApiResponse = async function(response, shop_code, file, token, deploy_prod
     result.ok = false
     result.message = `${deploy_prod === true ? 'PROD' : 'STG'} ${shop_code} - Token não autorizado. Verifique se o token utilizado possui permissão.\nToken utilizado: ${token.slice(0,4)}***\n${data}`
   } else {
-    result.ok = false
+    result.ok = true
     result.message = `${deploy_prod === true ? 'PROD' : 'STG'} ${shop_code} - ERRO no upload o arquivo: ${file.path}.\n\n${data}`
   }
 

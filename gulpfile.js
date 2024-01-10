@@ -462,7 +462,7 @@ async function syncProduction(cb) {
   console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
 
   let prodShopCode = storeHost
-  if (argv.codev1 != '' && argv.codev1 != ' ' && argv.codev1 != 'undefined') {
+  if (argv.codev1 != '' && argv.codev1 != ' ' && argv.codev1 != 'undefined' && argv.codev1 != undefined) {
     prodShopCode = argv.codev1
     console.log(`--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}\n`)
   }
