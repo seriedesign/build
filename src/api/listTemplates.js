@@ -8,7 +8,7 @@ module.exports = async function() {
     const response = await fetch('https://api.sandbox.vnda.com.br/api/v2/templates', {
       headers: {
         "accept": "application/json",
-        "authorization": `Token ${argv.stgtoken}`,
+        "authorization": `Bearer ${argv.stgtoken}`,
         "content-type": "application/json",
         "X-Shop-Host": `${argv.store}.vnda.dev`
       },

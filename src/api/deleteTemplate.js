@@ -7,7 +7,7 @@ module.exports = async function(file_path) {
       method: 'DELETE',
       headers: {
         "accept": "application/json",
-        "authorization": `Token ${argv.stgtoken}`,
+        "authorization": `Bearer ${argv.stgtoken}`,
         "content-type": "application/json",
         "X-Shop-Host": `${argv.store}.vnda.dev`
       },
