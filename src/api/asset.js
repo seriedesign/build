@@ -18,7 +18,7 @@ module.exports = async function(file_data, shop_code, deploy_prod) {
       method: 'POST',
       headers: {
         "accept": "application/json",
-        "authorization": `Token ${token}`,
+        "authorization": `Bearer ${token}`,
         "content-type": "application/json",
         "X-Shop-Code": shop_code
       },
