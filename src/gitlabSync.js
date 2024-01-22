@@ -19,34 +19,30 @@ const GitlabSync = {
       repoPath = `git@gitlab.com:vnda/ag-ncias/${argv.agent.toLowerCase()}/${argv.store}.git`
     }
 
-    console.log(`--> BUILD: Remote origin: ${repoPath}\n`)
+    console.log(`--> BUILD: Remote origin ${repoPath}\n`)
 
     // Commita os arquivos alterados
     const status = await git.status()
     if (!status.isClean()) {
       console.log(`--> BUILD: Realizando o commit dos arquivos pendentes...\n`)
-      const date = new Date()
+      const timestamp = Date.now()
+      const date = new Date(timestamp)
       await git.add(['.'])
-      await git.commit(`Deploy ${date.getDay()}/${date.getMonth()}/${date.getFullYear()}`)
+      await git.commit(`Deploy ${date.getDay()}/${date.getMonth() + 1}/${date.getFullYear()}`)
     }
 
     // Muda branch para deploy automatizado
     const branchList = await git.branchLocal()
     const currentBranch = branchList.current
-    let hasAutoDeployBranch = false
-    branchList.all.forEach(branch => {
+    for (const branch of branchList.all) {
+      console.log('-- branch: ', branch)
       if (branch === AUTO_BRANCH_NAME) {
-        hasAutoDeployBranch = true
+        console.log('--> Apagando branch auto-deploy... \n')
+        await git.deleteLocalBranch(AUTO_BRANCH_NAME, true)
       }
-    })
-
-    if (hasAutoDeployBranch) {
-      await git.checkout(AUTO_BRANCH_NAME, {})
-      console.log('--> BUILD: Atualizando branch de auto-deploy. Por favor, verifique necessidade de autenticação...\n')
-      execSync(`cd ../${argv.store} && git pull ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
-    } else {
-      await git.checkoutLocalBranch(AUTO_BRANCH_NAME)
     }
+
+    await git.checkoutLocalBranch(AUTO_BRANCH_NAME)
 
     // Adiciona o remote local, caso não tenha
     const remotes = await git.getRemotes()
@@ -63,7 +59,7 @@ const GitlabSync = {
     // Faz o push
     try {
       console.log('--> BUILD: Realizando o push para o gitlab...\n')
-      execSync(`cd ../${argv.store} && git push --set-upstream ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
+      execSync(`cd ../${argv.store} && git push --force --set-upstream ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
       await git.checkout(currentBranch, {})
       console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.\n')
       return true
