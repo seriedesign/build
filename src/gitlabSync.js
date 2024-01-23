@@ -65,11 +65,11 @@ const GitlabSync = {
     
     if (haveToFetch) {
       try {
-        console.log('\n--> BUILD: Buscando informações do remote auto-deploy. Por favor, autentique caso necessário...')
+        console.log('\n--> BUILD: Buscando informações do remote auto-deploy. Por favor, autentique caso necessário...\n')
         execSync(`cd ../${argv.store} && git fetch auto-deploy`, { stdio: [0, 1, 2] })
   
       } catch (error) {
-        console.log('--> BUILD: Repositório remoto para auto-deploy não encontrado. Processo de criação será executado mais adiante.')
+        console.log('\n--> BUILD: Repositório remoto para auto-deploy não encontrado. Caso você tenha autenticado corretamente e o gitlab apresentou erro "fatal: could not read from remote repository", aguarde o processo de criação, que será executado numa etapa adiante. Se você não autenticou corretamente, a etapa de criação futura poderá gerar erro.\n')
       }
     }
 
@@ -92,7 +92,7 @@ const GitlabSync = {
 
     // Faz o push
     try {
-      console.log('\n--> BUILD: Enviando o código para a branch de auto-deploy...')
+      console.log('\n--> BUILD: Enviando o código para a branch de auto-deploy. Por favor, autentique caso necessário...')
       execSync(`cd ../${argv.store} && git push --force ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
       await git.checkout(currentBranch, {})
       console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.')

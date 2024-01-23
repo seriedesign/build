@@ -475,8 +475,6 @@ async function syncProduction(cb) {
 
   const isProd = true
 
-  return warningMessage(' Sync Production finalizado.')
-
   // Arquivos
   const files = await getFileList(outputFolder)
 
