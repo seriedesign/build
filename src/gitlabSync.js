@@ -44,7 +44,6 @@ const GitlabSync = {
 
     // Adiciona o remote local, caso não tenha
     const remotes = await git.getRemotes()
-    console.log('-- remotes:', remotes)
     let hasRemote = false
     remotes.forEach(remote => {
       if (remote.name === AUTO_BRANCH_NAME) hasRemote = true
@@ -55,9 +54,26 @@ const GitlabSync = {
       await git.addRemote(AUTO_BRANCH_NAME, repoPath)
     }
 
+    // Busca por atualizações gerais em todos os remotes, através de git fetch
+    const remotesForFetch = await git.branch({ '-r': true })
+    let haveToFetch = true
+    remotesForFetch.all.forEach(remote => {
+      if (remote.includes('auto-deploy/')) haveToFetch = false
+    })
+    
+    if (haveToFetch) {
+      console.log('--> Buscando informações dos remotes. Por favor, autentique caso necessário...\n')
+      try {
+        execSync(`cd ../${argv.store} && git fetch --all`, { stdio: [0, 1, 2] })
+      } catch (error) {
+        console.log('--> Erro no fetch')
+        console.log(error)
+      }
+    }
+
     // Verifica se já existe branch main e cria, caso não tenha
     const remoteBranches = await git.branch({ '-r': true })
-    console.log('remote branches:', remoteBranches.all)
+    console.log('\n remote branches:', remoteBranches.all)
     if (!remoteBranches.all.includes('auto-deploy/main')) {
       try {
         console.log('--> BUILD: Repositório não encontrado, ou branch main não encontrada. Criando...\n')
