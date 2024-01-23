@@ -13,18 +13,20 @@ const git = simpleGit(outputFolder, { binary: 'git' })
 const GitlabSync = {
 
   handleCommitPush: async function() {
+    console.log(`\n--> BUILD: Iniciando o envio dos arquivos para o gitlab...`)
+
     // garante que usa o remote correto
     let repoPath = `git@gitlab.com:vnda/setup/${argv.store}.git`
     if (argv.agent !== 'vnda') {
       repoPath = `git@gitlab.com:vnda/ag-ncias/${argv.agent.toLowerCase()}/${argv.store}.git`
     }
 
-    console.log(`--> BUILD: Remote origin ${repoPath}\n`)
+    console.log(`\n--> BUILD: Remote origin ${repoPath}`)
 
     // Commita os arquivos alterados
     const status = await git.status()
     if (!status.isClean()) {
-      console.log(`--> BUILD: Realizando o commit dos arquivos pendentes...\n`)
+      console.log(`\n--> BUILD: Realizando o commit dos arquivos pendentes...`)
       const timestamp = Date.now()
       const date = new Date(timestamp)
       await git.add(['.'])
@@ -50,7 +52,7 @@ const GitlabSync = {
     })
 
     if (!hasRemote) {
-      console.log('--> BUILD: Criando remote origin...\n')
+      console.log(`\n--> BUILD: Remote para ${AUTO_BRANCH_NAME} não encontrado. Criando remote...\n`)
       await git.addRemote(AUTO_BRANCH_NAME, repoPath)
     }
 
@@ -62,24 +64,26 @@ const GitlabSync = {
     })
     
     if (haveToFetch) {
-      console.log('--> Buscando informações dos remotes. Por favor, autentique caso necessário...\n')
       try {
-        execSync(`cd ../${argv.store} && git fetch --all`, { stdio: [0, 1, 2] })
+        console.log('\n--> BUILD: Buscando informações do remote auto-deploy. Por favor, autentique caso necessário...')
+        execSync(`cd ../${argv.store} && git fetch auto-deploy`, { stdio: [0, 1, 2] })
+  
       } catch (error) {
-        console.log('--> Erro no fetch')
-        console.log(error)
+        console.log('--> BUILD: Repositório remoto para auto-deploy não encontrado. Processo de criação será executado mais adiante.')
       }
     }
 
     // Verifica se já existe branch main e cria, caso não tenha
     const remoteBranches = await git.branch({ '-r': true })
-    console.log('\n remote branches:', remoteBranches.all)
+
+    console.log('\n--> BUILD: Branches remotos encontrados:', remoteBranches.all)
+
     if (!remoteBranches.all.includes('auto-deploy/main')) {
       try {
-        console.log('--> BUILD: Repositório não encontrado, ou branch main não encontrada. Criando...\n')
+        console.log('\n--> BUILD: Repositório para auto-deploy não encontrado. Criando o repositório, por favor autentique caso necessário...')
         execSync(`cd ../${argv.store} && git push ${AUTO_BRANCH_NAME} main`, { stdio: [0, 1, 2] })
       } catch (error) {
-        console.log('\n--> BUILD: Erro ao criar o repositório no gitlab.\n')
+        console.log('\n--> BUILD: Erro ao criar o repositório para auto-deploy no gitlab.')
         console.log(error.message);
         await git.checkout(currentBranch, {})
         return false
@@ -88,13 +92,13 @@ const GitlabSync = {
 
     // Faz o push
     try {
-      console.log('--> BUILD: Realizando o push para o gitlab...\n')
+      console.log('\n--> BUILD: Enviando o código para a branch de auto-deploy...')
       execSync(`cd ../${argv.store} && git push --force ${AUTO_BRANCH_NAME} ${AUTO_BRANCH_NAME}`, { stdio: [0, 1, 2] })
       await git.checkout(currentBranch, {})
-      console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.\n')
+      console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.')
       return true
     } catch (error) {
-      console.log('\n--> BUILD: Erro no envio dos arquivos para o gitlab.\n')
+      console.log('\n--> BUILD: Erro no envio dos arquivos para o gitlab.')
       console.log(error.message);
       
       await git.checkout(currentBranch, {})
@@ -110,7 +114,6 @@ const GitlabSync = {
       return false
     }
 
-    console.log(`--> BUILD: Iniciando o envio dos arquivos para o gitlab...`)
     const done = GitlabSync.handleCommitPush()
     return done
   }
