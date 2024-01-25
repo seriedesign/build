@@ -76,7 +76,7 @@ Se o preview é novo, execute primeiro o script de `sync` para popular o ambient
 
 Este script permite apagar os arquivos de um preview no servidor, para remover código desnecessário uma vez que o script foi encerrado.
 
-Ao rodar este script, ele irá **apgar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa ter um preview definido no aquivo .env_ para que esse script funciona.
+Ao rodar este script, ele irá **apagar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa ter um preview definido no aquivo .env_ para que esse script funcione corretamente.
 
 &nbsp;
 
@@ -85,11 +85,11 @@ Além do nome do preview, também tem a opção de usar 2 keywords de auxílio n
 ```
 PREVIEW=list-all
 ```
-Ao rodar o comando clearpreview com este valor na variável, exibirá uma lista de todos os previews encontrados
+Ao rodar o comando com este valor na variável, exibirá uma lista de todos os previews encontrados neste store.
 
 &nbsp;
 
 ```
 PREVIEW=clear-all
 ```
-Ao rodar o comando clearpreview com este valor na variável, apagará os arquivos de **todos os previews exitentes**
+Ao rodar o comando com este valor na variável, apagará os arquivos de **todos os previews exitentes** neste store.
