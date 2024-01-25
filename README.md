@@ -23,7 +23,7 @@ Os scripts previstos na build já estão configurados no package.json de cada lo
 
 Você pode limitar a quantidade de arquivos que o script de `deploy` envia para o servidor, através da variável global _RULES_. Você pode passar uma lista de **nomes de arquivos**, ou uma lista dos **tipos** que deseja subir, e o script executará o upload somente dos arquivos que condizem com a regra.
 
-**Exemplo de definição de regras no arquivo .env:
+**Exemplo de definição de regras no arquivo .env**:
 ```
 RULES=js,layout.liquid,home.css
 ```
