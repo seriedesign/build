@@ -33,9 +33,17 @@ const GitlabSync = {
       await git.commit(`Deploy ${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`)
     }
 
-    // Recria a branch de auto-deploy
+    // Garante que a branch atual não é a branch de auto-deploy
     const branchList = await git.branchLocal()
-    const currentBranch = branchList.current
+    const defaultEntry = branchList.all.filter(branch => {
+      if (branch == 'main' || branch == 'master') return branch
+    })[0]
+
+    const currentBranch = branchList.current == 'auto-deploy' ? defaultEntry : branchList.current
+
+    await git.checkout(currentBranch)
+
+    // Recria a branch de auto-deploy
     for (const branch of branchList.all) {
       if (branch === AUTO_BRANCH_NAME) {
         await git.deleteLocalBranch(AUTO_BRANCH_NAME, true)
