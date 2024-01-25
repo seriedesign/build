@@ -2,6 +2,8 @@
 
 Para saber mais sobre o nosso ambiente de desenvolvimento, acesse nosso [Portal de desenvolvedor](https://developers.vnda.com.br/docs/ambiente-de-desenvolvimento)
 
+&nbsp;
+
 ## Scripts previstos na Build
 
 Os scripts previstos na build já estão configurados no package.json de cada loja. Caso precise atualizar uma loja antiga, seguir os passos dentro da pasta sample_scripts. Garanta que você tenha um token de desenvolvedor configurado e ativo na loja, do contrário os scripts não irão funcionar.
@@ -58,6 +60,8 @@ version": "3.0.0",
 
 Os previews são um recurso de staging que permite ter múltiplas visualizações do mesmo store, onde cada uma delas utilizará os arquivos e assets específicos do preview definido.
 
+&nbsp;
+
 ### Definindo um preview
 
 No arquivo .env da loja, defina o nome do preview na variável de ambiente
@@ -66,11 +70,15 @@ PREVIEW=nomedopreview
 ```
 Se o preview é novo, execute primeiro o script de `sync` para popular o ambiente com os arquivos. Depois, a programação segue normalmente com o script `dev`
 
+&nbsp;
+
 ### Utilizando o script clearpreview
 
 Este script permite apagar os arquivos de um preview no servidor, para remover código desnecessário uma vez que o script foi encerrado.
 
 Ao rodar este script, ele irá **apgar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa ter um preview definido no aquivo .env_ para que esse script funciona.
+
+&nbsp;
 
 Além do nome do preview, também tem a opção de usar 2 keywords de auxílio no processo:
 
