@@ -5,36 +5,37 @@ const uploadLiquid = require('./api/liquid');
 
 async function uploadProduction(files, prodShopCode, outputFolder) {
   const isProd = true
-  const rules = argv['upload-types']
+  const paramRules = argv['upload-rules']
 
   // Tipos de arquivos para subir
-  let types = []
+  let uploadRules = []
 
-  if (rules != undefined && rules != 'undefined') {
+  if (paramRules != undefined && paramRules != 'undefined') {
 
-    const rulesList = rules.split(',')
-
-    console.log('\n--> rules:', rulesList)
-
+    const rulesList = paramRules.split(',')
     rulesList.forEach(rule => {
       switch (rule) {
-        case 'js':
-          types.push('.js')
+        case 'js' || '.js':
+          uploadRules.push('.js')
           break;
-        case 'css':
-          types.push('.css')
+        case 'css' || '.css' || 'scss' || '.scss':
+          uploadRules.push('.css')
           break;
-        case 'liquid':
-          types.push('.liquid')
+        case 'liquid' || '.liquid':
+          uploadRules.push('.liquid')
       }
     })
 
     // Pode receber nome de arquivo específico
     rulesList.forEach(rule => {
       if (rule.includes('.')) {
-        types.push(rule.replace('.scss', '.css'))
+        uploadRules.push(rule.replace('.scss', '.css'))
       }
     })
+  }
+
+  if (uploadRules.length > 0) {
+    console.log('--> Regras encontradas para upload condicionado: ', uploadRules, '\n')
   }
 
   // Arquivos
@@ -44,16 +45,15 @@ async function uploadProduction(files, prodShopCode, outputFolder) {
     const filename = file.split('/').pop().replace('.map', '')
     let allowUpload = false
 
-    if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints')) continue
+    if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints') || file.includes('_above.css')) continue
 
     // Verifica se o arquivo deve subir, com base nas regras passadas no script
-    if (rules == undefined || rules == 'undefined') allowUpload = true
-    if (types.includes(fileType)) allowUpload = true
+    if (paramRules == undefined || paramRules == 'undefined') allowUpload = true
+    if (uploadRules.includes(fileType)) allowUpload = true
     
-    if (rules != undefined && rules != 'undefined') {
-      const rulesList = rules.split(',')
-      rulesList.forEach(rule => {
-        if (rule.includes('.') && rule.includes(filename)) {
+    if (paramRules != undefined && paramRules != 'undefined') {
+      uploadRules.forEach(rule => {
+        if (rule.includes('.') && filename.includes(rule)) {
           allowUpload = true
         }
       })
