@@ -17,6 +17,22 @@ Os scripts previstos na build já estão configurados no package.json de cada lo
 
 &nbsp;
 
+## Upload condicional de arquivos
+
+Você pode limitar a quantidade de arquivos que o script de `deploy` envia para o servidor, através da variável global _RULES_. Você pode passar uma lista de **nomes de arquivos**, ou uma lista dos **tipos** que deseja subir, e o script executará o upload somente dos arquivos que condizem com a regra.
+
+**Exemplo de definição de regras no arquivo .env:
+```
+RULES=js,layout.liquid,home.css
+```
+
+***Tipos de arquivos que você pode passar na lista***
+- `js`
+- `css`
+- `liquid`
+
+&nbsp;
+
 ## Lojas v2
 
 Adicionar no package.json da loja, dentro das configs, o parâmetro _codev1_. O valor dele deve ser o shop code do v1 da loja.
@@ -52,7 +68,11 @@ Se o preview é novo, execute primeiro o script de `sync` para popular o ambient
 
 ### Utilizando o script clearpreview
 
-Quando tiver um preview definido no arquivo .env do store, executar o script clearpreview **apagará todos os arquivos deste preview**.
+Este script permite apagar os arquivos de um preview no servidor, para remover código desnecessário uma vez que o script foi encerrado.
+
+Ao rodar este script, ele irá **apgar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa ter um preview definido no aquivo .env_ para que esse script funciona.
+
+Além do nome do preview, também tem a opção de usar 2 keywords de auxílio no processo:
 
 ```
 PREVIEW=list-all
