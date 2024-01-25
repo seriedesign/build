@@ -8,6 +8,7 @@ const del = require('del');
 const replace = require('gulp-replace');
 const uploadAsset = require('./src/api/asset');
 const uploadLiquid = require('./src/api/liquid');
+const uploadProduction = require('./src/syncProduction.js');
 const inlinesource = require('gulp-inline-source');
 var concat = require('gulp-concat');
 
@@ -473,33 +474,9 @@ async function syncProduction(cb) {
       return warningMessage(' Erro no upload dos arquivos para o Gitlab!\n\n Verifique os logs anteriores para identificar o problema.')
   }
 
-  const isProd = true
-
-  // Arquivos
   const files = await getFileList(outputFolder)
 
-  for (let index = 0; index < files.length; index++) {
-    const file = files[index];
-
-    if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints')) continue
-
-    let file_data = {
-      path: file.replace(`${outputFolder}/`, ''),
-      body: ''
-    }
-
-    if (file.includes('.liquid')) {
-      file_data.body = fs.readFileSync(file, {encoding: 'utf-8' })
-      const result = await uploadLiquid(JSON.stringify(file_data), prodShopCode, isProd)
-      console.log(result.message)
-      if (!result.ok) break
-    } else {
-      file_data.body = fs.readFileSync(file, {encoding: 'base64' })
-      const result = await uploadAsset(JSON.stringify(file_data), prodShopCode, isProd)
-      console.log(result.message)
-      if (!result.ok) break
-    }
-  }
+  await uploadProduction(files, prodShopCode, outputFolder)
 
   return warningMessage(' Sync Production finalizado.')
 }
