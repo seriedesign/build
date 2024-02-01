@@ -86,7 +86,7 @@ const GitlabSync = {
 
     console.log('\n--> BUILD: Branches remotos encontrados:', remoteBranches.all)
 
-    if (!remoteBranches.all.includes('auto-deploy/main')) {
+    if (!remoteBranches.all.includes('auto-deploy/main') && !remoteBranches.all.includes('origin/main')) {
       try {
         console.log('\n--> BUILD: Repositório para auto-deploy não encontrado. Criando o repositório, por favor autentique caso necessário...')
         execSync(`cd ../${argv.store} && git push ${AUTO_BRANCH_NAME} main`, { stdio: [0, 1, 2] })
