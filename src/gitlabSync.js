@@ -86,7 +86,7 @@ const GitlabSync = {
 
     console.log('\n--> BUILD: Branches remotos encontrados:', remoteBranches.all)
 
-    if (!remoteBranches.all.includes(`${AUTO_REF_NAME}/main`) || !remoteBranches.all.includes(`${AUTO_REF_NAME}/master`)) {
+    if (!remoteBranches.all.includes(`${AUTO_REF_NAME}/main`) && !remoteBranches.all.includes(`${AUTO_REF_NAME}/master`)) {
       try {
         console.log(`\n--> BUILD: Repositório para ${AUTO_REF_NAME} não encontrado. Criando o repositório, por favor autentique caso necessário...`)
         execSync(`cd ../${argv.store} && git push ${AUTO_REF_NAME} main`, { stdio: [0, 1, 2] })
