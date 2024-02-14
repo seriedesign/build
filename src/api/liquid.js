@@ -1,15 +1,15 @@
+require('dotenv').config()
 const fetch = require("node-fetch");
-const argv = require('yargs').argv;
 const ApiResponse = require("./apiResponse");
 
 module.exports = async function(file_data, shop_code, deploy_prod) {
   const file = JSON.parse(file_data)
 
   let url = 'https://api.sandbox.vnda.com.br/api/v2/templates/upsert'
-  let token = argv.stgtoken
+  let token = process.env.STGTOKEN
   if (deploy_prod && deploy_prod === true) {
     url = 'https://api.vnda.com.br/api/v2/templates/upsert'
-    token = argv.prodtoken
+    token = process.env.PRODTOKEN
   }
 
   try {

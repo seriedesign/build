@@ -1,3 +1,4 @@
+require('dotenv').config()
 const path = require('path')
 const argv = require('yargs').argv;
 const execSync = require('child_process').execSync
@@ -17,8 +18,8 @@ const GitlabSync = {
 
     // garante que usa o remote correto
     let repoPath = `git@gitlab.com:vnda/setup/${argv.store}.git`
-    if (argv.agent !== 'vnda') {
-      repoPath = `git@gitlab.com:vnda/ag-ncias/${argv.agent.toLowerCase()}/${argv.store}.git`
+    if (process.env.AGENT !== 'vnda') {
+      repoPath = `git@gitlab.com:vnda/ag-ncias/${process.env.AGENT.toLowerCase()}/${argv.store}.git`
     }
 
     console.log(`\n--> BUILD: Remote origin ${repoPath}`)

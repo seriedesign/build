@@ -1,3 +1,4 @@
+require('dotenv').config()
 const fetch = require("node-fetch");
 const argv = require('yargs').argv;
 
@@ -7,7 +8,7 @@ module.exports = async function(file_path) {
       method: 'DELETE',
       headers: {
         "accept": "application/json",
-        "authorization": `Bearer ${argv.stgtoken}`,
+        "authorization": `Bearer ${process.env.STGTOKEN}`,
         "content-type": "application/json",
         "X-Shop-Host": `${argv.store}.vnda.dev`
       },
