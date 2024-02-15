@@ -23,7 +23,7 @@ module.exports = function() {
       }
 
       // Adiciona preview, caso tenha sido informado
-      if (argv.preview !== '') {
+      if (argv.preview !== undefined && argv.preview !== 'undefined' && argv.preview !== '') {
         pathName = `previews/${argv.preview}/${pathName}`
       }
 

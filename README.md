@@ -21,11 +21,11 @@ Os scripts previstos na build já estão configurados no package.json de cada lo
 
 ## Upload condicional de arquivos
 
-Você pode limitar a quantidade de arquivos que o script de `deploy` envia para o servidor, através da variável global _RULES_. Você pode passar uma lista de **nomes de arquivos**, ou uma lista dos **tipos** que deseja subir, e o script executará o upload somente dos arquivos que condizem com a regra.
+Você pode limitar a quantidade de arquivos que o script de `deploy` envia para o servidor, através da flag _--rules_, adicionada na chamada do script. Você pode passar uma lista de **nomes de arquivos**, ou uma lista dos **tipos** que deseja subir, e o script executará o upload somente dos arquivos que condizem com a regra.
 
 **Exemplo de definição de regras no arquivo .env**:
 ```
-RULES=js,layout.liquid,home.css
+npm run deploy -- --rules=js,layout.liquid,home.css
 ```
 
 ***Tipos de arquivos que você pode passar na lista***
@@ -64,9 +64,9 @@ Os previews são um recurso de staging que permite ter múltiplas visualizaçõe
 
 ### Definindo um preview
 
-No arquivo .env da loja, defina o nome do preview na variável de ambiente
+Na chamada dos scripts `dev` e `sync`, adicione a flag _--preview_ junto da chamada, contendo o nome do preview desejado:
 ```
-PREVIEW=nomedopreview
+npm run dev -- --preview=nome-preview
 ```
 Se o preview é novo, execute primeiro o script de `sync` para popular o ambiente com os arquivos. Depois, a programação segue normalmente com o script `dev`
 
@@ -76,20 +76,20 @@ Se o preview é novo, execute primeiro o script de `sync` para popular o ambient
 
 Este script permite apagar os arquivos de um preview no servidor, para remover código desnecessário uma vez que o script foi encerrado.
 
-Ao rodar este script, ele irá **apagar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa ter um preview definido no aquivo .env_ para que esse script funcione corretamente.
+Ao rodar este script, ele irá **apagar todos os arquivos do preview** que estiver definido no arquivo .env. _Precisa passar a flag --preview junto na execução do script_ para que esse script funcione corretamente.
 
 &nbsp;
 
 Além do nome do preview, também tem a opção de usar 2 keywords de auxílio no processo:
 
 ```
-PREVIEW=list-all
+npm run clearpreview -- --preview=list-all
 ```
 Ao rodar o comando com este valor na variável, exibirá uma lista de todos os previews encontrados neste store.
 
 &nbsp;
 
 ```
-PREVIEW=clear-all
+npm run clearpreview -- --preview=clear-all
 ```
 Ao rodar o comando com este valor na variável, apagará os arquivos de **todos os previews exitentes** neste store.

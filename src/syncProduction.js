@@ -5,7 +5,7 @@ const uploadLiquid = require('./api/liquid');
 
 async function uploadProduction(files, prodShopCode, outputFolder) {
   const isProd = true
-  const paramRules = argv['upload-rules']
+  const paramRules = argv['rules']
 
   // Tipos de arquivos para subir
   let uploadRules = []

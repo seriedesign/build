@@ -1,3 +1,4 @@
+require('dotenv').config();
 const { exec } = require('child_process');
 var spawn = require('child_process').spawn;
 const path = require('path');
@@ -452,7 +453,7 @@ async function syncProduction(cb) {
     return warningMessage(tokenStatus.message)
   }
 
-  if (argv.agent == 'undefined') {
+  if (process.env.AGENT == 'undefined') {
     return warningMessage(` Agente não definido!\n\n Coloque corretamente a variável AGENT no arquivo .env`)
   }
 
@@ -460,7 +461,7 @@ async function syncProduction(cb) {
     return warningMessage(' Você possui codev1 definido, porém vazio!\n\n Verifique o parâmetro no package.json')
   }
 
-  console.log(`\n--> Store: ${storeHost} | Agent: ${argv.agent}\n`);
+  console.log(`\n--> Store: ${storeHost} | Agent: ${process.env.AGENT}\n`);
 
   let prodShopCode = storeHost
   if (argv.codev1 != '' && argv.codev1 != ' ' && argv.codev1 != 'undefined' && argv.codev1 != undefined) {
@@ -468,7 +469,7 @@ async function syncProduction(cb) {
     console.log(`--> codev1 encontrado! Esta loja é um v2. codev1: ${argv.codev1}\n`)
   }
 
-  if (argv.agent !== 'vnda') {
+  if (process.env.AGENT !== 'vnda') {
     const gitStatus = await gitlabSync.init()
     if (!gitStatus)
       return warningMessage(' Erro no upload dos arquivos para o Gitlab!\n\n Verifique os logs anteriores para identificar o problema.')
@@ -536,9 +537,11 @@ function watchFiles() {
   if (!tokenStatus.ok) {
     return warningMessage(tokenStatus.message)
   }
+  
+  const preview = argv.preview || ''
 
-  let text = ` Sincronizando o staging:\n https://${argv.preview !== '' ? `${argv.preview}--` : ''}${storeHost}.vnda.dev`
-  if (argv.preview !== '') text = ` >> Preview em uso: ${argv.preview}\n\n` + text
+  let text = ` Sincronizando o staging:\n https://${preview !== '' ? `${preview}--` : ''}${storeHost}.vnda.dev`
+  if (preview !== '') text = ` >> Preview em uso: ${preview}\n\n` + text
   warningMessage(text)
 
   gulp.watch(paths.liquids.src).on('change', liquids);
