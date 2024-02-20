@@ -424,7 +424,7 @@ async function syncEnvironment(cb) {
 
     // Adiciona preview, caso tenha sido informado
     let pathName = file.replace(`${outputFolder}/`, '')
-    if (argv.preview !== '') {
+    if (argv.preview !== undefined && argv.preview !== 'undefined' && argv.preview !== '') {
       pathName = `previews/${argv.preview}/${pathName}`
     }
 
