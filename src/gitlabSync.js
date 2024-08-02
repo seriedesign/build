@@ -42,6 +42,11 @@ const GitlabSync = {
 
     const currentBranch = branchList.current == AUTO_REF_NAME ? defaultEntry : branchList.current
 
+    if (currentBranch == AUTO_REF_NAME) {
+      warningMessage(`BUILD: Branch atual é a branch de auto-deploy. Mudando para a branch principal...`)
+      return false
+    }
+
     await git.checkout(currentBranch)
 
     // Recria a branch de auto-deploy
