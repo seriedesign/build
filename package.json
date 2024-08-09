@@ -27,7 +27,8 @@
     "vinyl-named": "^1.1.0",
     "webpack": "^5.63.0",
     "webpack-stream": "^7.0.0",
-    "yargs": "^15.4.1"
+    "yargs": "^15.4.1",
+    "@swc/core": "^1.7.6"
   },
   "browserslist": [
     "cover 95%"

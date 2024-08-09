@@ -205,10 +205,14 @@ function javascripts(file) {
               },
               devtool: 'source-map',
               stats: 'minimal',
+              externals: {
+                swiper: 'Swiper',
+              },
               optimization: {
                 minimize: true,
                 minimizer: [
                   new TerserPlugin({
+                    minify: TerserPlugin.swcMinify,
                     parallel: true,
                     extractComments: false,
                     terserOptions: {
@@ -243,7 +247,7 @@ function compileAllMinifiedJavascripts() {
     .pipe(gulp.dest(paths.javascripts.dist));
 }
 
-function compileAllJavascripts() {
+function compileAllJavascripts(cb) {
   return gulp
     .src([
       `../${storeHost}/assets/javascripts/!(*.min).js`,
@@ -255,6 +259,9 @@ function compileAllJavascripts() {
         mode: 'production',
         devtool: 'source-map',
         stats: 'minimal',
+        externals: {
+          swiper: 'Swiper',
+        },
         output: {
           filename: '[name].js',
           chunkFilename: '[name].js',
@@ -263,6 +270,7 @@ function compileAllJavascripts() {
           minimize: true,
           minimizer: [
             new TerserPlugin({
+              minify: TerserPlugin.swcMinify,
               parallel: true,
               extractComments: false,
               terserOptions: {
