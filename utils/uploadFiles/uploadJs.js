@@ -1,0 +1,65 @@
+import fs from 'fs';
+import { glob } from 'glob';
+import fetch from 'node-fetch';
+
+const uploadJs = async function(storePath, storeName, token, deploy_prod) {
+    const jSEntryPoints = `${storePath}/dist/public/javascripts/**/*.js`;
+    const paths = await glob(jSEntryPoints, { absolute: true });
+    let shopCode = storeName;
+
+    const uploadPromises = paths.map(async (file) => {
+        const stats = await fs.promises.stat(file);
+        if (stats.isDirectory()) {
+            return;
+        }
+
+        const data = await fs.promises.readFile(file, { encoding: 'base64' });
+        let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
+
+        const file_data = {
+            path: path,
+            body: data
+        };
+
+        let url = 'https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert';
+
+        if (deploy_prod && deploy_prod === true) {
+            url = 'https://api.vnda.com.br/api/v2/site_assets/upsert'
+            token = process.env.PRODTOKEN
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        try {
+            await fetch(url, {
+                method: 'POST',
+                headers: {
+                    "accept": "application/json",
+                    "authorization": `Bearer ${token}`,
+                    "content-type": "application/json",
+                    "X-Shop-Code": shopCode
+                },
+                body: JSON.stringify(file_data)
+            });
+
+            return;
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                console.log(`Timeout ao enviar o arquivo: ${file}`);
+            } else {
+                console.log(`Erro no envio do arquivo: ${file}`);
+            }
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    });
+
+    try {
+        await Promise.all(uploadPromises);
+    } catch (error) {
+        console.log('Error in uploading JS files.', error);
+    }
+}
+
+export default uploadJs;

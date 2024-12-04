@@ -1,41 +1,28 @@
 {
   "name": "build",
-  "version": "2.0.0",
-  "author": "Vnda - Tecnologia em Ecommerce",
-  "engines": {
-    "node": "16"
-  },
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "index.js",
   "scripts": {},
-  "devDependencies": {
-    "autoprefixer": "^9.8.8",
-    "cssnano": "^5.0.10",
-    "del": "^5.1.0",
-    "dotenv": "^16.4.1",
-    "event-stream": "^4.0.1",
-    "gulp": "^4.0.2",
-    "gulp-concat": "^2.6.1",
-    "gulp-if": "^3.0.0",
-    "gulp-inline-source": "^4.0.0",
-    "gulp-postcss": "^9.0.1",
-    "gulp-remove-sourcemaps": "^1.0.1",
-    "gulp-replace": "^1.1.3",
-    "gulp-sass": "^5.0.0",
-    "node-fetch": "^2.7.0",
-    "sass": "^1.43.4",
-    "simple-git": "^3.20.0",
-    "terser-webpack-plugin": "^5.2.5",
-    "vinyl-named": "^1.1.0",
-    "webpack": "^5.63.0",
-    "webpack-stream": "^7.0.0",
-    "yargs": "^15.4.1"
-  },
-  "browserslist": [
-    "cover 95%"
-  ],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "-": "^0.0.1",
     "@marp-team/marp-cli": "^2.2.0",
     "@marp-team/marpit": "^2.4.1",
-    "D": "^1.0.0"
+    "@swc/core": "^1.7.26",
+    "autoprefixer": "^10.4.20",
+    "chokidar": "^4.0.1",
+    "cssnano": "^7.0.5",
+    "fs-extra": "^11.2.0",
+    "glob": "^11.0.0",
+    "inline-source": "^8.0.3",
+    "mkdirp": "^3.0.1",
+    "postcss": "^8.4.41",
+    "sass": "1.70.0",
+    "simple-git": "^3.20.0",
+    "terser-webpack-plugin": "^5.2.5",
+    "webpack": "^5.63.0",
+    "yargs": "^17.7.2"
   }
 }
