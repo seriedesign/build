@@ -1,8 +1,10 @@
 import fs from 'fs';
 import { glob } from 'glob';
 import fetch from 'node-fetch';
+import storeInfos from '../storeInfos.js';
 
-const uploadJs = async function(storePath, storeName, token, deploy_prod) {
+const uploadJs = async function (storePath, storeName, token, deploy_prod) {
+    const preview = storeInfos.preview
     const jSEntryPoints = `${storePath}/dist/public/javascripts/**/*.js`;
     const paths = await glob(jSEntryPoints, { absolute: true });
     let shopCode = storeName;
@@ -15,6 +17,12 @@ const uploadJs = async function(storePath, storeName, token, deploy_prod) {
 
         const data = await fs.promises.readFile(file, { encoding: 'base64' });
         let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
+
+        if (preview !== undefined && preview !== 'undefined' && preview !== '') {
+            if (preview != '' && preview != ' ') {
+                path = `previews/${preview}/${path}`
+            }
+        }
 
         const file_data = {
             path: path,

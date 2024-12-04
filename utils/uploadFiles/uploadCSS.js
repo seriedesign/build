@@ -1,8 +1,10 @@
 import fs from 'fs';
 import { glob } from 'glob';
 import fetch from 'node-fetch';
+import storeInfos from '../storeInfos.js';
 
-const uploadCSS = async function(storePath, storeName, token, deploy_prod) {
+const uploadCSS = async function (storePath, storeName, token, deploy_prod) {
+    const preview = storeInfos.preview
     const cssEntryPoints = `${storePath}/dist/public/stylesheets/**/*.css`;
     const paths = await glob(cssEntryPoints, { absolute: true });
     let shopCode = storeName;
@@ -10,6 +12,12 @@ const uploadCSS = async function(storePath, storeName, token, deploy_prod) {
     const uploadPromises = paths.map(async (file) => {
         const data = await fs.promises.readFile(file, { encoding: 'base64' });
         let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
+
+        if (preview !== undefined && preview !== 'undefined' && preview !== '') {
+            if (preview != '' && preview != ' ') {
+                path = `previews/${preview}/${path}`
+            }
+        }
 
         const file_data = {
             path: path,

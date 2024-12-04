@@ -21,7 +21,7 @@ export default async function watchFiles(storeInfos) {
     const storePreview = storeInfos.preview;
 
     console.clear();
-    
+
     const tokenStatus = checkTokens('staging');
     if (!tokenStatus.ok) {
         return warningMessage(tokenStatus.message);
