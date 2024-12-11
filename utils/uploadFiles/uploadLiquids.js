@@ -2,66 +2,78 @@ import fs from 'fs/promises';
 import { glob } from 'glob';
 import fetch from 'node-fetch';
 import storeInfos from '../storeInfos.js';
+import allowUpload from './allowUpload.js';
 
-const uploadLiquids = async function (storePath, storeName, token, deploy_prod) {
-    const preview = storeInfos.preview
-    const liquidEntryPoints = `${storePath}/dist/**/*.liquid`;
-    const paths = await glob(liquidEntryPoints, { absolute: true });
-    let shopCode = storeName;
+const uploadLiquids = async function (storePath, storeName, token, rules, deploy_prod) {
+  const preview = storeInfos.preview
+  const liquidEntryPoints = `${storePath}/dist/**/*.liquid`;
+  const paths = await glob(liquidEntryPoints, { absolute: true });
+  let shopCode = storeName;
 
-    const uploadPromises = paths.map(async (file) => {
-        const data = await fs.readFile(file, { encoding: 'utf-8' });
-        let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
+  const uploadPromises = paths.map(async (file) => {
 
-        if (preview !== undefined && preview !== 'undefined' && preview !== '') {
-            if (preview != '' && preview != ' ') {
-                path = `previews/${preview}/${path}`
-            }
-        }
+    // Verifica se arquivo está liberado para upload dentro das rules
+    const allowed = allowUpload(file, rules)
+    if (!allowed) return
 
-        const file_data = {
-            path: path,
-            body: data
-        };
+    const data = await fs.readFile(file, { encoding: 'utf-8' });
+    let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
 
-        let url = 'https://api.sandbox.vnda.com.br/api/v2/templates/upsert';
+    if (preview !== undefined && preview !== 'undefined' && preview !== '') {
+      if (preview != '' && preview != ' ') {
+        path = `previews/${preview}/${path}`
+      }
+    }
 
-        if (deploy_prod && deploy_prod === true) {
-            url = 'https://api.vnda.com.br/api/v2/templates/upsert'
-            token = process.env.PRODTOKEN
-        }
+    const file_data = {
+      path: path,
+      body: data
+    };
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let url = 'https://api.sandbox.vnda.com.br/api/v2/templates/upsert';
 
-        try {
-            await fetch(url, {
-                method: 'POST',
-                headers: {
-                    "accept": "application/json",
-                    "authorization": `Bearer ${token}`,
-                    "content-type": "application/json",
-                    "X-Shop-Code": shopCode
-                },
-                body: JSON.stringify(file_data),
-                signal: controller.signal
-            });
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                console.log(`Timeout ao enviar o arquivo: ${file}`);
-            } else {
-                console.log(`Erro no envio do arquivo: ${file}`);
-            }
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    });
+    if (deploy_prod && deploy_prod === true) {
+      url = 'https://api.vnda.com.br/api/v2/templates/upsert'
+      token = process.env.PRODTOKEN
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-        await Promise.all(uploadPromises);
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          "accept": "application/json",
+          "authorization": `Bearer ${token}`,
+          "content-type": "application/json",
+          "X-Shop-Code": shopCode
+        },
+        body: JSON.stringify(file_data),
+        signal: controller.signal
+      });
+
+      if (Array.isArray(rules)) {
+        if (!rules.includes('no_logs')) {
+          console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+        }
+      } else {
+        console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+      }
+
     } catch (error) {
-        console.error('Error in uploading Liquid files', error);
+      console.log(`\nERRO na atualização do arquivo: ${file}`);
+      console.log(error)
+    } finally {
+      clearTimeout(timeoutId);
     }
+  });
+
+  try {
+    await Promise.all(uploadPromises);
+  } catch (error) {
+    console.error('Error in uploading Liquid files', error);
+  }
 }
 
 export default uploadLiquids;

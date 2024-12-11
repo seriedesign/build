@@ -2,6 +2,7 @@ import fs from 'fs';
 import { glob } from 'glob';
 import fetch from 'node-fetch';
 import storeInfos from '../storeInfos.js';
+import allowUpload from './allowUpload.js';
 
 const uploadDependencies = async function (storePath, storeName, token, deploy_prod) {
     const preview = storeInfos.preview
@@ -14,6 +15,10 @@ const uploadDependencies = async function (storePath, storeName, token, deploy_p
         if (stats.isDirectory()) {
             return;
         }
+
+        // Verifica se arquivo está liberado para upload dentro das rules
+        const allowed = allowUpload(file, rules)
+        if (!allowed) return
 
         const data = await fs.promises.readFile(file, { encoding: 'base64' });
         let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
