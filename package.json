@@ -14,6 +14,7 @@
     "autoprefixer": "^10.4.20",
     "chokidar": "^4.0.1",
     "cssnano": "^7.0.5",
+    "dotenv": "^16.4.7",
     "fs-extra": "^11.2.0",
     "glob": "^11.0.0",
     "inline-source": "^8.0.3",

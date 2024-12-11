@@ -1,6 +1,8 @@
+import 'dotenv/config'
+
 export default function (mode) {
 
-    let result = { ok: false, message: 'CheckTokens - Não houve verificação. Verificar parâmetros da verificação.' }
+    let result = { ok: false, message: 'CheckTokens - Não foi possível verificar o Token. Estado inicial não foi alterado.' }
 
     if (mode !== 'staging' && mode !== 'production') {
         result.message = 'CheckTokens - Modo não definido'
