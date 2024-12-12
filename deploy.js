@@ -8,6 +8,7 @@ import processDocumentation from "./utils/processDocumentation.js";
 import processFiles from "./utils/processFiles.js";
 import copyAssets from "./utils/copyAssets.js";
 import uploadFiles from "./utils/uploadFiles.js";
+import gitlabSync from "./deploy/gitlabSync.js";
 
 const storePath = storeInfos.path;
 
@@ -25,9 +26,9 @@ const deploy = async () => {
     if (process.env.AGENT !== 'vnda') {
         const gitStatus = await gitlabSync.init()
         if (!gitStatus)
-        return warningMessage(' Erro no upload dos arquivos para o Gitlab!\n\n Verifique os logs anteriores para identificar o problema.')
+            return warningMessage(' Erro no upload dos arquivos para o Gitlab!\n\n Verifique os logs anteriores para identificar o problema.')
     }
-    
+
     await clearDist(storePath);
     await downloadVndaJs(storePath);
     await processDocumentation(storePath);

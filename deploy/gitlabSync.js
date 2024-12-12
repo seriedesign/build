@@ -1,10 +1,10 @@
 import { resolve } from 'path';
-import { argv } from 'yargs';
+import storeInfos from '../utils/storeInfos.js';
 import { execSync } from 'child_process';
-import warningMessage from '../src/warningMessage';
+import warningMessage from '../utils/warningMessage.js';
 import simpleGit, { CleanOptions } from 'simple-git';
 
-const outputFolder = resolve(`../${argv.store}/`);
+const outputFolder = resolve(`../${storeInfos.store}/`);
 const AUTO_REF_NAME = 'auto-deploy'
 
 simpleGit().clean(CleanOptions.FORCE);
@@ -15,9 +15,9 @@ const gitlabSync = {
         console.log(`\n--> BUILD: Iniciando o envio dos arquivos para o gitlab...`)
 
         // garante que usa o remote correto
-        let repoPath = `git@gitlab.com:vnda/setup/${argv.store}.git`
+        let repoPath = `git@gitlab.com:vnda/setup/${storeInfos.store}.git`
         if (process.env.AGENT !== 'vnda') {
-            repoPath = `git@gitlab.com:vnda/ag-ncias/${process.env.AGENT.toLowerCase()}/${argv.store}.git`
+            repoPath = `git@gitlab.com:vnda/ag-ncias/${process.env.AGENT.toLowerCase()}/${storeInfos.store}.git`
         }
 
         console.log(`\n--> BUILD: Remote origin ${repoPath}`)
@@ -73,7 +73,7 @@ const gitlabSync = {
         if (haveToFetch) {
             try {
                 console.log(`\n--> BUILD: Buscando informações do remote ${AUTO_REF_NAME}. Por favor, autentique caso necessário...\n`)
-                execSync(`cd ../${argv.store} && git fetch ${AUTO_REF_NAME}`, { stdio: [0, 1, 2] })
+                execSync(`cd ../${storeInfos.store} && git fetch ${AUTO_REF_NAME}`, { stdio: [0, 1, 2] })
 
             } catch (error) {
                 console.log(`\n--> BUILD: Repositório remoto para ${AUTO_REF_NAME} não encontrado. Caso você tenha autenticado corretamente e o gitlab apresentou erro "fatal: could not read from remote repository", aguarde o processo de criação, que será executado numa etapa adiante. Se você não autenticou corretamente, a etapa de criação futura poderá gerar erro.\n`)
@@ -88,7 +88,7 @@ const gitlabSync = {
         if (!remoteBranches.all.includes(`${AUTO_REF_NAME}/main`) && !remoteBranches.all.includes(`${AUTO_REF_NAME}/master`)) {
             try {
                 console.log(`\n--> BUILD: Repositório para ${AUTO_REF_NAME} não encontrado. Criando o repositório, por favor autentique caso necessário...`)
-                execSync(`cd ../${argv.store} && git push ${AUTO_REF_NAME} main`, { stdio: [0, 1, 2] })
+                execSync(`cd ../${storeInfos.store} && git push ${AUTO_REF_NAME} main`, { stdio: [0, 1, 2] })
             } catch (error) {
                 console.log(`\n--> BUILD: Erro ao criar o repositório para ${AUTO_REF_NAME} no gitlab.`)
                 console.log(error.message);
@@ -100,7 +100,7 @@ const gitlabSync = {
         // Faz o push
         try {
             console.log(`\n--> BUILD: Enviando o código para a branch de ${AUTO_REF_NAME}. Por favor, autentique caso necessário...`)
-            execSync(`cd ../${argv.store} && git push --force ${AUTO_REF_NAME} ${AUTO_REF_NAME}`, { stdio: [0, 1, 2] })
+            execSync(`cd ../${storeInfos.store} && git push --force ${AUTO_REF_NAME} ${AUTO_REF_NAME}`, { stdio: [0, 1, 2] })
             await git.checkout(currentBranch, {})
             console.log('\n--> BUILD: Envio dos arquivos para o gitlab finalizado com sucesso.')
             return true
