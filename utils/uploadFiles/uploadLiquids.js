@@ -10,7 +10,14 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
   const paths = await glob(liquidEntryPoints, { absolute: true });
   let shopCode = storeName;
 
+  const controller = new AbortController();
+  const signal = controller.signal
+
   const uploadPromises = paths.map(async (file) => {
+
+    if (signal.aborted) {
+      return Promise.reject();
+    }
 
     // Verifica se arquivo está liberado para upload dentro das rules
     const allowed = allowUpload(file, rules)
@@ -37,11 +44,11 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
       token = process.env.PRODTOKEN
     }
 
-    const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-      await fetch(url, {
+      const response = await fetch(url, {
+        signal,
         method: 'POST',
         headers: {
           "accept": "application/json",
@@ -53,6 +60,11 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
         signal: controller.signal
       });
 
+      if (response.status === 401) {
+        controller.abort()
+        throw new Error(`Token não autorizado!\nToken: ${token.substring(0, 4)}***`);
+      }
+
       if (Array.isArray(rules)) {
         if (!rules.includes('no_logs')) {
           console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
@@ -61,16 +73,18 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
         console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
       }
 
-    } catch (error) {
-      console.log(`\nERRO na atualização do arquivo: ${file}`);
-      console.log(error)
     } finally {
       clearTimeout(timeoutId);
     }
   });
 
   try {
-    await Promise.all(uploadPromises);
+    await Promise.all(uploadPromises).catch(error => {
+      if (!signal.aborted) {
+        console.log(`\nERRO na atualização do arquivo: ${file}`);
+        console.log(error)
+      }
+    });
   } catch (error) {
     console.error('Error in uploading Liquid files', error);
   }

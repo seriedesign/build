@@ -60,7 +60,7 @@ const watch = async () => {
       await processScss(storePath);
       await processLiquids(storePath);
       uploadLiquids(storePath, storeHost, STGTOKEN, ['no_logs']);
-      uploadCSS(storePath, storeHost, STGTOKEN);
+      uploadCSS(storePath, storeHost, STGTOKEN, [], false, true);
 
       console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! ${path.split(storeHost).pop()}`)
       return

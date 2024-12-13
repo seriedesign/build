@@ -5,6 +5,7 @@ import processDocumentation from "./utils/processDocumentation.js";
 import processFiles from "./utils/processFiles.js";
 import copyAssets from "./utils/copyAssets.js";
 import uploadFiles from "./utils/uploadFiles.js";
+import warningMessage from "./utils/warningMessage.js";
 
 const storePath = storeInfos.path;
 
@@ -14,9 +15,9 @@ const sync = async () => {
     await processDocumentation(storePath);
     await processFiles(storePath);
     await copyAssets(storePath);
-    uploadFiles(storeInfos);
+    await uploadFiles(storeInfos);
 
-    return;
+    return warningMessage('Sync finalizado!');
 };
 
 sync();

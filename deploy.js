@@ -34,9 +34,9 @@ const deploy = async () => {
     await processDocumentation(storePath);
     await processFiles(storePath);
     await copyAssets(storePath);
-    uploadFiles(storeInfos, true);
+    await uploadFiles(storeInfos, true);
 
-    return;
+    return warningMessage('Deploy finalizado!');
 };
 
 deploy();

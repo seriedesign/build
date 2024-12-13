@@ -60,11 +60,8 @@ const uploadJs = async function (storePath, storeName, token, rules, deploy_prod
 
       return;
     } catch (error) {
-      if (error.name === 'AbortError') {
-        console.log(`Timeout ao enviar o arquivo: ${file}`);
-      } else {
-        console.log(`Erro no envio do arquivo: ${file}`);
-      }
+      console.log(`\nERRO na atualização do arquivo: ${file}`);
+      console.log(error)
     } finally {
       clearTimeout(timeoutId);
     }

@@ -2,66 +2,74 @@ import fs from 'fs';
 import { glob } from 'glob';
 import fetch from 'node-fetch';
 import storeInfos from '../storeInfos.js';
+import allowUpload from './allowUpload.js';
 
-const uploadCSS = async function (storePath, storeName, token, deploy_prod) {
-    const preview = storeInfos.preview
-    const cssEntryPoints = `${storePath}/dist/public/stylesheets/**/*.css`;
-    const paths = await glob(cssEntryPoints, { absolute: true });
-    let shopCode = storeName;
+const uploadCSS = async function (storePath, storeName, token, rules, deploy_prod, hide_log) {
+  const preview = storeInfos.preview
+  const cssEntryPoints = `${storePath}/dist/public/stylesheets/**/*.css`;
+  const paths = await glob(cssEntryPoints, { absolute: true });
+  let shopCode = storeName;
 
-    const uploadPromises = paths.map(async (file) => {
-        const data = await fs.promises.readFile(file, { encoding: 'base64' });
-        let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
+  const uploadPromises = paths.map(async (file) => {
 
-        if (preview !== undefined && preview !== 'undefined' && preview !== '') {
-            if (preview != '' && preview != ' ') {
-                path = `previews/${preview}/${path}`
-            }
-        }
+    // Verifica se arquivo está liberado para upload dentro das rules
+    const allowed = allowUpload(file, rules)
+    if (!allowed) return
 
-        const file_data = {
-            path: path,
-            body: data
-        };
+    const data = await fs.promises.readFile(file, { encoding: 'base64' });
+    let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
 
-        let url = 'https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert';
+    if (preview !== undefined && preview !== 'undefined' && preview !== '') {
+      if (preview != '' && preview != ' ') {
+        path = `previews/${preview}/${path}`
+      }
+    }
 
-        if (deploy_prod && deploy_prod === true) {
-            url = 'https://api.vnda.com.br/api/v2/site_assets/upsert'
-            token = process.env.PRODTOKEN
-        }
+    const file_data = {
+      path: path,
+      body: data
+    };
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let url = 'https://api.sandbox.vnda.com.br/api/v2/site_assets/upsert';
 
-        try {
-            await fetch(url, {
-                method: 'POST',
-                headers: {
-                    "accept": "application/json",
-                    "authorization": `Bearer ${token}`,
-                    "content-type": "application/json",
-                    "X-Shop-Code": shopCode
-                },
-                body: JSON.stringify(file_data),
-                signal: controller.signal
-            });
-        } catch (error) {
-            if (error.name === 'AbortError') {
-                console.log(`Timeout ao enviar o arquivo: ${file}`);
-            } else {
-                console.log(`Erro no envio do arquivo: ${file}`, error);
-            }
-        } finally {
-            clearTimeout(timeoutId);
-        }
-    });
+    if (deploy_prod && deploy_prod === true) {
+      url = 'https://api.vnda.com.br/api/v2/site_assets/upsert'
+      token = process.env.PRODTOKEN
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-        await Promise.all(uploadPromises);
+      await fetch(url, {
+        method: 'POST',
+        headers: {
+          "accept": "application/json",
+          "authorization": `Bearer ${token}`,
+          "content-type": "application/json",
+          "X-Shop-Code": shopCode
+        },
+        body: JSON.stringify(file_data),
+        signal: controller.signal
+      });
+
+      if (!hide_log) {
+        console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+      }
+
     } catch (error) {
-        console.log('Error in uploading CSS files', error);
+      console.log(`\nERRO na atualização do arquivo: ${file}`);
+      console.log(error)
+    } finally {
+      clearTimeout(timeoutId);
     }
+  });
+
+  try {
+    await Promise.all(uploadPromises);
+  } catch (error) {
+    console.log('Error in uploading CSS files', error);
+  }
 }
 
 export default uploadCSS;

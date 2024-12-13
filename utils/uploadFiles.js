@@ -9,15 +9,22 @@ export default async function uploadFiles(storeInfos, deploy_prod) {
   const storeName = storeInfos.store;
   const token = process.env.STGTOKEN;
 
+  // Garante funcionamento do codev1 para deploy
   if (deploy_prod) {
     if (codev1 != '' && codev1 != 'undefined') {
       storeName = codev1
     }
   }
 
-  uploadLiquids(storePath, storeName, token, deploy_prod);
-  uploadCSS(storePath, storeName, token, deploy_prod);
-  uploadJs(storePath, storeName, token, deploy_prod);
-  uploadDependencies(storePath, storeName, token, deploy_prod)
+  // Recupera regras de upload da chamada do script
+  let rules = storeInfos.rules || [];
+  if (typeof rules == 'string') {
+    rules = rules.split(',')
+  }
+
+  await uploadLiquids(storePath, storeName, token, rules, deploy_prod);
+  // await uploadCSS(storePath, storeName, token, rules, deploy_prod);
+  // await uploadJs(storePath, storeName, token, rules, deploy_prod);
+  // await uploadDependencies(storePath, storeName, token, rules, deploy_prod)
   return;
 }
