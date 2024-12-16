@@ -23,7 +23,7 @@ const watch = async () => {
   const storePreview = storeInfos.preview;
 
   // Bloqueia caso problema com Token
-  const tokenStatus = checkTokens('staging')
+  const tokenStatus = await checkTokens('staging', storeInfos.store)
   if (!tokenStatus.ok) {
     return warningMessage(tokenStatus.message)
   }

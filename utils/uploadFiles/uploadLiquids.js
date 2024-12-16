@@ -10,13 +10,14 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
   const paths = await glob(liquidEntryPoints, { absolute: true });
   let shopCode = storeName;
 
-  const controller = new AbortController();
-  const signal = controller.signal
+  // Controller para abortar envio em caso de statuscode negativo na requisição
+  const globalController = new AbortController();
+  const globalSignal = globalController.signal;
 
   const uploadPromises = paths.map(async (file) => {
 
-    if (signal.aborted) {
-      return Promise.reject();
+    if (globalSignal.aborted) {
+      return Promise.reject(new Error("Operação abortada"));
     }
 
     // Verifica se arquivo está liberado para upload dentro das rules
@@ -44,11 +45,18 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
       token = process.env.PRODTOKEN
     }
 
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    // Controller local, para não conflitar com o global. Cuida da operação somente deste fetch
+    const localController = new AbortController()
+    const localSignal = localController.signal
+
+    const timeoutId = setTimeout(() => {
+      localController.abort();
+      console.log(`\nTimeout: abortando upload do arquivo ${path}`);
+    }, 10000);
 
     try {
       const response = await fetch(url, {
-        signal,
+        signal: localSignal,
         method: 'POST',
         headers: {
           "accept": "application/json",
@@ -56,37 +64,35 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
           "content-type": "application/json",
           "X-Shop-Code": shopCode
         },
-        body: JSON.stringify(file_data),
-        signal: controller.signal
+        body: JSON.stringify(file_data)
       });
 
-      if (response.status === 401) {
-        controller.abort()
-        throw new Error(`Token não autorizado!\nToken: ${token.substring(0, 4)}***`);
-      }
-
-      if (Array.isArray(rules)) {
-        if (!rules.includes('no_logs')) {
+      if (!globalSignal.aborted) {
+        if (Array.isArray(rules)) {
+          if (!rules.includes('no_logs')) {
+            console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+          }
+        } else {
           console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
         }
-      } else {
-        console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
       }
 
+    } catch (error) {
+      console.log(`\nERRO na atualização do arquivo: ${file}`);
+      console.log(error)
     } finally {
       clearTimeout(timeoutId);
     }
   });
 
   try {
-    await Promise.all(uploadPromises).catch(error => {
-      if (!signal.aborted) {
-        console.log(`\nERRO na atualização do arquivo: ${file}`);
-        console.log(error)
-      }
-    });
+    await Promise.all(uploadPromises);
   } catch (error) {
-    console.error('Error in uploading Liquid files', error);
+    if (!globalSignal.aborted) {
+      console.error('\nErro durante o upload liquid:', error);
+    } else {
+      console.error('\nErro no globalSignal do upload liquid:', error)
+    }
   }
 }
 

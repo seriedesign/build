@@ -10,7 +10,15 @@ const uploadCSS = async function (storePath, storeName, token, rules, deploy_pro
   const paths = await glob(cssEntryPoints, { absolute: true });
   let shopCode = storeName;
 
+  // Controller para abortar envio em caso de statuscode negativo na requisição
+  const globalController = new AbortController();
+  const globalSignal = globalController.signal;
+
   const uploadPromises = paths.map(async (file) => {
+
+    if (globalSignal.aborted) {
+      return Promise.reject(new Error("Operação abortada"));
+    }
 
     // Verifica se arquivo está liberado para upload dentro das rules
     const allowed = allowUpload(file, rules)
@@ -37,11 +45,16 @@ const uploadCSS = async function (storePath, storeName, token, rules, deploy_pro
       token = process.env.PRODTOKEN
     }
 
+    // Controller local, para não conflitar com o global. Cuida da operação somente deste fetch
+    const localController = new AbortController()
+    const localSignal = localController.signal
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-      await fetch(url, {
+      const response = await fetch(url, {
+        signal: localSignal,
         method: 'POST',
         headers: {
           "accept": "application/json",
@@ -49,12 +62,13 @@ const uploadCSS = async function (storePath, storeName, token, rules, deploy_pro
           "content-type": "application/json",
           "X-Shop-Code": shopCode
         },
-        body: JSON.stringify(file_data),
-        signal: controller.signal
+        body: JSON.stringify(file_data)
       });
 
-      if (!hide_log) {
-        console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+      if (!globalSignal.aborted) {
+        if (!hide_log) {
+          console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
+        }
       }
 
     } catch (error) {
@@ -68,7 +82,11 @@ const uploadCSS = async function (storePath, storeName, token, rules, deploy_pro
   try {
     await Promise.all(uploadPromises);
   } catch (error) {
-    console.log('Error in uploading CSS files', error);
+    if (!globalSignal.aborted) {
+      console.error('\nErro durante o upload css:', error);
+    } else {
+      console.error('\nErro no globalSignal do upload css:', error)
+    }
   }
 }
 
