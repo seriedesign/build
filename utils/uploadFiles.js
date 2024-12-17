@@ -25,6 +25,6 @@ export default async function uploadFiles(storeInfos, deploy_prod) {
   await uploadLiquids(storePath, storeName, token, rules, deploy_prod);
   await uploadCSS(storePath, storeName, token, rules, deploy_prod);
   await uploadJs(storePath, storeName, token, rules, deploy_prod);
-  // await uploadDependencies(storePath, storeName, token, rules, deploy_prod)
+  await uploadDependencies(storePath, storeName, token, rules, deploy_prod)
   return;
 }

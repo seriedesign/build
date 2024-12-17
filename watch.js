@@ -68,7 +68,25 @@ const watch = async () => {
 
     if (fileType === 'js') {
       await processJs(storePath);
-      uploadJs(storePath, storeHost, STGTOKEN, [fileName]);
+      const jsRules = []
+
+      // Garante o upload somente do arquivo que foi salvo
+      // Verifica se o arquivo salvo está dentro das pastas principais, para limitar somente a ele
+      const globalFolders = ['/javascripts/', '/javascripts/pages/']
+      for (const folder of globalFolders) {
+        if (path.includes(`${folder}${fileName}`)) {
+          jsRules.push(fileName)
+          break
+        }
+      }
+
+      // Verifica se é componente direto de uma página, para subir somente o arquivo daquela página
+      if (path.includes('/pages/')) {
+        const origin = path.split('/pages/')[0].split('/')[1]
+        jsRules.push(`${origin}.js`)
+      }
+
+      uploadJs(storePath, storeHost, STGTOKEN, jsRules);
       return
     }
 
