@@ -3,8 +3,9 @@ import { exec } from 'child_process';
 import path from 'path';
 
 export default async function generateTable(storePath) {
-	if (fs.existsSync(path.join(storePath, 'generateTable.js'))) {
-		return exec(`node ${path.join(storePath, 'generateTable.js')}`, function (err, stdout, stderr) {
+	const generateFile = path.join(storePath, 'generateTable.js').replace(/\\/g, '/')
+	if (fs.existsSync(generateFile)) {
+		return exec(`node ${generateFile}`, function (err, stdout, stderr) {
 			console.log(stdout);
 			console.log(stderr);
 		});

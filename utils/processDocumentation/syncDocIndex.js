@@ -3,9 +3,10 @@ import path from 'path';
 import { spawn } from 'child_process';
 
 export default async function syncDocIndex(storePath) {
-    if (fs.existsSync(`${storePath}/.marprc.json`)) {
+    const marpFile = path.join(storePath, '.marprc.json').replace(/\\/g, '/')
+    if (fs.existsSync(marpFile)) {
         const cmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-        const distPath = path.resolve(`${storePath}/dist/public/docs`);
+        const distPath = path.join(storePath, 'dist', 'public', 'docs').replace(/\\/g, '/');
 
         var marp = spawn(cmd, ['marp', '-c', `${storePath}/.marprc.json`, `${storePath}/dist/public/docs/index.md`], { stdio: 'inherit' });
         return marp.on('close', function (code) {
@@ -23,8 +24,8 @@ export default async function syncDocIndex(storePath) {
             replaceInFile(indexPath, '<body', '<body style="background:#f9f8f8;"');
             replaceInFile(indexPath, '/body>', 'script src="../docs/documentation.js"></script></body>');
 
-            copyFile(path.resolve(`${storePath}/docs/documentation.css`), path.resolve(distPath, 'documentation.css'));
-            copyFile(path.resolve(`${storePath}/docs/documentation.js`), path.resolve(distPath, 'documentation.js'));
+            copyFile(path.join(storePath, 'docs', 'documentation.css').replace(/\\/g, '/'), path.resolve(distPath, 'documentation.css'));
+            copyFile(path.join(storePath, 'docs', 'documentation.js').replace(/\\/g, '/'), path.resolve(distPath, 'documentation.js'));
         });
     }
 }
