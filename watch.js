@@ -16,6 +16,8 @@ import uploadJs from './utils/uploadFiles/uploadJs.js';
 import copyAssets from './utils/copyAssets.js';
 import uploadDependencies from './utils/uploadFiles/uploadDependencies.js';
 
+import path from 'path';
+
 const watch = async () => {
   const storeHost = storeInfos.store;
   const storePath = storeInfos.path;
@@ -46,9 +48,9 @@ const watch = async () => {
     },
   });
 
-  watcher.on('change', async (path) => {
-    const fileType = path.split('.').pop();
-    const fileName = path.split('/').pop();
+  watcher.on('change', async (file) => {
+    const fileType = file.split('.').pop();
+    const fileName = path.basename(file);
 
     if (fileType === 'liquid') {
       await processLiquids(storePath);
@@ -62,7 +64,7 @@ const watch = async () => {
       uploadLiquids(storePath, storeHost, STGTOKEN, ['no_logs']);
       uploadCSS(storePath, storeHost, STGTOKEN, [], false, true);
 
-      console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! ${path.split(storeHost).pop()}`)
+      console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! ${file.split(storeHost).pop()}`)
       return
     }
 
@@ -74,15 +76,15 @@ const watch = async () => {
       // Verifica se o arquivo salvo está dentro das pastas principais, para limitar somente a ele
       const globalFolders = ['/javascripts/', '/javascripts/pages/']
       for (const folder of globalFolders) {
-        if (path.includes(`${folder}${fileName}`)) {
+        if (file.includes(`${folder}${fileName}`)) {
           jsRules.push(fileName)
           break
         }
       }
 
       // Verifica se é componente direto de uma página, para subir somente o arquivo daquela página
-      if (path.includes('/pages/')) {
-        const origin = path.split('/pages/')[0].split('/')[1]
+      if (file.includes('/pages/')) {
+        const origin = file.split('/pages/')[0].split('/')[1]
         jsRules.push(`${origin}.js`)
       }
 
