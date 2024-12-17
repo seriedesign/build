@@ -6,7 +6,7 @@ import uploadDependencies from '../utils/uploadFiles/uploadDependencies.js';
 export default async function uploadFiles(storeInfos, deploy_prod) {
   let storePath = storeInfos.path;
   const codev1 = storeInfos.codev1;
-  const storeName = storeInfos.store;
+  let storeName = storeInfos.store;
   const token = process.env.STGTOKEN;
 
   // Garante funcionamento do codev1 para deploy
