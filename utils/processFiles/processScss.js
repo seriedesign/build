@@ -9,7 +9,7 @@ import { writeFile } from 'fs/promises';
 
 const processScss = async function (storePath) {
   const stylesheetsPath = {
-    src: `${storePath}/assets/sass/**/!(custom_style).scss`,
+    src: path.join(storePath, 'assets', 'sass', '**', '!(custom_style).scss').replace(/\\/g, '/'),
     dist: path.resolve(storePath, 'dist', 'public', 'stylesheets')
   };
 

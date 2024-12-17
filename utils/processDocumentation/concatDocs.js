@@ -3,8 +3,8 @@ import { glob } from 'glob';
 import path from 'path';
 
 export default async function concatDocs(storePath) {
-    const pathsDir = `${storePath}/docs/*.md`;
-    const distPath = path.resolve(`${storePath}/dist/public/docs/index.md`);
+    const pathsDir = path.join(storePath, 'docs', '*.md').replace(/\\/g, '/')
+    const distPath = path.join(storePath, 'dist', 'public', 'docs', 'index.md').replace(/\\/g, '/')
 
     const srcPaths = await glob(pathsDir);
 
@@ -12,7 +12,7 @@ export default async function concatDocs(storePath) {
 
     let concatenatedContent = '';
 
-    for(let i = 0; i < srcPaths.length; i++){
+    for (let i = 0; i < srcPaths.length; i++) {
         const srcPath = srcPaths[i];
 
         const content = fs.readFileSync(srcPath, 'utf8');

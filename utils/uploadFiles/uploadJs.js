@@ -3,11 +3,12 @@ import { glob } from 'glob';
 import fetch from 'node-fetch';
 import storeInfos from '../storeInfos.js';
 import allowUpload from './allowUpload.js';
+import path from 'path';
 
 const uploadJs = async function (storePath, storeName, token, rules, deploy_prod) {
   const preview = storeInfos.preview
-  const jSEntryPoints = `${storePath}/dist/public/javascripts/**/*.{js,map}`;
-  const paths = await glob(jSEntryPoints, { absolute: true });
+  const jSEntryPoints = path.join(storePath, 'dist', 'public', 'javascripts', '**', '*.{js,map}').replace(/\\/g, '/');
+  const paths = await glob(jSEntryPoints, { absolute: true, cwd: path.resolve(storePath) });
   let shopCode = storeName;
 
   // Controller para abortar envio em caso de statuscode negativo na requisição

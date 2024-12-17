@@ -4,9 +4,9 @@ import { glob } from 'glob';
 import { inlineSource } from 'inline-source';
 
 const processLiquids = async function (projectPath) {
-    const cssPath = path.resolve(projectPath, 'dist/public/stylesheets');
-    const destDir = path.resolve(projectPath, 'dist');
-    const liquidsPath = `${projectPath}/liquids/**/*.liquid`;
+    const cssPath = path.join(projectPath, 'dist', 'public', 'stylesheets').replace(/\\/g, '/')
+    const destDir = path.join(projectPath, 'dist').replace(/\\/g, '/')
+    const liquidsPath = path.join(projectPath, 'liquids', '**', '*.liquid').replace(/\\/g, '/')
     const files = await glob(liquidsPath);
 
     const liquidOptions = {

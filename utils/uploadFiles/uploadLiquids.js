@@ -3,11 +3,12 @@ import { glob } from 'glob';
 import fetch from 'node-fetch';
 import storeInfos from '../storeInfos.js';
 import allowUpload from './allowUpload.js';
+import path from 'path';
 
 const uploadLiquids = async function (storePath, storeName, token, rules, deploy_prod) {
   const preview = storeInfos.preview
-  const liquidEntryPoints = `${storePath}/dist/**/*.liquid`;
-  const paths = await glob(liquidEntryPoints, { absolute: true });
+  const liquidEntryPoints = path.join(storePath, 'dist', '**', '*.liquid').replace(/\\/g, '/');
+  const paths = await glob(liquidEntryPoints, { absolute: true, cwd: path.resolve(storePath) });
   let shopCode = storeName;
 
   // Controller para abortar envio em caso de statuscode negativo na requisição

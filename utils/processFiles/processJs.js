@@ -6,10 +6,10 @@ import TerserPlugin from 'terser-webpack-plugin';
 
 const processjs = async function (projectPath) {
     const jsEntryPoints = [
-        `${projectPath}/assets/javascripts/!(*.min).js`,
-        `${projectPath}/assets/javascripts/pages/!(*.min).js`,
+        path.join(projectPath, 'assets', 'javascripts', '!(*.min).js').replace(/\\/g, '/'),
+        path.join(projectPath, 'assets', 'javascripts', 'pages', '!(*.min).js').replace(/\\/g, '/'),
     ];
-    const paths = await glob(jsEntryPoints, { absolute: true });
+    const paths = await glob(jsEntryPoints, { absolute: true, cwd: path.resolve(projectPath) });
     const outputPath = path.resolve(projectPath, 'dist', 'public', 'javascripts');
 
     await fs.mkdir(outputPath, { recursive: true });
@@ -55,7 +55,7 @@ const processjs = async function (projectPath) {
                     reject(err);
                 } else if (stats.hasErrors()) {
                     const info = stats.toJson();
-                    console.error("\n",info.errors[0].message,"\n\n");
+                    console.error("\n", info.errors[0].message, "\n\n");
                 } else {
                     resolve(stats);
                 }
