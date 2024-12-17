@@ -7,7 +7,7 @@ const processLiquids = async function (projectPath) {
     const cssPath = path.join(projectPath, 'dist', 'public', 'stylesheets').replace(/\\/g, '/')
     const destDir = path.join(projectPath, 'dist').replace(/\\/g, '/')
     const liquidsPath = path.join(projectPath, 'liquids', '**', '*.liquid').replace(/\\/g, '/')
-    const files = await glob(liquidsPath);
+    const files = await glob(liquidsPath, { absolute: true, cwd: path.resolve(projectPath) });
 
     const liquidOptions = {
         rootpath: cssPath,
