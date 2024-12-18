@@ -14,17 +14,18 @@ const processScss = async function (storePath) {
   };
 
   try {
-    await mkdirp(stylesheetsPath.dist);
-    await mkdirp(path.resolve(stylesheetsPath.dist, 'pages', 'institucional'));
-    await mkdirp(path.resolve(stylesheetsPath.dist, 'pages', 'blog'));
-
+    // Obter todos os arquivos SCSS
     const files = await glob(stylesheetsPath.src);
     const scssFiles = files.filter(file => !path.basename(file).startsWith('_'));
 
+    // Compila cada um dos arquivos
     const compilePromises = scssFiles.map(async (file) => {
       const outputName = file.split('sass')[1].replace('.scss', '.css');
-      const outputPath = path.join(stylesheetsPath.dist, outputName);
+      const outputPath = path.join(stylesheetsPath.dist, outputName).replace(/\\/g, '/');
       const compiled = sass.compile(file);
+
+      // Garante que o diretório existe no dist
+      await mkdirp(path.join(stylesheetsPath.dist, path.dirname(outputName)).replace(/\\/g, '/'))
 
       const result = await postcss([autoprefixer(), cssnano()])
         .process(compiled.css, { from: file });
