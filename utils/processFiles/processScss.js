@@ -16,6 +16,7 @@ const processScss = async function (storePath) {
   try {
     await mkdirp(stylesheetsPath.dist);
     await mkdirp(path.resolve(stylesheetsPath.dist, 'pages', 'institucional'));
+    await mkdirp(path.resolve(stylesheetsPath.dist, 'pages', 'blog'));
 
     const files = await glob(stylesheetsPath.src);
     const scssFiles = files.filter(file => !path.basename(file).startsWith('_'));
