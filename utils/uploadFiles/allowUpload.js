@@ -15,6 +15,12 @@ const allowUpload = (file, rules) => {
   if (Array.isArray(uploadRules)) {
     if (uploadRules.includes(fileType) || uploadRules.length === 0) allowUpload = true
     uploadRules.forEach(rule => {
+      // no_logs é usado quando é necessário outros uploads por debaixo dos panos
+      // arquivos nesta regra devem subir. Usado pra atualizar css_above, enviando liquids por debaixo dos panos
+      if (rule == 'no_logs') {
+        allowUpload = true
+      }
+      // Verifica se a regra é referente a arquivo e se o arquivo bate com o nome da regra
       if (rule.includes('.') && filename.includes(rule)) {
         allowUpload = true
       }
