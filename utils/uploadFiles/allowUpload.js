@@ -7,13 +7,16 @@ const allowUpload = (file, rules) => {
   const uploadRules = rules || []
   let allowUpload = false
 
-  if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints') || file.includes('_above.css')) return
+  if (file.includes('noMinifiedFolder') || file.includes('index.md') || file.includes('/prints') || file.includes('_above.css')) return false
 
   // Verifica se o arquivo deve subir, com base nas regras definidas
   if (uploadRules == 'undefined') allowUpload = true
 
   if (Array.isArray(uploadRules)) {
-    if (uploadRules.includes(fileType) || uploadRules.length === 0) allowUpload = true
+    if (uploadRules.includes(fileType) || uploadRules.length === 0) {
+      allowUpload = true
+    }
+
     uploadRules.forEach(rule => {
       // no_logs é usado quando é necessário outros uploads por debaixo dos panos
       // arquivos nesta regra devem subir. Usado pra atualizar css_above, enviando liquids por debaixo dos panos

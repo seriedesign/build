@@ -3,7 +3,7 @@ import uploadCSS from '../utils/uploadFiles/uploadCSS.js';
 import uploadJs from '../utils/uploadFiles/uploadJs.js';
 import uploadDependencies from '../utils/uploadFiles/uploadDependencies.js';
 
-export default async function uploadFiles(storeInfos, deploy_prod) {
+export default async function uploadFiles(storeInfos, deploy_prod, base_rules) {
   let storePath = storeInfos.path;
   const codev1 = storeInfos.codev1;
   let storeName = storeInfos.store;
@@ -20,6 +20,12 @@ export default async function uploadFiles(storeInfos, deploy_prod) {
   let rules = storeInfos.rules || [];
   if (typeof rules == 'string') {
     rules = rules.split(',')
+  }
+
+  if (Array.isArray(base_rules)) {
+    base_rules.forEach(rule => {
+      rules.push(rule)
+    })
   }
 
   await uploadLiquids(storePath, storeName, token, rules, deploy_prod);

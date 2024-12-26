@@ -16,6 +16,7 @@ Os scripts previstos na build já estão configurados no package.json de cada lo
 | `npm run sync`   | Refaz a pasta dist, recompilando todos os arquivos, e envia para o servidor no bucket de **staging**  |
 | `npm run deploy` | Refaz a pasta dist, recompilando todos os arquivos, e envia para o servidor no bucket de **produção** |
 | `npm run clearpreview` | _Não adicionado por padrão nas lojas_, precisa ser adicionado manualmente, seguindo o padrão dos demais. Remove os arquivos do preview especificado, mas também possui alguns comandos adicionais (ver abaixo) |
+| `npm run doc` | _Não adicionado por padrão nas lojas_, precisa ser adicionado manualmente, seguindo o padrão dos demais. Recompila e sincroniza os arquivos de documentação da loja |
 
 &nbsp;
 
