@@ -12,7 +12,12 @@ import gitlabSync from "./deploy/gitlabSync.js";
 const storePath = storeInfos.path;
 
 const deploy = async () => {
-    const tokenStatus = await checkTokens('production', storeInfos.store)
+    let storeName = storeInfos.store
+    const codev1 = storeInfos.codev1;
+    if (codev1 != '' && codev1 != 'undefined') {
+        storeName = codev1
+    }
+    const tokenStatus = await checkTokens('production', storeName)
 
     if (!tokenStatus.ok) {
         return warningMessage(tokenStatus.message)
