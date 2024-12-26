@@ -67,9 +67,7 @@ const uploadCSS = async function (storePath, storeName, token, rules, deploy_pro
       });
 
       if (!globalSignal.aborted) {
-        if (!hide_log) {
-          console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
-        }
+        console.log(`${deploy_prod ? 'PROD' : 'STG'} ${storeInfos.store} - Arquivo atualizado com sucesso! ${path}`)
       }
 
     } catch (error) {

@@ -59,12 +59,22 @@ const watch = async () => {
     }
 
     if (fileType === 'scss') {
-      await processScss(storePath);
-      await processLiquids(storePath);
-      uploadLiquids(storePath, storeHost, STGTOKEN, ['no_logs']);
-      uploadCSS(storePath, storeHost, STGTOKEN, [], false, true);
+      let is_inline = false
+      let rules = [fileName.replace('.scss', '.css')]
+      if (fileName.includes('_above') || fileName.includes('main.scss')) {
+        is_inline = true
+        rules = [fileName]
+      }
 
-      console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! ${file.split(storeHost).pop()}`)
+      await processScss(storePath);
+      uploadCSS(storePath, storeHost, STGTOKEN, rules, false);
+
+      if (is_inline) {
+        await processLiquids(storePath);
+        uploadLiquids(storePath, storeHost, STGTOKEN, ['hide_logs']);
+        console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! CSS Inline: ${file.split(storeHost).pop()}`)
+      }
+
       return
     }
 
