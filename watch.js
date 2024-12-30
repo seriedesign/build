@@ -59,17 +59,25 @@ const watch = async () => {
     }
 
     if (fileType === 'scss') {
-      let is_inline = false
+      let upload_inline = false
       let rules = [fileName.replace('.scss', '.css')]
+
+      // libera upload de liquid pros arquivos inline
       if (fileName.includes('_above') || fileName.includes('main.scss')) {
-        is_inline = true
+        upload_inline = true
         rules = [fileName]
+      }
+
+      // se salvar um componente de css, sobe todos os arquivos indiscriminadamente
+      if (fileName.split('')[0] == '_') {
+        rules = []
+        upload_inline = true
       }
 
       await processScss(storePath);
       uploadCSS(storePath, storeHost, STGTOKEN, rules, false);
 
-      if (is_inline) {
+      if (upload_inline) {
         await processLiquids(storePath);
         uploadLiquids(storePath, storeHost, STGTOKEN, ['hide_logs']);
         console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! CSS Inline: ${file.split(storeHost).pop()}`)
