@@ -79,7 +79,7 @@ const watch = async () => {
 
       if (upload_inline) {
         await processLiquids(storePath);
-        uploadLiquids(storePath, storeHost, STGTOKEN, ['hide_logs']);
+        uploadLiquids(storePath, storeHost, STGTOKEN, ['no_logs']);
         console.log(`STG ${storeHost} - Arquivo atualizado com sucesso! CSS Inline: ${file.split(storeHost).pop()}`)
       }
 
