@@ -27,6 +27,12 @@ const allowUpload = (file, rules) => {
       if (rule.includes('.') && filename.includes(rule)) {
         allowUpload = true
       }
+
+      // verifica arquivo conforme o tipo
+      if (fileType.includes(rule)) {
+        allowUpload = true
+      }
+
     })
   }
 
