@@ -34,6 +34,7 @@ const deploy = async () => {
     }
 
     await clearDist(storePath);
+    await processDependencies(storeInfos)
     await downloadVndaJs(storePath);
     await processFiles(storePath);
     await copyAssets(storePath);
