@@ -5,6 +5,7 @@ import warningMessage from './utils/warningMessage.js';
 import clearDist from "./utils/clearDist.js";
 import downloadVndaJs from "./utils/downloadVndaJs.js";
 import processFiles from "./utils/processFiles.js";
+import processDependencies from "./utils/processFiles/processDependencies.js";
 import copyAssets from "./utils/copyAssets.js";
 import uploadFiles from "./utils/uploadFiles.js";
 import gitlabSync from "./deploy/gitlabSync.js";
