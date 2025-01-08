@@ -10,7 +10,7 @@ export default async function processDependencies(storeInfos) {
     // Verifica se o arquivo existe
     fs.accessSync(dependenciesPath);
 
-    const dependencies = await import(dependenciesPath);
+    const dependencies = await import(`file://${dependenciesPath}`);
     const modules = dependencies.default.modules;
 
     modules.forEach(module => {
