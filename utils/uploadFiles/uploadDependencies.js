@@ -32,10 +32,6 @@ const uploadDependencies = async function (storePath, storeName, token, rules, d
     const data = await fs.promises.readFile(file, { encoding: 'base64' });
     let path = file.split('dist')[1].substring(1).replace(/\\/g, '/');
 
-    if (path.includes('.js') || path.includes('.css') || path.includes('.min')) {
-      return;
-    }
-
     if (preview !== undefined && preview !== 'undefined' && preview !== '') {
       if (preview != '' && preview != ' ') {
         path = `previews/${preview}/${path}`
