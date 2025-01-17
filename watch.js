@@ -102,7 +102,7 @@ const watch = async () => {
 
       // Verifica se é componente direto de uma página, para subir somente o arquivo daquela página
       if (file.includes('/pages/')) {
-        const origin = file.split('/pages/')[0].split('/')[1]
+        const origin = file.split('/pages/')[1].split('/')[0]
         jsRules.push(`${origin}.js`)
       }
 
