@@ -41,7 +41,7 @@ const watch = async () => {
 
   // Seta watcher e inicia
   const watcher = chokidar.watch(storePath, {
-    ignored: (path) => path.includes('dist') || path.includes('node_modules') || path.includes('.git') || path.includes('/scripts/'),
+    ignored: (path) => path.includes('dist/') || path.includes('node_modules/') || path.includes('.git') || path.includes('/scripts/'),
     awaitWriteFinish: {
       stabilityThreshold: 300,
       pollInterval: 100,
