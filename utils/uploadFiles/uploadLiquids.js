@@ -26,7 +26,7 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
     if (!allowed) return
 
     const data = await fs.readFile(file, { encoding: 'utf-8' });
-    let path = file.split('dist/')[1].substring(1).replace(/\\/g, '/');
+    let path = file.split('dist/')[1].replace(/\\/g, '/');
 
     if (preview !== undefined && preview !== 'undefined' && preview !== '') {
       if (preview != '' && preview != ' ') {

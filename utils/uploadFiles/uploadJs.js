@@ -30,7 +30,7 @@ const uploadJs = async function (storePath, storeName, token, rules, deploy_prod
     if (!allowed) return
 
     const data = await fs.promises.readFile(file, { encoding: 'base64' });
-    let path = file.split('dist/')[1].substring(1).replace(/\\/g, '/');
+    let path = file.split('dist/')[1].replace(/\\/g, '/');
 
     if (preview !== undefined && preview !== 'undefined' && preview !== '') {
       if (preview != '' && preview != ' ') {
