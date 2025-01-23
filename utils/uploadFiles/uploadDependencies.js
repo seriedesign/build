@@ -30,7 +30,7 @@ const uploadDependencies = async function (storePath, storeName, token, rules, d
     if (!allowed) return
 
     const data = await fs.promises.readFile(file, { encoding: 'base64' });
-    let path = file.split('dist/')[1].replace(/\\/g, '/');
+    let path = file.replace(/\\/g, '/').split('dist/')[1];
 
     if (preview !== undefined && preview !== 'undefined' && preview !== '') {
       if (preview != '' && preview != ' ') {
