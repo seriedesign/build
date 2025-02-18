@@ -1,6 +1,5 @@
 import storeInfos from "./utils/storeInfos.js";
 import clearDist from "./utils/clearDist.js";
-import downloadVndaJs from "./utils/downloadVndaJs.js";
 import processDocumentation from "./utils/processDocumentation.js";
 import processFiles from "./utils/processFiles.js";
 import copyAssets from "./utils/copyAssets.js";
@@ -21,7 +20,6 @@ const sync = async () => {
 
   await clearDist(storePath);
   await processDependencies(storeInfos)
-  await downloadVndaJs(storePath);
   await processDocumentation(storePath);
   await processFiles(storePath);
   await copyAssets(storePath);

@@ -3,7 +3,6 @@ import checkTokens from './utils/checkTokens.js';
 import warningMessage from './utils/warningMessage.js';
 
 import clearDist from "./utils/clearDist.js";
-import downloadVndaJs from "./utils/downloadVndaJs.js";
 import processFiles from "./utils/processFiles.js";
 import processDependencies from "./utils/processFiles/processDependencies.js";
 import copyAssets from "./utils/copyAssets.js";
@@ -36,7 +35,6 @@ const deploy = async () => {
 
     await clearDist(storePath);
     await processDependencies(storeInfos)
-    await downloadVndaJs(storePath);
     await processFiles(storePath);
     await copyAssets(storePath);
     await uploadFiles(storeInfos, true);
