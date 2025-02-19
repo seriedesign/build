@@ -5,4 +5,4 @@ const lineArgs = process.argv.filter(arg => {
   if (arg.includes('--') && arg.includes('=')) return arg
 })
 
-execSync(`cd ../build && gulp default --store=${package.name} --liquid=${package.config.liquid} --debug=${package.config.debug} ${lineArgs.join(' ')}`, { stdio: [0, 1, 2] })
+execSync(`cd ../build && node watch.js --store=${package.name} ${lineArgs.join(' ')}`, { stdio: [0, 1, 2] })
