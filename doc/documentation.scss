@@ -1,0 +1,26 @@
+/* @theme custom */
+
+@import 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+
+@import 'sass/scrollbar.scss';
+@import 'sass/header.scss';
+@import 'sass/footer.scss';
+@import 'sass/sidebar.scss';
+@import 'sass/contents.scss';
+@import 'sass/contents/image.scss';
+@import 'sass/contents/markdown.scss';
+
+p, h1, h2, h3, h4, h5, h6 { margin: 0 }
+
+html { background: #FFFFFF }
+
+body {
+  display: flex;
+  font-family: 'Poppins', sans-serif;
+  
+  @media (max-width: 767px) {
+    height: auto;
+    display: initial;
+    min-height: 100%;
+  }
+}

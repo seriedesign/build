@@ -1,0 +1,48 @@
+@keyframes background {
+  from { background-position: 0 0 }
+  to {  background-position: -5000% 5000% }
+}
+
+.contents {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  background: #FFFFFF;
+}
+
+.contents .background {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  background: #FFFFFF;
+
+  opacity: .02;
+  overflow: hidden;
+  background-size: 80px;
+  background-repeat: repeat;
+  background-position: 0px 0px;
+  animation: background 1000s linear infinite;
+  background-image: url('https://d3hw41hpah8tvx.cloudfront.net/images/logo_olist_rebrand_62df2f9c0a.svg');
+}
+
+.contents .content {
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  transition: opacity .25s;
+  
+  height: 0;
+  opacity: 0;
+  &.-active {
+    opacity: 1;
+    height: 100%;
+    @media (max-width: 1080px) { height: auto }
+  }
+
+  @media (max-width: 1080px) { flex-direction: column-reverse }
+}

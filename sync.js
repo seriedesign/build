@@ -1,6 +1,5 @@
 import storeInfos from "./utils/storeInfos.js";
 import clearDist from "./utils/clearDist.js";
-import processDocumentation from "./utils/processDocumentation.js";
 import processFiles from "./utils/processFiles.js";
 import copyAssets from "./utils/copyAssets.js";
 import uploadFiles from "./utils/uploadFiles.js";
@@ -19,8 +18,7 @@ const sync = async () => {
   }
 
   await clearDist(storePath);
-  await processDependencies(storeInfos)
-  await processDocumentation(storePath);
+  await processDependencies(storeInfos);
   await processFiles(storePath);
   await copyAssets(storePath);
   await uploadFiles(storeInfos);

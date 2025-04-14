@@ -9,7 +9,12 @@ const copyImages = async function(projectPath) {
         return;
     }
 
-    await fse.copy(imagesEntryPoints, outputPath);
+    await fse.copy(imagesEntryPoints, outputPath, {
+        filter: (src) => {
+            const normalizedPath = src.split(path.sep).join('/');
+            return !normalizedPath.match(/\/prints(\/|$)/);
+        }
+    });
 }
 
 export default copyImages;

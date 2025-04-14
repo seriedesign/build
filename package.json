@@ -20,6 +20,7 @@
     "inline-source": "^8.0.3",
     "mkdirp": "^3.0.1",
     "postcss": "^8.4.41",
+    "postcss-import": "^16.1.0",
     "sass": "1.70.0",
     "simple-git": "^3.20.0",
     "terser-webpack-plugin": "^5.2.5",
