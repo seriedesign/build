@@ -19,6 +19,7 @@
     "glob": "^11.0.0",
     "inline-source": "^8.0.3",
     "mkdirp": "^3.0.1",
+    "playwright": "^1.51.1",
     "postcss": "^8.4.41",
     "postcss-import": "^16.1.0",
     "sass": "1.70.0",
