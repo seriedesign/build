@@ -1,12 +1,15 @@
 import storeInfos from "./utils/storeInfos.js";
-import processDocumentation from "./utils/processDocumentation.js";
-import uploadFiles from "./utils/uploadFiles.js";
-import warningMessage from "./utils/warningMessage.js";
 import checkTokens from "./utils/checkTokens.js";
+import warningMessage from "./utils/warningMessage.js";
+import processDocumentation from "./utils/processDocumentation.js";
+import copyPrints from "./utils/copyFiles/copyPrints.js";
+import uploadDocs from "./utils/uploadFiles/uploadDocs.js";
+import uploadPrints from "./utils/uploadFiles/uploadPrints.js";
 
-const storePath = storeInfos.path;
-
-const sync = async () => {
+const doc = async () => {
+  const storeHost = storeInfos.store;
+  const storePath = storeInfos.path;
+  const STGTOKEN = process.env.STGTOKEN;
 
   const tokenStatus = await checkTokens('staging', storeInfos.store)
 
@@ -15,12 +18,11 @@ const sync = async () => {
   }
 
   await processDocumentation(storePath);
+  await copyPrints(storePath);
+  await uploadDocs(storePath, storeHost, STGTOKEN);
+  await uploadPrints(storePath, storeHost, STGTOKEN);
 
-  setTimeout(async () => {
-    await uploadFiles(storeInfos, false, ['index.html', 'documentation.js', 'documentation.css']);
-    return warningMessage('Upload da documentação finalizado!');
-  }, 3000)
-
+  return warningMessage('Documentação finalizada!');
 };
 
-sync();
+doc();

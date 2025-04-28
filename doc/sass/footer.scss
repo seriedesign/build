@@ -1,0 +1,29 @@
+.footer {
+  left: 0;
+  bottom: 0;
+  z-index: 5;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border-top: 1px solid #F1F1F1;
+  
+  width: 280px;
+  position: absolute;
+  @media (max-width: 767px) {
+    padding: 0 5vw;
+    margin-top: auto;
+    position: relative;
+    width: calc(100% - 10vw);
+  }
+}
+
+.footer p {
+  font-size: 12px;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #363636;
+}

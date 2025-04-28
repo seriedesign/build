@@ -1,0 +1,49 @@
+.header {
+  top: 0;
+  left: 0;
+  z-index: 5;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-bottom: 1px solid #F1F1F1;
+  
+  padding: 0 16px;
+  position: absolute;
+  width: calc(280px - 32px);
+  @media (max-width: 767px) {
+    padding: 0 5vw;
+    position: sticky;
+    width: calc(100% - 10vw);
+  }
+}
+
+.header .menu-mobile {
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+
+  display: none;
+  @media (max-width: 767px) { display: flex }
+}
+
+.header .menu-mobile svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
+  color: #000000;
+}
+
+.header .logo {
+  top: 50%;
+  left: 50%;
+  display: flex;
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.header .logo svg {
+  width: 80px;
+  height: 39px;
+}

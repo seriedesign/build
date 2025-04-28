@@ -1,0 +1,135 @@
+.contents .content .markdown {
+  top: 0;
+  right: 0;
+  display: flex;
+  font-size: 12px;
+  flex-direction: column;
+  color: #707070;
+  
+  width: 50%;
+  height: 100%;
+  position: absolute;
+  @media (max-width: 1080px) {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+}
+
+.contents .content .markdown .item {
+  overflow: hidden;
+  max-width: calc(700px - 48px);
+  transition: opacity .25s;
+  
+  padding: 24px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: calc(100% - 48px);
+  @media (max-width: 780px) {
+    padding: 5vw;
+    overflow: auto;
+    width: calc(100% - 10vw);
+  }
+
+  &:not(.-active) {
+    height: 0;
+    padding: 0;
+    opacity: 0;
+  }
+}
+
+.contents .content .markdown h1,
+.contents .content .markdown h2,
+.contents .content .markdown h3 {
+  font-size: 20px;
+  line-height: 120%;
+  margin-bottom: 16px;
+  color: #0A4EE4;
+}
+
+.contents .content .markdown p {
+  margin-top: 16px;
+  line-height: 1.5em;
+  color: #707070;
+}
+
+.contents .content .markdown a {
+  margin-top: 16px;
+  line-height: 1.5em;
+  transition: color .25s;
+  color: #707070;
+
+  &:hover { color: #000000 }
+}
+
+.contents .content .markdown ul {
+  margin-top: 16px;
+  margin-bottom: 0;
+  padding-left: 12px;
+  
+  li:not(:last-child) { margin-bottom: 4px }
+}
+
+
+.contents .content .markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 4px;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 20px #00000014;
+
+  &:not(:last-child) { margin-bottom: 20px }
+}
+
+.contents .content .markdown table, 
+.contents .content .markdown table th, 
+.contents .content .markdown table td {
+  border: 2px solid #FFFFFF;
+}
+
+.contents .content .markdown table th, 
+.contents .content .markdown table td {
+  padding: 10px 12px;
+}
+
+.contents .content .markdown table thead {
+  text-transform: uppercase;
+  color: #707070;
+  background: #FFFFFF;
+}
+
+.contents .content .markdown table tr:nth-child(even) { background: #FFFFFF }
+.contents .content .markdown table:not(thead) tr:nth-child(odd) { background: #F9F9F9 }
+
+.contents .content .markdown .emoji {
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  display: flex;
+}
+
+.contents .content .markdown .item > p code,
+.contents .content .markdown .item > ul code,
+.contents .content .markdown .item > table code {
+  padding: 0 4px;
+  margin-top: 16px;
+  line-height: 150%;
+  background: #F1F1F1;
+  border: 1px solid #F1F1F1;
+}
+
+.contents .content .markdown .item > pre {
+  display: flex;
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+.contents .content .markdown .item > pre code {
+  width: 100%;
+  padding: 16px;
+  display: block;
+  overflow: auto;
+  line-height: 100%;
+  background: #FFFFFF;
+  border: 1px solid #F1F1F1;
+}
