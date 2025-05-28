@@ -68,6 +68,13 @@ const uploadLiquids = async function (storePath, storeName, token, rules, deploy
         body: JSON.stringify(file_data)
       });
 
+      if (!response.ok) {
+        const errorBody = await response.text();
+        const requestId = response.headers.get('x-request-id');
+        console.log(`\nERRO ${response.status} no arquivo ${path}: ${errorBody}`);
+        console.log(`\nRequest ID: ${requestId || 'não disponivel'}`);
+      }
+
       if (!globalSignal.aborted) {
         if (Array.isArray(rules)) {
           if (!rules.includes('no_logs')) {
