@@ -25,10 +25,11 @@ const processjs = async function (projectPath) {
             cache: false,
             output: {
                 path: outputPath,
-                filename: `${fileName}.js`
+                filename: `${fileName}.js`,
+                sourceMapFilename: `${fileName}.js.map`
             },
             optimization: {
-                minimize: false,
+                minimize: true,
                 minimizer: [
                     new TerserPlugin({
                         minify: TerserPlugin.swcMinify,
@@ -37,10 +38,24 @@ const processjs = async function (projectPath) {
                         terserOptions: {
                             ecma: 5,
                             safari10: false,
-                            mangle: true,
-                            compress: true,
+                            mangle: {
+                                toplevel: false,
+                                keep_fnames: true,
+                            },
+                            compress: {
+                                drop_console: false,
+                                drop_debugger: true,
+                                passes: 2,
+                            },
                             format: {
                                 comments: false,
+                                beautify: false,
+                            },
+                            sourceMap: {
+                                filename: `${fileName}.js.map`,
+                                url: `${fileName}.js.map`,
+                                includeSources: true,
+                                root: '../../../',
                             },
                         },
                     }),
