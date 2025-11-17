@@ -46,7 +46,7 @@ export default async function (mode, shopCode) {
 
   if (response.status === 401) {
     result.ok = false
-    result.message = `Token não autorizado!\nToken: ${tokenValue.substring(0, 4)}***`
+    result.message = `Token não autorizado!\nToken: ${tokenValue.substring(0, 4)}***\nShop code: ${shopCode}`
 
   } else {
     result.ok = true
