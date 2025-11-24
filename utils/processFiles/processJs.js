@@ -19,14 +19,14 @@ const processjs = async function (projectPath) {
 
         const compiler = webpack({
             mode: 'production',
-            devtool: 'source-map',
+            // devtool: 'source-map',
             stats: 'minimal',
             entry: file,
             cache: false,
             output: {
                 path: outputPath,
                 filename: `${fileName}.js`,
-                sourceMapFilename: `${fileName}.js.map`
+                // sourceMapFilename: `${fileName}.js.map`
             },
             optimization: {
                 minimize: true,
@@ -51,12 +51,12 @@ const processjs = async function (projectPath) {
                                 comments: false,
                                 beautify: false,
                             },
-                            sourceMap: {
-                                filename: `${fileName}.js.map`,
-                                url: `${fileName}.js.map`,
-                                includeSources: true,
-                                root: '../../../',
-                            },
+                            // sourceMap: {
+                            //     filename: `${fileName}.js.map`,
+                            //     url: `${fileName}.js.map`,
+                            //     includeSources: true,
+                            //     root: '../../../',
+                            // },
                         },
                     }),
                 ],
