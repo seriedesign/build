@@ -63,18 +63,16 @@ export default async function generateTable(storePath) {
 
 # Orientações de cadastro
 
-![Logo Vnda](../images/prints/vnda.svg)
-
 ## [Tabela de conteúdos](#1)
 \n`;
-        arrPages.forEach((pg, index) => {
-            md += `- ### [${pg[0]}](#${index + 2}) \r`;
-            for (let i = 0; i < pg[1].length; i++) {
-                md += `   - [${i + 1} ${pg[1][i]}](#${index + 2}) \r`;
-            }
-            md += `\r\r`;
-        });
-        md += `
+		arrPages.forEach((pg, index) => {
+			md += `- ### [${pg[0]}](#${index + 2}) \r`;
+			for (let i = 0; i < pg[1].length; i++) {
+				md += `   - [${i + 1} ${pg[1][i]}](#${index + 2}) \r`;
+			}
+			md += `\r\r`;
+		});
+		md += `
 \r
 ***
 \r
