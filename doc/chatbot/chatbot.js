@@ -11,6 +11,10 @@ window.addEventListener('ChatbotDOMReady', () => {
         hideCloseBtn: false     // true: Esconde o "X" do cabeçalho, impedindo o usuário de fechar
     };
 
+    // URLS
+    const urlAccounts = "https://store.sandbox.vnda.com.br/docs/chatbot/accounts";
+    const urlAnswer = "https://store.sandbox.vnda.com.br/docs/chatbot/answer";
+
     // Elementos do DOM
     const toggleBtn = document.getElementById('chatbot-toggle-btn');
     const closeBtn = document.getElementById('chatbot-close-btn');
@@ -29,6 +33,10 @@ window.addEventListener('ChatbotDOMReady', () => {
         breaks: true, // Habilita quebras de linha com Enter
         gfm: true // GitHub Flavored Markdown
     });
+
+    // Variaveis do Token de autenticação
+    let accessToken = null
+    let tokenExpiresAt = 0;
 
     /////////////////////////////////////////////////
     // INICIALIZAÇÃO 
@@ -160,11 +168,46 @@ window.addEventListener('ChatbotDOMReady', () => {
     /////////////////////////////////////////////////
     // INTEGRAÇÃO COM BACKEND (MCP)
     /////////////////////////////////////////////////
+    async function getValidToken() {
+        const now = Date.now();
+        const bufferTime = 60000; // Margem de segurança de 60 segundos
+
+        // Se já foi gerado um token e ele ainda vale por pelo menos 1 minuto, é usado o token que está na memória
+        if(accessToken && tokenExpiresAt > (now + bufferTime)) {
+            return accessToken;
+        }
+        
+        console.log("[Auth] Token expirado ou inexistente. Buscando novo...");
+
+        try{
+            const response = await fetch(`${urlAccounts}/token`, {
+                method: "POST"
+            })
+
+            if(!response.ok) {
+                throw new Error("Falha ao obter o token do backend");
+            }
+
+            const data = await response.json();
+
+            // Armazena o token e calcula quando ele expira
+            accessToken = data.access_token;
+            tokenExpiresAt = (now + (data.expires_in * 1000));
+            
+            return accessToken;
+
+        } catch (error) {
+            console.error("[Auth] Erro crítico na autenticação: ", error);
+            return null;
+        }
+    }
 
     async function sendToMCP(userMessage) {
         isWaitingResponse = true;
         sendBtn.disabled = true;
         showTypingIndicator();
+
+        const token = await getValidToken()
 
         // Captura o Host da Loja injetado pela Build, ou usa fallback local
         const storeHost = window.OLIST_STORE_HOST || 'colorandinafoods.vnda.dev';
@@ -176,11 +219,13 @@ window.addEventListener('ChatbotDOMReady', () => {
             store: storeHost
         };
 
-        try {
-            // TESTES - APONTANDO PARA O ENDPOINT DO CLIENT MCP NO AMBIENTE LOCAL
-            const response = await fetch("http://localhost:8001/answer", {
+        try {  
+            const response = await fetch(`${urlAnswer}`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { 
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
                 body: JSON.stringify(payload)
             });
 
