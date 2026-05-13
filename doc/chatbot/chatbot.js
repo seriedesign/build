@@ -6,7 +6,7 @@ window.addEventListener('ChatbotDOMReady', () => {
     // CONFIGURAÇÕES DO WIDGET 
     /////////////////////////////////////////////////
     const widgetConfig = {
-        startOpen: false,       // true: O chat já carrega aberto / false: carrega fechado (só o botão)
+        startOpen: true,       // true: O chat já carrega aberto / false: carrega fechado (só o botão)
         hideToggleBtn: false,   // true: Esconde o botão redondo flutuante completamente
         hideCloseBtn: false     // true: Esconde o "X" do cabeçalho, impedindo o usuário de fechar
     };
@@ -56,7 +56,7 @@ window.addEventListener('ChatbotDOMReady', () => {
         if (widgetConfig.startOpen) {
             widgetContainer.classList.remove('hidden');
             if (messagesArea.children.length === 0) {
-                addMessage('bot', 'Olá! Sou o assistente de documentação da Olist. Como posso ajudar você hoje?');
+                addMessage('bot', 'Olá! Sou o assistente de documentação do seu Layout dentro da Olist. Como posso ajudar você hoje?');
             }
         } else {
             widgetContainer.classList.add('hidden');
@@ -69,6 +69,7 @@ window.addEventListener('ChatbotDOMReady', () => {
     // Abrir/Fechar Widget
     function toggleWidget() {
         widgetContainer.classList.toggle('hidden');
+        toggleBtn.classList.toggle('hidden');
         if (!widgetContainer.classList.contains('hidden')) {
             // Se abriu e está vazio, manda a mensagem de boas vindas
             if (messagesArea.children.length === 0) {

@@ -37,8 +37,14 @@ html {
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: transform 0.2s, background-color 0.2s;
+    transition: transform 0.2s, background-color 0.2s, opacity 0.2s;
     z-index: 9999;
+}
+
+.chatbot-toggle-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
 }
 
 .chatbot-toggle-btn:hover {
@@ -51,22 +57,34 @@ html {
 */
 .chatbot-widget-container {
     position: fixed;
-    bottom: 9.5rem;
-    right: 2.4rem;
-    width: 38rem;
-    max-width: calc(100vw - 4.8rem);
-    height: 60rem;
-    max-height: calc(100vh - 12rem);
+    bottom: 0;
+    right: 0;
+    width: calc((100% - 28rem)/2);
+    height: calc(100vh - 9.5rem);
     background-color: var(--olist-bg);
     border-radius: var(--olist-radius);
-    box-shadow: 0 .8rem 3rem rgba(0, 0, 0, 0.15);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     z-index: 9998;
     transition: opacity 0.3s ease, transform 0.3s ease;
     border: 1px solid var(--olist-border);
+    box-shadow: .2rem .4rem 1.6rem .1rem rgba(0, 0, 0, 0.5);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (max-width: 1080px) {
+    .chatbot-widget-container {
+        width: calc((100% - 28rem));
+    }
+}
+
+@media (max-width: 767px) {
+    .chatbot-widget-container {
+        width: 100%;
+        height: 100vh;
+        box-shadow: none;
+    }
 }
 
 .chatbot-widget-container.hidden {
@@ -247,7 +265,7 @@ html {
 
 #chatbot-input {
     flex: 1;
-    min-height: 4rem;
+    min-height: 5rem;
     max-height: 12rem; /* Limite de altura antes de scrolar interno */
     padding: 1rem 1.2rem;
     border: 1px solid var(--olist-border);

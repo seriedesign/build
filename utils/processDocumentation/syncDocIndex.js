@@ -45,7 +45,7 @@ export default async function syncDocIndex(storePath) {
                 const scriptsToInject = `
                        <script>window.OLIST_STORE_HOST = '${storeName}.vnda.dev';</script>
                        <script src="../docs/marked.min.js"></script>
-                       <script src="../docs/chatbot.js"></script>
+                       <script src="../docs/chat.js"></script>
                        <script src="../docs/documentation.js"></script>
                    </body>
                    `;
@@ -55,8 +55,8 @@ export default async function syncDocIndex(storePath) {
                 copyFile(path.join('doc', 'documentation.js'), path.join(distPath, 'documentation.js'));
 
                 const distChatbotPath = path.join(distPath);
-                copyFile(path.join('doc', 'chatbot', 'chatbot.css'), path.join(distChatbotPath, 'chatbot.css'));
-                copyFile(path.join('doc', 'chatbot', 'chatbot.js'), path.join(distChatbotPath, 'chatbot.js'));
+                copyFile(path.join('doc', 'chatbot', 'chatbot.css'), path.join(distChatbotPath, 'chat.css'));
+                copyFile(path.join('doc', 'chatbot', 'chatbot.js'), path.join(distChatbotPath, 'chat.js'));
                 copyFile(path.join('doc', 'chatbot', 'marked.min.js'), path.join(distChatbotPath, 'marked.min.js'));
                 resolve();
 
