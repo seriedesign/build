@@ -1,5 +1,5 @@
 const Documentation = {
-  
+
   mountStyle: function () {
     const style = document.createElement('link');
     style.href = 'documentation.css';
@@ -11,7 +11,7 @@ const Documentation = {
   mountSidebar: function () {
     const sidebar = document.createElement('section');
     sidebar.classList.add('sidebar');
-    
+
     const nav = document.querySelector('.table-of-contents ul');
     if (nav) sidebar.appendChild(nav);
 
@@ -32,27 +32,27 @@ const Documentation = {
 
     const svgs = document.querySelectorAll('[data-marpit-svg]');
     if (svgs.length) {
-      
+
       let count = 1;
       svgs.forEach((svg, i) => {
         if (
-          i == 0 || 
-          i == (svgs.length - 1) || 
+          i == 0 ||
+          i == (svgs.length - 1) ||
           (svg.querySelector('section') && svg.querySelector('section').innerHTML == '')
         ) return;
-        
+
         const content = document.createElement('div');
         content.classList.add('content');
         content.setAttribute('data-content-id', `#${count}`);
-  
+
         const contentImage = document.createElement('div');
         contentImage.classList.add('image');
         if (svg.querySelector('img[alt="Print"]'))
           contentImage.appendChild(svg.querySelector('img[alt="Print"]'));
-        
+
         const contentMarkdown = document.createElement('div');
         contentMarkdown.classList.add('markdown');
-        contentMarkdown.innerHTML = svg.querySelector('section').innerHTML;        
+        contentMarkdown.innerHTML = svg.querySelector('section').innerHTML;
         if (contentMarkdown.firstElementChild)
           contentMarkdown.firstElementChild.remove();
 
@@ -63,25 +63,25 @@ const Documentation = {
             let pre = document.createElement('pre');
 
             contentMarkdown.insertBefore(pre, parent);
-            
+
             pre.appendChild(code);
             parent.remove();
           });
-        
+
         let ps = contentMarkdown.querySelectorAll('p');
         if (ps.length)
           ps.forEach(p => {
             if (p.innerHTML == '&nbsp;' || p.innerHTML == '&nbsp;<br>\n&nbsp;')
               p.remove();
           });
-        
+
         let ths = contentMarkdown.querySelectorAll('th');
         if (ths.length)
           ths.forEach(th => {
             if (th.innerText.includes('Funcional'))
               th.innerText = '';
           });
-        
+
         let children = Array.from(contentMarkdown.children);
         let div;
         if (children.length) {
@@ -98,7 +98,7 @@ const Documentation = {
             }
 
             div.appendChild(child);
-            
+
             contentMarkdown.appendChild(div);
           });
         }
@@ -140,10 +140,10 @@ const Documentation = {
         <path d="M11.8259 14.4463C5.29409 14.4463 0 19.7404 0 26.2722C0 32.8041 5.29409 38.0982 11.8259 38.0982C18.3578 38.0982 23.6519 32.8041 23.6519 26.2722C23.6519 19.7404 18.3578 14.4463 11.8259 14.4463ZM11.8259 32.077C8.61946 32.077 6.02115 29.4787 6.02115 26.2722C6.02115 23.0657 8.61946 20.4674 11.8259 20.4674C15.0324 20.4674 17.6307 23.0657 17.6307 26.2722C17.6307 29.4787 15.0324 32.077 11.8259 32.077Z" fill="#0A4EE4"/>
       </svg>
     `
-    
+
     header.appendChild(menuMobile);
     header.appendChild(logo);
-    
+
     return header;
   },
 
@@ -151,15 +151,60 @@ const Documentation = {
     const footer = document.createElement('footer');
     footer.classList.add('footer');
     footer.innerHTML = `
-      <p>© 2025, Olist Vnda</p>
+      <p>© 2025, Olist Ecommerce</p>
     `
 
     return footer;
   },
 
+  mountChatStyle: function () {
+    const style = document.createElement('link');
+    style.href = 'chat.css';
+    style.rel = 'stylesheet';
+    return style
+  },
+
+  mountChatbot: function () {
+    const chatWrapper = document.createElement('div');
+
+    // Todo o HTML do Chat é inserido por aqui:
+    chatWrapper.innerHTML = `
+      <button id="chatbot-toggle-btn" class="chatbot-toggle-btn hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+      </button>
+
+      <div id="chatbot-widget-container" class="chatbot-widget-container hidden">
+          <div class="chatbot-header">
+              <h3>Assistente Olist</h3>
+              <button id="chatbot-close-btn" class="chatbot-close-btn">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+                      <path d="M9.70710678,8.29289322 L14,12.585 L18.2928932,8.29289322 C18.6834175,7.90236893 19.3165825,7.90236893 19.7071068,8.29289322 C20.0976311,8.68341751 20.0976311,9.31658249 19.7071068,9.70710678 L15.415,14 L19.7071068,18.2928932 C20.0976311,18.6834175 20.0976311,19.3165825 19.7071068,19.7071068 C19.3165825,20.0976311 18.6834175,20.0976311 18.2928932,19.7071068 L14,15.415 L9.70710678,19.7071068 C9.31658249,20.0976311 8.68341751,20.0976311 8.29289322,19.7071068 C7.90236893,19.3165825 7.90236893,18.6834175 8.29289322,18.2928932 L12.585,14 L8.29289322,9.70710678 C7.90236893,9.31658249 7.90236893,8.68341751 8.29289322,8.29289322 C8.68341751,7.90236893 9.31658249,7.90236893 9.70710678,8.29289322 Z" fill-rule="nonzero"></path>
+                  </svg>
+              </button>
+          </div>
+
+          <div class="chatbot-messages-area" id="chatbot-messages-area"></div>
+
+          <div class="chatbot-input-area">
+              <textarea id="chatbot-input" placeholder="Digite sua dúvida aqui..." rows="1" autocomplete="off"></textarea>
+              <button id="chatbot-send-btn" class="chatbot-send-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="22" y1="2" x2="11" y2="13"></line>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+              </button>
+          </div>
+      </div>
+    `;
+
+    return chatWrapper;
+  },
+
   setMenuMobile: function (header, sidebar) {
     if (!header || !sidebar) return;
-    
+
     const menuMobile = header.querySelector('.menu-mobile');
     if (menuMobile)
       menuMobile.addEventListener('click', () => {
@@ -179,11 +224,11 @@ const Documentation = {
     const allTabs = sidebar.querySelectorAll('a');
     const allContents = contents.querySelectorAll('.content');
     const allContentsItems = contents.querySelectorAll('.content .item');
-    
+
     if (allTabs.length && allContents.length)
       allTabs.forEach(tab => {
         const tabParent = tab.parentElement;
-        const tabIndex = 
+        const tabIndex =
           Array.from(tabParent.parentElement.children).indexOf(tabParent) + (
             tabParent.nodeName == 'H3' ? 1 : 2
           );
@@ -221,23 +266,59 @@ const Documentation = {
   },
 
   init: function () {
+    // 1 - PREPARA OS ELEMENTOS EM MEMÓRIA (Antes de limpar o Body)
     const style = this.mountStyle();
+    const chatStyle = this.mountChatStyle();
     const header = this.mountHeader();
     const footer = this.mountFooter();
     const sidebar = this.mountSidebar();
     const contents = this.mountContents();
+    const chatbot = this.mountChatbot();
 
     this.setMenuMobile(header, sidebar);
-
     this.setTabs(sidebar, contents);
     this.markFirstTab(sidebar);
-    
+
+    // 2 - LIMPA O CORPO ORIGINAL
     document.body.innerHTML = '';
+
+    // 3 - INJETA O LOADER (Imediatamente para evitar tela branca, com CSS inline absoluto)
+    const persistentLoader = document.createElement('div');
+    persistentLoader.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background-color:#f9f8f8; z-index:999999; display:flex; justify-content:center; align-items:center; transition: opacity 0.8s ease; ';
+
+    // Injeta a animação no próprio elemento para não depender do head
+    persistentLoader.innerHTML = `
+         <style>@keyframes olist-spin { 100% { transform: rotate(360deg); } }</style>
+         <div style="width: 50px; height: 50px; border: 4px solid rgba(10, 78, 228, 0.2); border-top-color: #0A4EE4; border-radius: 50%; animation: olist-spin 1s linear infinite;"></div>
+       `;
+    document.body.appendChild(persistentLoader);
+
+    // 4 - MONTA A INTERFACE (Por baixo do loader que cobre toda a tela)
     document.body.appendChild(style);
+    document.body.appendChild(chatStyle);
     document.body.appendChild(header);
     document.body.appendChild(sidebar);
     document.body.appendChild(contents);
     document.body.appendChild(footer);
+
+    while (chatbot.firstChild) {
+      document.body.appendChild(chatbot.firstChild);
+    }
+
+    document.body.classList.add('js-loaded');
+
+    // 5 - ESPERA 2 SEGUNDOS E REMOVE O LOADER
+    setTimeout(() => {
+      persistentLoader.style.opacity = '0';
+
+      // Libera o widget de chat
+      window.dispatchEvent(new Event('ChatbotDOMReady'));
+
+      setTimeout(() => {
+        persistentLoader.remove();
+      }, 800);
+
+    }, 2000);
   }
 }
 
